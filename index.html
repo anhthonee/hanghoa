@@ -1046,8 +1046,8 @@ function renderMine(){
   <h3 style="margin-top:18px">Ghi doanh số</h3>
   <form class="add" id="addLed"><div class="row">
     <label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>
-    <label>Doanh số (VNĐ)<input class="f" name="amt" inputmode="numeric" required></label>
-    <label>Khách<select class="f" name="cid"><option value="">—</option>${items.filter(c=>c.group==='cqg'||c.group==='nano'||hasAcct(c)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+    
+    ${lotF()}
     <label>Loại<select class="f" name="kind"><option value="ds">Doanh số phiên</option><option value="base">Lũy kế đầu kỳ (bảng xếp hạng)</option></select></label>
   </div><label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ Đồng micro + 2 HĐ ngô"></label><div><button class="btn" type="submit">Ghi vào sổ</button></div></form>
   <p class="hint">Lệnh nhập trong tab Tài khoản của khách tự cộng doanh số (HCT thu mỗi chiều × số lot). Chỉ ghi tay ở đây những phần chưa nhập lệnh, để không tính hai lần.</p>
@@ -1430,7 +1430,7 @@ async function linkInbox(){if(!SBC||isOther())return;const{data}=await SBC.from(
 
 /* ===== Ghi doanh số nhanh ở trang chủ ===== */
 function renderHomeLed(){const el=$('#homeLed');if(!el)return;if(document.body.classList.contains('ro')){el.hidden=true;return}const rec=[...ledger].filter(l=>l.kind!=='base').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
-  el.innerHTML=`<h3>Ghi doanh số</h3><form id="hLed"><div class="row"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label><label>Doanh số (VNĐ)<input class="f" name="amt" inputmode="numeric" required></label><label>Khách<select class="f" name="cid"><option value="">—</option>${items.filter(c=>c.group==='cqg'||c.group==='nano'||hasAcct(c)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ ngô"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit">Ghi vào sổ</button><button class="btn ghost" type="button" id="hLedImp">Nhập doanh số từ file</button></div></form>${rec.length?`<div class="rec">Gần đây: ${rec.map(l=>`${vn(l.date).slice(0,5)} ${esc(l.cname||'')} <b>${money(l.amt)}</b>`).join(' · ')}</div>`:''}`}
+  el.innerHTML=`<h3>Ghi doanh số</h3><form id="hLed"><div class="row"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>${lotF()}<label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ ngô"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit">Ghi vào sổ</button><button class="btn ghost" type="button" id="hLedImp">Nhập doanh số từ file</button></div></form>${rec.length?`<div class="rec">Gần đây: ${rec.map(l=>`${vn(l.date).slice(0,5)} ${esc(l.cname||'')} <b>${money(l.amt)}</b>`).join(' · ')}</div>`:''}`}
 $('#homeLed').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);const amt=numV(fd.get('amt'));if(!isFinite(amt))return;const cid=fd.get('cid');const c=items.find(x=>x.id===cid);
   const l={id:'l'+Date.now().toString(36),date:fd.get('date')||SESSION,amt,kind:'ds',cid:cid||'',cname:c?c.name:'',note:String(fd.get('note')||'')};ledger.push(l);if(ledCol)Promise.resolve(ledCol.doc(l.id).set(l)).catch(()=>{});renderStats();renderHomeLed();setNote('Đã ghi '+money(amt)+' đ doanh số.')});
 $('#homeLed').addEventListener('click',e=>{if(e.target.id==='hLedImp')importLedger()});
@@ -1694,7 +1694,7 @@ function renderTodo(){const d=TD.day,L=tdCur(d).slice().sort((a,b)=>(a.from||'99
    <div class="gr"><label>MỤC TIÊU<textarea data-tk="goal" placeholder="Muốn đạt gì?">${esc(x.goal||'')}</textarea></label><label>KẾT QUẢ<textarea data-tk="res" placeholder="Đã làm được gì?">${esc(x.res||'')}</textarea></label></div></div>`).join('')||'<p class="hint">Chưa có việc nào cho ngày này.</p>'}
   <form class="tadd" id="tdAdd"><input name="t" placeholder="Thêm việc cho ${isToday?'hôm nay':'ngày này'}…" required><input name="from" type="time" aria-label="Giờ bắt đầu"><input name="to" type="time" aria-label="Giờ kết thúc"><button type="submit">Thêm</button></form>
   <p class="hint">⟳ = việc lặp lại mỗi ngày: ngày mới tự có sẵn các việc này. Kế hoạch theo mẫu phòng: <button type="button" class="lk" data-go="ngay">Kế hoạch tuần →</button></p></section>`}
-function renderQt(){if(R!=='qt'||qtTab!=='ca')return;const el=$('#qtCa');const keep=el.querySelector('.side');
+function renderQt(){if(R!=='qt'||qtTab!=='ca')return;const el=$('#qtCa');{let st=$('#v2stash');if(!st){st=document.createElement('div');st.id='v2stash';st.hidden=true;document.body.appendChild(st)}['#homeLed','#setBox'].forEach(q=>{const n=$(q);if(n&&el.contains(n))st.appendChild(n)})}
   const mm=myMonth(),left=sessionsLeft(),gap=Math.max(0,SET.target-mm.total),per=left.length?gap/left.length:gap;
   const kpi=`<section class="card2 kpi2"><div class="lbl">KPI DOANH SỐ THÁNG ${SESSION.slice(5,7)}</div><div class="big">${money(mm.total)} <small>/ ${money(SET.target)} đ</small></div><div class="pbar"><b style="width:${Math.min(100,mm.total/(SET.target||1)*100)}%"></b></div><div class="hint" style="margin:0">${gap>0?`Cần <b>${money(per)} đ</b> mỗi phiên · còn ${left.length} phiên`:'Đã vượt mục tiêu tháng'}</div><p style="margin:10px 0 0"><button type="button" class="lk" data-go="mine">Chi tiết KPI và lương →</button></p></section>`;
   const fx=document.activeElement&&el.contains(document.activeElement)?{tid:document.activeElement.closest('[data-tid]')?.dataset.tid,k:document.activeElement.dataset.tk,s:document.activeElement.selectionStart}:null;
@@ -1994,6 +1994,17 @@ setInterval(()=>{tick();if(R==='qt'&&qtTab==='ca'&&!(document.activeElement&&doc
 setTimeout(tick,4000);V2OK=true;
 {const im=$('#brandLogo');const ic=document.querySelector('link[rel=icon]');if(im&&ic)im.src=ic.href}
 
+
+function lotF(){const fc=focusCodes();const all=SPEC.map(x=>x[0]).filter(k=>/^[A-Z0-9]+$/.test(k));const o=k=>`<option value="${k}">${esc(SP[k][1])} · ${k}</option>`;
+  return`<label>Khách<select class="f" name="cid"><option value="">—</option>${items.filter(c=>isAct(c)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Loại hợp đồng<select class="f" name="sym"><option value="">— chọn mã —</option>${fc.length?`<optgroup label="Sản phẩm chính">${fc.map(o).join('')}</optgroup>`:''}<optgroup label="Tất cả">${all.filter(k=>!fc.includes(k)).map(o).join('')}</optgroup></select></label>
+  <label>Số lot<input class="f" name="lot" inputmode="decimal" placeholder="VD 2"></label>
+  <label>Chiều<select class="f" name="dir"><option value="2">Mở + đóng (trọn vòng)</option><option value="1">1 chiều</option></select></label>
+  <label>Doanh số (VNĐ) · tự tính<input class="f" name="amt" inputmode="numeric" required placeholder="Tự tính từ mã × lot"></label>`}
+function lotCalc(f,t){if(t.name==='note'){delete t.dataset.auto;return}if(t.name==='amt'){f.amt.dataset.man=f.amt.value?'1':'';return}if(!['sym','lot','dir'].includes(t.name))return;const sym=f.sym.value,lot=numP(f.lot.value),dir=+f.dir.value||2;
+  if(sym&&lot>0){const v=Math.round(hctSide(sym)*lot*dir);if(!f.amt.dataset.man)f.amt.value=money(v);const n=f.note;if(n&&(!n.value||n.dataset.auto)){n.value=`${lot} lot ${sym}${dir===1?' (1 chiều)':''}`;n.dataset.auto='1'}}}
+document.addEventListener('input',e=>{const f=e.target.form;if(f&&(f.id==='hLed'||f.id==='addLed'))lotCalc(f,e.target)});
+document.addEventListener('change',e=>{const f=e.target.form;if(f&&(f.id==='hLed'||f.id==='addLed'))lotCalc(f,e.target)});
 go('hub');
 (async()=>{
   let db=null;
