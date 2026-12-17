@@ -2096,15 +2096,28 @@ function fuzzySym(label,NM){label=String(label).replace(/[^a-z0-9 ]/g,' ').repla
   for(let s=0;s<w.length;s++){const cand=w.slice(s).join(' ');if(cand.length<3)break;if(/^(tong|tong cong|tong so|so luong|khoi luong|ty le|phan tram|ghi chu|ngay|gia tri|doanh so|phi|lot)$/.test(cand))continue;
    NM.forEach(([nm,code])=>{if(nm.length<5||Math.abs(nm.length-cand.length)>3)return;const d=lev(nm,cand),lim=Math.max(1,Math.floor(nm.length/5));if(d<=lim&&d<bd){bd=d;best=code}})}
   return best}
-function parseVol(t){const NM=SPEC.map(x=>[normN(x[1]),x[0]]).sort((a,b)=>b[0].length-a[0].length);const out={};let tot=0;
-  String(t||'').split('\n').forEach(L=>{let n=normN(L);if(!n)return;let hit=false;const tm=n.match(/\btong\s*:?\s*(\d{1,5})\b/);if(tm)tot=Math.max(tot,+tm[1]);
+function parseVol(t){const NM=SPEC.map(x=>[normN(x[1]),x[0]]).sort((a,b)=>b[0].length-a[0].length);const NAME={};NM.forEach(([nm,c])=>{if(!NAME[c]||nm.length>NAME[c].length)NAME[c]=nm});
+  const raw=String(t||'').split('\n').map(x=>x.replace(/\s+/g,' ').trim());const lines=[];
+  for(let i=0;i<raw.length;i++){let L=raw[i];if(!L)continue;
+   const bare=normN(L).replace(/[^a-z ]/g,'').trim();
+   if(!/\d/.test(L)&&!/[:：]\s*$/.test(L)&&bare.length>0&&bare.length<=12&&raw[i+1]&&/\d/.test(raw[i+1])){L=L+' '+raw[i+1];i++}
+   lines.push(L)}
+  const out={};let tot=0;
+  lines.forEach(L=>{let n=normN(L);if(!n)return;let hit=false;
+   const tm=n.match(/\btong\s*:?\s*(\d{1,5})\b/);if(tm)tot=Math.max(tot,+tm[1]);
    for(let g=0;g<20&&n;g++){let best=-1,bn='',bc='';
     NM.forEach(([nm,code])=>{if(nm.length<3)return;const i=n.indexOf(nm);if(i<0)return;if(best<0||i<best||(i===best&&nm.length>bn.length)){best=i;bn=nm;bc=code}});
     if(best<0)break;const after=n.slice(best+bn.length);
     let m=after.match(/^[^\d]{0,6}(\d{1,4})(?![\d.,%])/)||after.match(/\((\d{1,4})\)/);
     if(m&&+m[1]>0){out[bc]=Math.max(out[bc]||0,+m[1]);hit=true}n=after}
    if(!hit){const fm=n.match(/^(.{2,40}?)\s*:\s*(\d{1,4})\b(?![\d.,%])/);if(fm&&+fm[2]>0){const code=fuzzySym(fm[1],NM);if(code)out[code]=Math.max(out[code]||0,+fm[2])}}});
-  return{rows:Object.entries(out).map(([sym,lot])=>({sym,lot})).sort((a,b)=>b.lot-a.lot),tot}}
+  let rows=Object.entries(out).map(([sym,lot])=>({sym,lot,nm:NAME[sym]||''}));
+  const inside=(a,b)=>a.nm&&b.nm&&a.nm!==b.nm&&a.nm.includes(b.nm);
+  const rawSum=rows.reduce((x,r)=>x+r.lot,0);
+  if(!(tot>0&&rawSum===tot))rows=rows.filter(b=>!rows.some(a=>inside(a,b)&&a.lot===b.lot));
+  if(tot>0){let sum=rows.reduce((x,r)=>x+r.lot,0);
+   while(sum>tot){const cand=rows.filter(b=>rows.some(a=>inside(a,b))).sort((x,y)=>x.nm.length-y.nm.length)[0];if(!cand)break;rows=rows.filter(r=>r!==cand);sum-=cand.lot}}
+  return{rows:rows.map(r=>({sym:r.sym,lot:r.lot})).sort((a,b)=>b.lot-a.lot),tot}}
 function volImg(){let P=[],DIR=1,CID='',DT=SESSION,TOT=0;const A=items.filter(isAct);const codes=SPEC.map(x=>x[0]).filter(k=>/^[A-Z0-9]+$/.test(k));
   const body=modal('Nhập từ ảnh khối lượng giao dịch',`<p class="hint">Ảnh biểu đồ "Khối lượng giao dịch" trên app hoặc báo cáo. Web đọc tên hàng và số lot, đổi ra mã hợp đồng rồi tính doanh số = phần HCT thu × số lot × số chiều.</p>
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px">
