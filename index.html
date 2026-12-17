@@ -1049,6 +1049,12 @@ function renderMine(){
   <p class="sub" style="margin:4px 0 0">Tháng ${mo}/${y} · ${gap>0?`cần <b>${money(per)} đ</b> mỗi phiên · còn ${left.length} phiên`:'đã vượt KPI mục tiêu'}${MIN&&MIN!==TGT?` · tối thiểu ${money(MIN)} (${pct(MIN?mm.total/MIN:NaN)})`:''}</p></div>
   <details class="kpid"><summary><span class="kl">KPI ${money(TGT)} đ</span><span class="kbar"><b style="width:${Math.min(100,(pT||0)*100)}%"></b>${MIN&&MIN<TGT?`<i style="left:${MIN/TGT*100}%" title="KPI tối thiểu"></i>`:''}</span><span class="kp">${pct(pT)}</span><span class="ke">Đổi ▾</span></summary>
    <div class="kpisel" style="margin:10px 0 0">${KV.map(v=>`<button type="button" class="sub2" data-kpi="${v}" aria-pressed="${TGT===v}">${v/1e6} triệu</button>`).join('')}<label class="kpiin">Tự nhập<input class="f" id="kpiCustom" inputmode="numeric" placeholder="VD 150000000" value="${KV.includes(TGT)?'':esc(String(SET.target))}"></label></div></details>
+  <div class="kv" style="margin-top:14px">
+    <div data-dsday="${SESSION}" style="cursor:pointer" title="Bấm để xem và sửa"><span>Doanh số phiên ${vn(SESSION).slice(0,5)} <span style="color:var(--leaf);font-weight:600">✎ sửa</span></span><b>${money(today)}</b></div>
+    <div><span>Còn thiếu tới KPI</span><b class="${gap?'neg':'pos'}">${gap?money(gap):'Đã đạt'}</b></div>
+    <div><span>Cần mỗi phiên</span><b>${money(per)}</b></div>
+    <div><span>Lãi/lỗ ròng KH tháng</span><b class="${pcls(months[M]?.pnl||0)}">${sgn(months[M]?.pnl||0)}</b></div>
+  </div>
   <h3 style="margin-top:18px">Ghi doanh số</h3>
   <form class="add" id="addLed"><div class="row">
     <label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>
@@ -1058,12 +1064,6 @@ function renderMine(){
   </div><label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ Đồng micro + 2 HĐ ngô"></label><div><button class="btn" type="submit">Ghi vào sổ</button></div></form>
   <p class="hint">Lệnh nhập trong tab Tài khoản của khách tự cộng doanh số (HCT thu mỗi chiều × số lot). Chỉ ghi tay ở đây những phần chưa nhập lệnh, để không tính hai lần.</p>
 
-  <div class="kv" style="margin-top:14px">
-    <div data-dsday="${SESSION}" style="cursor:pointer" title="Bấm để xem và sửa"><span>Doanh số phiên ${vn(SESSION).slice(0,5)} <span style="color:var(--leaf);font-weight:600">✎ sửa</span></span><b>${money(today)}</b></div>
-    <div><span>Còn thiếu tới KPI</span><b class="${gap?'neg':'pos'}">${gap?money(gap):'Đã đạt'}</b></div>
-    <div><span>Cần mỗi phiên</span><b>${money(per)}</b></div>
-    <div><span>Lãi/lỗ ròng KH tháng</span><b class="${pcls(months[M]?.pnl||0)}">${sgn(months[M]?.pnl||0)}</b></div>
-  </div>
 
   <h3>Theo phiên trong tháng</h3>
   <div class="scroll"><table class="tbl stack"><thead><tr><th>Phiên</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${days.reverse().map(([k,dsd,base,pn])=>`<tr data-dsday="${k}" style="cursor:pointer" title="Bấm để xem và sửa"><td>${vn(k)}${isTradeDay(k)?'':'<span class="wp">nghỉ</span>'}${base?`<span class="wp">+ lũy kế đầu kỳ ${money(base)}</span>`:''}</td><td class="n">${dsd?money(dsd):'<span class="dz">0</span>'}</td><td class="n ${pcls(pn||0)}">${pn?sgn(pn):''}</td></tr>`).join('')}</tbody></table></div>

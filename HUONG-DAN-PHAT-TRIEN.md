@@ -4,7 +4,7 @@ Tài liệu này dành cho người cùng phát triển web, và cho Claude củ
 
 ## Web gồm những gì
 
-- Một trang duy nhất `index.html` (HTML + CSS + JavaScript, không có bước build), chạy trên GitHub Pages: https://anhthonee.github.io/soquanly/
+- Một trang duy nhất `index.html` (HTML + CSS + JavaScript, không có bước build), chạy trên GitHub Pages: https://anhthonee.github.io/hanghoa/
 - `ptkt.html`: trang Lộ trình phân tích kỹ thuật, mở trong mục Kiến thức.
 - `apple-touch-icon.png`: logo TN khi thêm ra màn hình điện thoại.
 - Dữ liệu và đăng nhập: Supabase (dự án `so-quan-ly-kinh-doanh`, mã `sphbrpvfdpxzepkktzgc`, vùng Singapore). Trong `index.html` chỉ có khoá công khai (publishable key). **Không bao giờ** đưa khoá `service_role` hay mật khẩu vào repo.
@@ -40,10 +40,21 @@ Hàm phía máy chủ (security definer): `is_approved`, `is_admin`, `is_staff`,
 - `FEE`: trên GitHub là `{}`, được nạp từ `shared.fee` sau khi đăng nhập.
 - `calc(c)`: lãi lỗ, ký quỹ, tỷ lệ ký quỹ của một tài khoản khách.
 - `salary()`: tính lương, hoa hồng theo vai trò.
-- Các mục giao diện: Trang chủ, Sổ khách hàng, Sổ của tôi · KPI, Sổ nhân viên (`renderQl`), Cổng khách (`renderCong`), Kế hoạch ngày (`renderNgay`), Biểu phí, Kiến thức.
+- Giao diện (từ 12/2026): khối `V2` cuối file. Điều hướng bằng `go(route)`: `hub` (trang chủ), `qt` (Quản trị: Cá nhân = việc hằng ngày `renderTodo`, KPI, ghi doanh số; Phòng ban = `renderQl`), `crm` (khách hàng 7 bước × tiềm năng, `renderCrm`, form "Đã chăm" `chamForm`), `act` (khách active, dự phóng lãi lỗ, `renderAct`), `tc` (Biểu phí `renderPhi` theo nhóm, Kiến thức), `io` (Nhập / Xuất, điền form báo cáo `fillForm` bằng ExcelJS), `mine` (Sổ của tôi · KPI và lương), `ngay` (Kế hoạch tuần), `cong` (Cổng khách).
+- Khách: `c.step` (1–7: Mới nhận thông tin, Đã liên lạc, Tư vấn thị trường, HD thao tác GD, Mở tài khoản, Nạp tiền, Đang giao dịch; 3–5 = "Đang chăm"), `c.pot4` (tn/ng/tm/kh = Tiềm năng/Nguội/Tạm ngưng/Không tiềm năng), `c.next` (ngày hẹn), `c.log` (lịch sử chăm). `c.group` cũ vẫn giữ để tương thích (`groupFor`).
+- Việc hằng ngày: `docs` coll `daily`, id `todo-YYYY-MM-DD`; mẫu lặp lại id `todo-tpl`.
+- Đọc ảnh (doanh số, lịch sử giao dịch, NAV, CRM, tin nhắn): Tesseract.js chạy trên máy người dùng (`ocrImgs`), luôn có bảng xem trước để sửa trước khi lưu.
+- Nhắc việc: chuông (`openBell`), thông báo trình duyệt qua `sw.js` khi web đang mở, file lịch `.ics`.
 - Cổng khách phía khách: `startPortal`, `renderPortal`.
 - Nhập file: `importCustomers`, `importLedger`, `importBC` (mẫu BC tuần PKD), `importDaily` (Mục tiêu CV đầu ngày), `importSignals`.
 - Xuất file: `exportXlsx` (SheetJS), `exportPptx` (pptxgenjs), tải từ cdn.jsdelivr.net.
+
+## Quy tắc chung cho mọi Claude cùng làm
+
+- **GitHub là bản gốc.** Trước khi sửa luôn lấy bản mới nhất (`git pull`), sửa xong đẩy lên ngay, để không ghi đè việc của người khác.
+- Mỗi người làm trên nhánh của mình (`tho`, `hung`), chỉ Thơ gộp vào `main`.
+- Không đưa dữ liệu khách, bảng phí nội bộ, quy chế lương vào repo (repo công khai).
+- Kiểm tra cả máy tính và điện thoại (rộng 390px) trước khi đẩy.
 
 ## Quy trình sửa
 
@@ -57,9 +68,9 @@ Hàm phía máy chủ (security definer): `is_approved`, `is_admin`, `is_staff`,
 
 | Nhánh | Ai phát triển | Link web |
 |---|---|---|
-| `main` | Bản tổng, Thơ quản trị | https://anhthonee.github.io/soquanly/ |
-| `tho` | Thơ | https://anhthonee.github.io/soquanly/tho/ |
-| `hung` | Hùng | https://anhthonee.github.io/soquanly/hung/ |
+| `main` | Bản tổng, Thơ quản trị | https://anhthonee.github.io/hanghoa/ |
+| `tho` | Thơ | https://anhthonee.github.io/hanghoa/tho/ |
+| `hung` | Hùng | https://anhthonee.github.io/hanghoa/hung/ |
 
 Cả ba bản dùng chung Supabase, nên chung tài khoản đăng nhập và chung dữ liệu. Bản nhánh có nhãn đỏ "Bản nhánh: … · đang phát triển" dưới tiêu đề. Mỗi lần đẩy code lên một trong ba nhánh, GitHub Actions dựng lại cả ba link (file `.github/workflows/pages.yml`).
 
