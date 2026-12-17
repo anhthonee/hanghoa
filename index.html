@@ -307,6 +307,11 @@ body{background:#f4f6f4}
 #luongV .atbl td{padding:8px}
 .ccard .due{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;padding:2px 4px;border-radius:7px;cursor:pointer}
 .ccard .due:hover{background:#f0f4f1}
+.cquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.cquick select{height:40px;border:1px solid #dde6df;border-radius:10px;padding:0 8px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a958d 50%),linear-gradient(135deg,#8a958d 50%,transparent 50%);background-position:calc(100% - 14px) 17px,calc(100% - 9px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px;text-overflow:ellipsis}
+.cquick select.over{border-color:#c8102e;color:#a50d26}
+.cquick select.today{border-color:#b86a00;color:#8a5000}
+@media(max-width:420px){.cquick{grid-template-columns:1fr}}
 #ngay textarea,#ngay .ngc textarea{min-height:90px!important;font-size:15px!important}
 </style>
 
@@ -1760,11 +1765,13 @@ function crmFilter(L){
   if(CR.hen){const H={over:c=>c.next&&c.next<TODAY,today:c=>c.next===TODAY,soon:c=>c.next&&c.next>TODAY&&c.next<=isoAdd(TODAY,3),none:c=>!c.next};L=L.filter(H[CR.hen])}
   return L.slice().sort((a,b)=>(a.next||'9999').localeCompare(b.next||'9999')||lastOf(b).localeCompare(lastOf(a)))}
 function lastNote(c){const l=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')))[0];return l?l.text:(c.portrait||c.memo||'')}
-function ccard(c){const s=stepOf(c),p=potOf(c),dc=c.next?(c.next<TODAY?'over':c.next===TODAY?'today':''):'';const ph=String(c.phone||'').replace(/\D/g,'');
+function ccard(c){const s=stepOf(c),dc=c.next?(c.next<TODAY?'over':c.next===TODAY?'today':''):'';const ph=String(c.phone||'').replace(/\D/g,'');
   const dtx=c.next?(c.next<TODAY?'Quá hẹn '+Math.round((new Date(TODAY)-new Date(c.next))/864e5)+' ngày':c.next===TODAY?'Hẹn hôm nay':'Hẹn '+vn(c.next).slice(0,5)):'Chưa hẹn';
-  const sub=[typeOf(c),c.source,c.svc].filter(Boolean).join(' · ');
-  return`<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}</b><button type="button" class="due" data-cx="hen" title="Bấm để đặt hẹn chăm">${dtx}${ro()?'':' ✎'}</button></div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${potB(p)}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>
+  const sub=[typeOf(c),c.source,c.svc].filter(Boolean).join(' · ');const p=potOf(c);
+  return`<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}</b><button type="button" class="due" data-cx="hen" title="Bấm để đặt hẹn chăm">${dtx}${ro()?'':' ✎'}</button></div>${sub?`<p class="sub">${esc(sub)}</p>`:''}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>
   <div><div class="sbar">${STEPS.map((_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div><div class="stxt" style="margin-top:6px">${s>=3&&s<=5?'Đang chăm · ':''}${s}/7 ${esc(STEPS_S[s-1])}${s<7?' · tiếp: '+esc(STEPS_S[s]):''}</div></div>
+  ${ro()?'':`<div class="cquick"><select data-cq="hen" aria-label="Hẹn chăm" class="${dc}"><option value="">${dtx.replace(' ✎','')}</option><option value="today">⏰ Cần chăm hôm nay</option><option value="1">Hẹn ngày mai</option><option value="3">Hẹn 3 ngày nữa</option><option value="7">Hẹn 1 tuần nữa</option><option value="14">Hẹn 2 tuần nữa</option><option value="pick">Chọn ngày khác…</option>${c.next?'<option value="none">Bỏ hẹn</option>':''}</select>
+  <select data-cq="pot" aria-label="Mức tiềm năng" style="border-color:${PO[p].c};color:${PO[p].c};background:${PO[p].b}">${POT4.map(o=>`<option value="${o.k}"${o.k===p?' selected':''}>${o.k==='tn'?'Nóng · tiềm năng':o.n}</option>`).join('')}</select></div>`}
   <div class="cact">${ph.length>=8?`<a href="tel:${esc(ph)}">Gọi</a>`:`<button type="button" data-cx="open">Hồ sơ</button>`}<button type="button" data-cx="open">Sổ chi tiết</button>${ro()?'':'<button type="button" class="ok" data-cx="cham">Đã chăm</button>'}</div></article>`}
 function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),act=items.filter(isAct).length;
   const stepCnt=k=>B.filter(c=>stepOf(c)===k).length;
@@ -2239,6 +2246,13 @@ $('#crmV').addEventListener('click',e=>{const t=e.target;const gt=t.closest('[da
   const ch=t.closest('[data-ch]');if(ch){CR.hen=CR.hen===ch.dataset.ch?'':ch.dataset.ch;renderCrm();return}
   const cx=t.closest('[data-cx]');if(cx){const id=cx.closest('[data-cid]').dataset.cid;if(cx.dataset.cx==='cham')chamForm(id);else if(cx.dataset.cx==='hen'){if(ro())openD(id);else henForm(id)}else openD(id)}});
 $('#crmV').addEventListener('input',e=>{if(e.target.id==='crmQ'){CR.q=e.target.value;renderCrm()}});
+$('#crmV').addEventListener('change',e=>{const sel=e.target.closest('[data-cq]');if(!sel||ro())return;const id=sel.closest('[data-cid]').dataset.cid;const c=items.find(x=>x.id===id);if(!c)return;const v=sel.value;
+  if(sel.dataset.cq==='pot'){const ch={pot4:v};ch.group=groupFor({...c,...ch},stepOf(c),v);patch(id,ch);render();toast((c.name||'Khách')+' → '+PO[v].n);return}
+  if(!v){renderCrm();return}
+  if(v==='pick'){henForm(id);return}
+  const d=v==='none'?'':v==='today'?TODAY:isoAdd(TODAY,+v);
+  const ch={next:d};if(d&&['tm','kh'].includes(potOf(c))){ch.pot4='tn';ch.group=groupFor({...c,...ch},stepOf(c),'tn')}
+  patch(id,ch);render();toast(d?(d===TODAY?'Đã đưa '+(c.name||'')+' vào danh sách cần chăm':'Hẹn chăm '+(c.name||'')+' ngày '+vn(d)):'Đã bỏ hẹn')});
 $('#actV').addEventListener('click',e=>{const t=e.target;const at=t.closest('[data-at]');if(at){actTab=at.dataset.at;renderAct();return}
   const aa=t.closest('[data-aa]');if(aa){const k=aa.dataset.aa;if(k==='nav1'){openAcct(aa.closest('[data-id]').dataset.id);return}const A=items.filter(isAct);pickCust({nap:'Nạp tiền cho khách nào?',rut:'Rút tiền của khách nào?',nav:'Ghi NAV cuối ngày cho khách nào?'}[k],A,id=>{openD(id);dtab='tk';renderDetail();setTimeout(()=>{const f=k==='nav'?$('#addNav'):document.querySelector('#detail form [name=kind]')?.closest('form');if(f){f.scrollIntoView({block:'center'});const s=f.querySelector('[name=kind]');if(s){s.value=k;s.dispatchEvent(new Event('change'))}f.querySelector('input[name=amt],input[name=nav]')?.focus()}},80)});return}
   const tr=t.closest('tr[data-id]');if(tr)openAcct(tr.dataset.id)});
