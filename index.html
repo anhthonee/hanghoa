@@ -305,6 +305,8 @@ body{background:#f4f6f4}
 .payi,.payn{width:100%;min-width:92px;border:1px solid #dde6df;border-radius:8px;padding:7px 8px;font:inherit;font-size:14px;text-align:right;background:#fff;color:var(--ink)}
 .payn{text-align:left;min-width:120px}
 #luongV .atbl td{padding:8px}
+.ccard .due{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;padding:2px 4px;border-radius:7px;cursor:pointer}
+.ccard .due:hover{background:#f0f4f1}
 #ngay textarea,#ngay .ngc textarea{min-height:90px!important;font-size:15px!important}
 </style>
 
@@ -1761,7 +1763,7 @@ function lastNote(c){const l=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'
 function ccard(c){const s=stepOf(c),p=potOf(c),dc=c.next?(c.next<TODAY?'over':c.next===TODAY?'today':''):'';const ph=String(c.phone||'').replace(/\D/g,'');
   const dtx=c.next?(c.next<TODAY?'Quá hẹn '+Math.round((new Date(TODAY)-new Date(c.next))/864e5)+' ngày':c.next===TODAY?'Hẹn hôm nay':'Hẹn '+vn(c.next).slice(0,5)):'Chưa hẹn';
   const sub=[typeOf(c),c.source,c.svc].filter(Boolean).join(' · ');
-  return`<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}</b><span class="due">${dtx}</span></div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${potB(p)}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>
+  return`<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}</b><button type="button" class="due" data-cx="hen" title="Bấm để đặt hẹn chăm">${dtx}${ro()?'':' ✎'}</button></div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${potB(p)}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>
   <div><div class="sbar">${STEPS.map((_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div><div class="stxt" style="margin-top:6px">${s>=3&&s<=5?'Đang chăm · ':''}${s}/7 ${esc(STEPS_S[s-1])}${s<7?' · tiếp: '+esc(STEPS_S[s]):''}</div></div>
   <div class="cact">${ph.length>=8?`<a href="tel:${esc(ph)}">Gọi</a>`:`<button type="button" data-cx="open">Hồ sơ</button>`}<button type="button" data-cx="open">Sổ chi tiết</button>${ro()?'':'<button type="button" class="ok" data-cx="cham">Đã chăm</button>'}</div></article>`}
 function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),act=items.filter(isAct).length;
@@ -1785,6 +1787,17 @@ function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),a
   <div class="frow"><span class="lb">Tiềm năng:</span>${POT4.map(p=>`<button type="button" class="pchip" data-cp="${p.k}" aria-pressed="${CR.pot===p.k}" style="${CR.pot===p.k?`border-color:${p.c};background:${p.b};color:${p.c};font-weight:700`:''}"><i style="background:${p.c}"></i>${p.n} ${pc(p.k)}</button>`).join('')}<span class="sp"></span><span class="lb">Hẹn:</span>${H.map(([k,n,v])=>`<button type="button" class="pchip" data-ch="${k}" aria-pressed="${CR.hen===k}" style="${CR.hen===k?'background:#111312;color:#fff;border-color:#111312':k==='over'&&v?'color:#a50d26':''}">${n} ${v}</button>`).join('')}</div>
   <div class="cgrid">${L.map(ccard).join('')}</div>${L.length?'':`<div class="cempty">${items.length?'Không có khách nào trong mục này.':'Sổ đang trống. Bấm “+ Thêm khách” hoặc “Nhập file” để bắt đầu.'}</div>`}</div>`;
   if(keepQ){const q=$('#crmQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+
+function henForm(id){const c=items.find(x=>x.id===id);if(!c)return;
+  const opt=[['0','Hôm nay · đưa vào Cần chăm',TODAY],['1','Ngày mai',isoAdd(TODAY,1)],['3','3 ngày nữa',isoAdd(TODAY,3)],['7','1 tuần nữa',isoAdd(TODAY,7)],['14','2 tuần nữa',isoAdd(TODAY,14)]];
+  const p=potOf(c);const warn=['tm','kh'].includes(p)?`<p class="hint" style="margin:0 0 8px;color:#8a5000">Khách đang ở mức <b>${esc(PO[p].n)}</b> nên không hiện trong Cần chăm. Đặt hẹn sẽ chuyển khách về <b>Tiềm năng</b>.</p>`:'';
+  const body=modal('Hẹn chăm: '+(c.name||''),`${warn}<div style="display:grid;gap:6px">${opt.map(([k,n,d])=>`<button type="button" class="iob" data-hn="${d}" style="margin:0"><span><b>${n}</b><span>${vn(d)} · ${dowVN(d)}</span></span></button>`).join('')}
+   <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:4px">Chọn ngày khác<input class="f" type="date" id="henD" value="${esc(c.next||TODAY)}"></label>
+   <button type="button" class="iob" data-hn="" style="margin:4px 0 0"><span><b>Bỏ hẹn</b><span>Khách ra khỏi danh sách cần chăm</span></span></button></div>`);
+  const put=d=>{const ch={next:d};if(d&&['tm','kh'].includes(potOf(c))){ch.pot4='tn';ch.group=groupFor({...c,...ch},stepOf(c),'tn')}patch(id,ch);closeModal();render();
+   toast(d?(d===TODAY?'Đã đưa '+(c.name||'')+' vào danh sách cần chăm':'Hẹn chăm '+(c.name||'')+' ngày '+vn(d)):'Đã bỏ hẹn')};
+  body.addEventListener('click',e=>{const b=e.target.closest('[data-hn]');if(b)put(b.dataset.hn)});
+  body.addEventListener('change',e=>{if(e.target.id==='henD')put(e.target.value)})}
 function chamForm(id){const c=items.find(x=>x.id===id);if(!c)return;let st=stepOf(c),po=potOf(c),nx=isoAdd(TODAY,3);
   const body=modal('Đã chăm: '+(c.name||''),`<form class="cf" id="cfF"><label>Nội dung trao đổi<textarea name="text" rows="4" required placeholder="Gọi/nhắn gì, khách phản hồi ra sao…"></textarea></label>
   <label>Kênh<select name="ch">${CH.map(x=>`<option>${x}</option>`).join('')}</select></label>
@@ -2224,7 +2237,7 @@ $('#crmV').addEventListener('click',e=>{const t=e.target;const gt=t.closest('[da
   const ct=t.closest('[data-ct]');if(ct){CR.tab=ct.dataset.ct;renderCrm();return}const cs=t.closest('[data-cs]');if(cs){CR.sub=+cs.dataset.cs;renderCrm();return}
   const sr=t.closest('[data-csrc]');if(sr){CR.src=sr.dataset.csrc;renderCrm();return}const cp=t.closest('[data-cp]');if(cp){CR.pot=CR.pot===cp.dataset.cp?'':cp.dataset.cp;renderCrm();return}
   const ch=t.closest('[data-ch]');if(ch){CR.hen=CR.hen===ch.dataset.ch?'':ch.dataset.ch;renderCrm();return}
-  const cx=t.closest('[data-cx]');if(cx){const id=cx.closest('[data-cid]').dataset.cid;if(cx.dataset.cx==='cham')chamForm(id);else openD(id)}});
+  const cx=t.closest('[data-cx]');if(cx){const id=cx.closest('[data-cid]').dataset.cid;if(cx.dataset.cx==='cham')chamForm(id);else if(cx.dataset.cx==='hen'){if(ro())openD(id);else henForm(id)}else openD(id)}});
 $('#crmV').addEventListener('input',e=>{if(e.target.id==='crmQ'){CR.q=e.target.value;renderCrm()}});
 $('#actV').addEventListener('click',e=>{const t=e.target;const at=t.closest('[data-at]');if(at){actTab=at.dataset.at;renderAct();return}
   const aa=t.closest('[data-aa]');if(aa){const k=aa.dataset.aa;if(k==='nav1'){openAcct(aa.closest('[data-id]').dataset.id);return}const A=items.filter(isAct);pickCust({nap:'Nạp tiền cho khách nào?',rut:'Rút tiền của khách nào?',nav:'Ghi NAV cuối ngày cho khách nào?'}[k],A,id=>{openD(id);dtab='tk';renderDetail();setTimeout(()=>{const f=k==='nav'?$('#addNav'):document.querySelector('#detail form [name=kind]')?.closest('form');if(f){f.scrollIntoView({block:'center'});const s=f.querySelector('[name=kind]');if(s){s.value=k;s.dispatchEvent(new Event('change'))}f.querySelector('input[name=amt],input[name=nav]')?.focus()}},80)});return}
