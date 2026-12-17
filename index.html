@@ -277,6 +277,33 @@ body{background:#f4f6f4}
 .mfold{background:#fff;border:1px solid #dde6df;border-radius:14px;margin-top:12px;padding:0 16px}
 .mfold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:14px 0;font-weight:700;font-size:16px;color:var(--leaf)}.mfold>summary::-webkit-details-marker{display:none}
 .mfold>summary::after{content:"⌄";margin-left:auto;color:var(--mut);transition:transform .15s}.mfold[open]>summary::after{transform:rotate(180deg)}
+@media(max-width:700px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .ttl h1{font-size:22px;line-height:1.2}
+ .sub,.hint{font-size:12.5px;line-height:1.45}
+ .astats{gap:8px}
+ .ast{padding:10px 12px}
+ .ast .v{font-size:19px}
+ .ast .l{font-size:10px;letter-spacing:.02em}
+ .ast .s{font-size:11px}
+ .mfold{padding:0 12px;margin-top:8px}
+ .mfold>summary{padding:11px 0;font-size:15px}
+ .mfold[open]{padding-bottom:10px}
+ .tbl td,.tbl th{padding:8px 9px;font-size:13px}
+ .frow{margin:10px 0}
+ .gates{gap:8px}
+ .qch{margin:12px 0 5px;font-size:13.5px}
+ .foldx{height:34px;margin:10px 0 0}
+ .hhin input,.hhin select{height:38px}
+ h3{font-size:15px}
+}
+.qch{margin:16px 0 6px;font-size:14px;color:var(--leaf);font-weight:700}
+.qch:first-of-type{margin-top:4px}
+.foldx{display:block;width:100%;margin:12px 0 2px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--mut);font-weight:600;font-size:13px;cursor:pointer}
+.foldx:hover{color:var(--ink)}
+.hhin{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.hhin label{flex:1 1 180px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+.hhin input,.hhin select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;font-weight:700;color:var(--ink);background:#fff}
 .mfold[open]{padding-bottom:14px}.mfold>h3:first-child{display:none}
 .hcu{border-top:1px solid #eef2ef}.hcu>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;padding:10px 0;flex-wrap:wrap}.hcu>summary::-webkit-details-marker{display:none}
 .hcu[open]>summary{color:var(--ink)}
@@ -1067,14 +1094,21 @@ function dsEventsOf(ledger,items){const ev=ledger.map(l=>({date:l.date||'',amt:+
 function salary(m=SESSION.slice(0,7)){
   const ev=dsEvents().filter(e=>e.date.startsWith(m));const hct=ev.reduce((a,e)=>a+e.amt,0);
   const dttl=ev.reduce((a,e)=>a+e.amt*(e.base?1:rateOf(items.find(c=>c.id===e.cid))),0);
-  const rate=dttl>70e6?.5:dttl>40e6?.4:dttl>=12e6?.3:0;const hh=dttl*rate;
-  const bonus=dttl>300e6?5e6:dttl>100e6?2e6:dttl>50e6?1e6:0;
   const role=SET.role||'hocviec';
-  let fixed=+SET.fixedPay||({hocviec:3e6,nvkd:5.5e6,tpkd:8e6,gdkd:15e6}[role]||0);let fixNote='';
-  if(role==='hocviec'&&!+SET.fixedPay){if(dttl>=12e6){fixed=5.5e6;fixNote='Đạt 12 triệu: được trả lương cố định NVKD chính thức 5.500.000 ngay trong tháng (Điều 4.3)'}else fixNote='Trợ cấp học việc 3.000.000 (Điều 4.1)'}
-  let mgr=0,team=+SET.teamRev||0;if(role==='tpkd'){if(team>=250e6)mgr=250e6*.03+(Math.min(team,500e6)-250e6)*.05+Math.max(0,team-500e6)*.07;else if(team>=150e6)mgr=team*.03;else if(team>=100e6)mgr=team*.01}
+  if(!QC)return{hct,dttl,role,locked:true,rate:0,hh:0,bonus:0,fixed:0,fixNote:'',mgr:0,team:0,gross:0,ded:0,net:0,next:null,nextB:null};
+  const rate=hhRate(dttl),hh=dttl*rate,bonus=hhTh(dttl);
+  const cd={};QC.cd.forEach(x=>cd[x[0]]=x[2]);
+  let fixed=+SET.fixedPay||cd[role]||0,fixNote='';
+  if(role==='hocviec'&&!+SET.fixedPay){const up=QC.bac[1][2];
+    if(dttl>=up){fixed=cd.nvkd||fixed;fixNote='Đạt '+money(up)+' doanh thu: được trả lương cố định NVKD chính thức '+money(cd.nvkd||0)+' ngay trong tháng (Điều 4.3)'}
+    else fixNote='Trợ cấp học việc '+money(cd.hocviec||0)+' (Điều 4.1)'}
+  let mgr=0,team=+SET.teamRev||0;
+  if(role==='tpkd'&&QC.tpr){const P=QC.tpr;
+    if(team>=P.from){let prev=0;P.cum.forEach(([cap,r])=>{const top=cap?Math.min(team,cap):team;if(top>prev){mgr+=(top-prev)*r;prev=top}})}
+    else{let r=0;P.flat.forEach(([t,x])=>{if(team>=t)r=x});mgr=team*r}}
   const gross=fixed+hh+bonus+mgr,ded=gross*(+SET.deduct||0)/100;
-  const next=[[12e6,'30%',0],[40e6,'40%',1],[70e6,'50%',1]].find(([t,,o])=>o?dttl<=t:dttl<t);const nextB=[[50e6,'thưởng 1 triệu',1],[100e6,'thưởng 2 triệu',1],[300e6,'thưởng 5 triệu',1]].find(([t])=>dttl<=t);
+  const nb=QC.bac.find(b=>b[2]>dttl);const next=nb?[nb[2],pct(nb[1]),0]:null;
+  const tb=QC.th.find(t=>t[2]>=dttl);const nextB=tb?[tb[2],'thưởng '+money(tb[1]),1]:null;
   return{hct,dttl,rate,hh,bonus,fixed,fixNote,mgr,team,gross,ded,net:gross-ded,role,next,nextB}}
 function myMonth(m=SESSION.slice(0,7)){const ev=dsEvents().filter(e=>e.date.startsWith(m));return{ev,total:ev.reduce((a,e)=>a+e.amt,0)}}
 function pnlByDay(){const d={};items.forEach(c=>navRows(c).forEach(x=>{d[x.date]=(d[x.date]||0)+x.pnl}));return d}
@@ -1118,34 +1152,11 @@ function renderMine(){
   <h3>Các khoản doanh số đã ghi tay (${ledgerList.length})</h3>
   ${ledgerList.length?`<table class="tbl stack"><tbody>${ledgerList.map(l=>`<tr><td>${vn(l.date)}<span class="wp">${l.kind==='base'?'Lũy kế đầu kỳ':esc(l.cname||'')}</span></td><td>${esc(l.note||'')}</td><td class="n">${money(l.amt)}</td><td style="white-space:nowrap"><button class="mini lnk" data-edled="${esc(l.id)}">sửa</button> <button class="mini lnk" data-delled="${esc(l.id)}">xoá</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Chưa có.</p>'}
 
-  ${(()=>{const S=salary(M);const cq=items.filter(c=>c.group==='cqg').length;return `
-  <h3>Lương & hoa hồng tháng ${mo}/${y} (ước tính)</h3>
-  <div class="row" style="margin-bottom:10px">
-    <label>Chức danh<select class="f" id="roleSel">${[['hocviec','Nhân viên học việc'],['nvkd','NVKD chính thức'],['tpkd','Trưởng phòng KD'],['gdkd','Giám đốc KD']].map(([v,l])=>`<option value="${v}"${S.role===v?' selected':''}>${l}</option>`).join('')}</select></label>
-    ${S.role==='tpkd'?`<label>Doanh thu phòng tháng (VNĐ)<input class="f" id="teamRev" inputmode="numeric" value="${S.team||''}"></label>`:''}
-  </div>
-  <div class="kv">
-    <div><span>Doanh số HCT thu (phí GD − phí Sở)</span><b>${money(S.hct)}</b></div>
-    <div><span>Doanh thu tính lương (× 100% / 70%)</span><b>${money(S.dttl)}</b></div>
-    <div><span>Bậc hoa hồng cá nhân</span><b>${S.rate?Math.round(S.rate*100)+'%':'Chưa đạt 12 triệu'}</b></div>
-    <div><span>Hoa hồng cá nhân</span><b class="pos">${money(S.hh)}</b></div>
-    <div><span>Thưởng vượt doanh thu</span><b>${money(S.bonus)}</b></div>
-    <div><span>Lương cố định / trợ cấp</span><b>${money(S.fixed)}</b></div>
-    ${S.role==='tpkd'?`<div><span>Hoa hồng quản lý phòng</span><b class="pos">${money(S.mgr)}</b></div>`:''}
-    <div><span>Tổng thu nhập trước khấu trừ</span><b>${money(S.gross)}</b></div>
-    ${+SET.deduct?`<div><span>Khấu trừ (${SET.deduct}%)</span><b class="neg">−${money(S.ded)}</b></div>`:''}
-    <div style="border-color:var(--sky)"><span>Thực nhận ước tính</span><b style="font-size:22px;color:var(--sky)">${money(S.net)}</b></div>
-  </div>
-  <p class="hint">${S.fixNote?esc(S.fixNote)+'. ':''}${S.next?`Cần thêm ${S.next[2]?'hơn ':''}${money(S.next[0]-S.dttl)} doanh thu tính lương để lên bậc hoa hồng ${S.next[1]}. `:''}${S.nextB?`Cần thêm hơn ${money(S.nextB[0]-S.dttl)} để được ${S.nextB[1]}.`:''}</p>
-  <p class="hint">Theo Quy chế lương kinh doanh 07/2026/QC-HCT: doanh thu tính lương = (phí giao dịch − phí nộp Sở) × tỷ lệ (100% khách tự phát triển, 70% khách công ty giao); hoa hồng áp một bậc cho toàn bộ doanh thu tính lương (dưới 12 tr: 0%, 12–40 tr: 30%, trên 40–70 tr: 40%, trên 70 tr: 50%). Chưa trừ thuế, bảo hiểm; nhập % khấu trừ ở Cài đặt nếu muốn. Số chính thức theo đối soát của công ty.</p>
-  ${S.role==='hocviec'?`<p class="hint"><b>Đánh giá học việc theo quý:</b> cần có tài khoản Active (TK đăng ký CQG có giao dịch, không tính tiểu khoản ACM/Nano). Hiện có ${cq} khách Active CQG. Học việc trên 3 tháng chưa có TK Active, hoặc trên 6 tháng chưa đạt KPI, sẽ chuyển sang cộng tác viên (Điều 12).</p>`:''}`})()}
+  <p class="hint tcln">Ước tính lương &amp; hoa hồng tháng này đã chuyển sang mục <button type="button" class="lk" data-goqt="luong">Lương →</button></p>
 
-  <h3>Giờ giao dịch (giờ Việt Nam, mùa đông) · thứ 2 – thứ 6</h3>
-  <table class="tbl stack"><thead><tr><th>Sàn</th><th>Mặt hàng</th><th>Giờ</th></tr></thead><tbody>${HOURS.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</tbody></table>
-  <p class="hint">Theo bảng ký quỹ MXV 15/12/2026. Ngày nghỉ sàn sửa ở mục Cài đặt (trang Khách hàng). Lịch chính thức theo thông báo MXV.</p>
   ${left.length&&(gap||gapMin)?(()=>{const wk={};left.forEach(k=>{const d=new Date(k+'T12:00:00');const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const key=ymdOf(mon);(wk[key]=wk[key]||[]).push(k)});
     return `<h3>Doanh số cần đạt theo tuần</h3><table class="tbl stack"><thead><tr><th>Tuần</th><th>Số phiên</th><th>Tối thiểu</th><th>Mục tiêu</th></tr></thead><tbody>${Object.values(wk).map(ds=>`<tr><td>${vn(ds[0]).slice(0,5)} – ${vn(ds[ds.length-1]).slice(0,5)}</td><td class="n">${ds.length}</td><td class="n">${money(perMin*ds.length)}</td><td class="n">${money(per*ds.length)}</td></tr>`).join('')}</tbody></table>`})():''}
-  ${gap>0?`<h3>Quy ra số hợp đồng trọn vòng (mở + đóng)</h3><p class="hint">Sản phẩm chính đặt ở mục Cài đặt (Quản trị · Cá nhân).</p><table class="tbl stack"><thead><tr><th>Loại</th><th>Doanh số / HĐ</th><th>HĐ mỗi phiên · tối thiểu</th><th>HĐ mỗi phiên · mục tiêu</th><th>Tổng HĐ · mục tiêu</th></tr></thead><tbody>${conv.map(([n,v])=>`<tr><td>${n}</td><td class="n">${money(v)}</td><td class="n">${left.length?(gapMin/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${left.length?(gap/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${Math.ceil(gap/v)} HĐ</td></tr>`).join('')}</tbody></table>`:''}`;;mineFold()
+  <p class="hint tcln">Lý thuyết tra nhanh: <button type="button" class="lk" data-goto-kt="gio">Giờ giao dịch</button> · <button type="button" class="lk" data-goto-kt="hd">Quy đổi doanh số ra hợp đồng</button> · <button type="button" class="lk" data-goto-kt="luong">Quy chế lương</button></p>`;;mineFold()
 }
 function renderHomeKpi(){const mm=myMonth(),left=sessionsLeft(),gap=Math.max(0,SET.target-mm.total),per=left.length?gap/left.length:gap;
   $('#homeKpi').innerHTML=`<span class="hint" style="margin:0">Sổ của tôi · tháng ${SESSION.slice(5,7)}/${SESSION.slice(0,4)}</span>
@@ -1158,7 +1169,7 @@ function ptktProgress(){try{const d=JSON.parse(localStorage.getItem('ptkt-done')
 const KB={luong:''};
 const KT=[
  {g:'Phân tích kỹ thuật',c:'#1e6f3c',items:[{k:'ptkt',t:'Lộ trình phân tích kỹ thuật',d:'Bản đồ tư duy 6 tầng, quy trình phân tích một giao dịch, chọn công cụ, lộ trình theo tuần, lưu ý riêng cho hàng hoá.'}]},
- {g:'Sản phẩm & giao dịch',c:'#111312',items:[{k:'kq',t:'Ký quỹ theo mã hợp đồng',d:'Mức ký quỹ cá nhân/doanh nghiệp, đơn vị giá, giá trị 1 đơn vị giá của 45 mã MXV.'},{k:'gio',t:'Giờ giao dịch các sàn',d:'Giờ Việt Nam (mùa đông), thứ 2 – thứ 6.'}]},
+ {g:'Sản phẩm & giao dịch',c:'#111312',items:[{k:'kq',t:'Ký quỹ theo mã hợp đồng',d:'Mức ký quỹ cá nhân/doanh nghiệp, đơn vị giá, giá trị 1 đơn vị giá của 45 mã MXV.'},{k:'gio',t:'Giờ giao dịch các sàn',d:'Giờ Việt Nam (mùa đông), thứ 2 – thứ 6.'},{k:'hd',t:'Quy đổi doanh số ra hợp đồng',d:'Mỗi loại hợp đồng mang về bao nhiêu doanh số, cần bao nhiêu HĐ để đạt 12 và 40 triệu.'}]},
  {g:'Chính sách công ty',c:'#c8102e',items:[{k:'luong',t:'Quy chế lương kinh doanh (tóm tắt)',d:'Doanh thu tính lương, bậc hoa hồng, học việc, NVKD, trưởng phòng, đánh giá theo quý.'}]}
 ];
 function renderPhi(){const order=['Nông sản','Nguyên liệu công nghiệp','Kim loại','Năng lượng'];
@@ -1176,7 +1187,13 @@ function renderKt(){const el=$('#kt');
   if(ktItem==='phi'){const rows=Object.entries(FEE).map(([k,f])=>`<tr><td>${esc(SP[k]?SP[k][1]:k)}<span class="wp">${esc(k)}</span></td><td class="n">${money(f[0])}</td><td class="n">${money(f[1])}</td><td class="n">${money(f[2])}</td><td class="n">${money(f[1]*2)}</td></tr>`).join('');
     el.innerHTML=back+`<h2>Phí & doanh số theo mã</h2><p class="hint">Phí 1 chiều / lot. Doanh số = phần HCT thu; một hợp đồng trọn vòng (mở + đóng) tính 2 chiều.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Hàng hoá</th><th>Trả Sở</th><th>HCT thu</th><th>Phí khách /chiều</th><th>Doanh số trọn vòng</th></tr></thead><tbody>${rows}</tbody></table></div>`;return}
   if(ktItem==='gio'){el.innerHTML=back+`<h2>Giờ giao dịch các sàn</h2><table class="tbl stack"><thead><tr><th>Sàn</th><th>Mặt hàng</th><th>Giờ (VN, mùa đông)</th></tr></thead><tbody>${HOURS.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</tbody></table><p class="hint">Theo bảng ký quỹ MXV 15/12/2026. Lịch nghỉ theo thông báo của MXV.</p>`;return}
-  if(ktItem==='luong'){el.innerHTML=back+(KB.luong||'<p class="hint">Nội dung nội bộ, chỉ hiện với tài khoản đã được duyệt.</p>');return}
+  if(ktItem==='luong'){el.innerHTML=back+(KB.luong?`<h2>Quy chế lương kinh doanh</h2><p class="hint">Quy chế 07/2026/QC-HCT, hiệu lực 01/04/2026. Bảng tra nhanh, văn bản gốc là căn cứ chính thức.</p>`+qcTable(null,0,true):'<p class="hint">Nội dung nội bộ, chỉ hiện với tài khoản đã được duyệt.</p>');return}
+  if(ktItem==='hd'){const fcs=focusCodes();const conv=[...fcs.map(k=>[SP[k][1]+' ('+k+') · sản phẩm chính',hctSide(k)*2]),...[['Robusta (LRC)',540000],['Tiêu chuẩn HCT thu 250k (Ngô, Đường, Arabica…)',500000],['Tiêu chuẩn HCT thu 230k (Bạc, Lúa mì, Đậu tương…)',460000],['Mini (XC, XW, XB)',380000],['Bạc micro (SIL)',340000],['Đồng micro (MHG)',180000],['Micro CBOT',180000]].filter(([l])=>!fcs.some(k=>l.includes('('+k+')')))];
+   const m1=QC?QC.bac[1][2]:0,m2=QC?QC.bac[2][2]:0;
+   el.innerHTML=back+`<h2>Quy đổi doanh số ra số hợp đồng</h2><p class="hint">Một hợp đồng trọn vòng = mở + đóng, tính 2 chiều. Doanh số = phần HCT thu.</p>
+   <table class="tbl stack"><thead><tr><th>Loại hợp đồng</th><th>Doanh số 1 HĐ trọn vòng</th>${m1?`<th>Số HĐ để có ${money(m1)}</th><th>Số HĐ để có ${money(m2)}</th>`:''}</tr></thead><tbody>
+   ${conv.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${money(v)}</td>${m1?`<td class="n">${Math.ceil(m1/v)} HĐ</td><td class="n">${Math.ceil(m2/v)} HĐ</td>`:''}</tr>`).join('')}</tbody></table>
+   <p class="hint">Sản phẩm chính đặt ở Quản trị · Cá nhân · Cài đặt.${m1?' Hai mốc trên là mốc bắt đầu có hoa hồng và mốc lên bậc kế tiếp.':''}</p>`;return}
 }
 $('#kt').addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;ktItem=b.dataset.kt;renderKt();scrollTo(0,0)});
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('.vbtn');if(b)setView(b.dataset.v)});
@@ -1652,7 +1669,7 @@ async function supaInit(){
       const{data:me}=await sb.from('app_users').select('approved,is_admin,kind').eq('user_id',s.user.id).maybeSingle();
       if(!me||!me.approved){A.hidden=false;F.hidden=true;const W=$('#authWait');W.hidden=false;W.querySelector('b').textContent=s.user.email||'';$('#waitReload').onclick=()=>location.reload();$('#waitOut').onclick=async()=>{await sb.auth.signOut();location.reload()};return}
       if(me.kind==='client'){A.hidden=true;portalEvents();startPortal(sb,s.user);return}
-      const{data:sh}=await sb.from('shared').select('key,data');(sh||[]).forEach(r=>{if(r.key==='fee'&&r.data)Object.assign(FEE,r.data);if(r.key==='luong'&&r.data)KB.luong=r.data.html||''});
+      const{data:sh}=await sb.from('shared').select('key,data');(sh||[]).forEach(r=>{if(r.key==='fee'&&r.data)Object.assign(FEE,r.data);if(r.key==='luong'&&r.data){KB.luong=r.data.html||'';if(r.data.qc)QC=r.data.qc}});
       if(me.is_admin)setupAdmin(sb,s.user.id);
       A.hidden=true;$('#ubar').hidden=false;$('#uEmail').textContent=s.user.email||'';SBC=sb;ME=s.user.id;MYMAIL=s.user.email||'';OWNER=CTX.u||ME;$('#qlBtn').hidden=false;$('#congBtn').hidden=isOther();if(isOther()){$('#ctxBar').hidden=false;$('#ctxTxt').innerHTML='Đang mở sổ của <b>'+esc(CTX.ten||'nhân viên')+'</b> · mọi thay đổi ghi vào sổ này · <a href="'+location.pathname+'">← Về sổ của tôi</a>'}else linkInbox().catch(()=>{});resolve(supaDB(sb,OWNER,CTX.p))};
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){A.hidden=false;setAm('reset');$('#pwL').hidden=false;F.email.closest('label').hidden=true;return}if(s&&ev!=='PASSWORD_RECOVERY')enter(s)});
@@ -2147,6 +2164,7 @@ function renderKpiPeriods(){const R2=periodRows(),P=v=>isFinite(v)?pct(v):'—',
   <p class="hint" style="margin:10px 0 0"><b>Cách đọc:</b> <b>Kế hoạch</b> chia từ KPI tháng theo số phiên giao dịch của kỳ. <b>% hoàn thành KH</b> = thực hiện / kế hoạch cả kỳ. <b>Tiến độ thời gian</b> = số phiên đã qua / tổng số phiên của kỳ. <b>Vượt tiến độ</b> = chênh lệch giữa hai tỷ lệ trên: dương là đang đi trước kế hoạch. <b>Dự phóng cuối kỳ</b> = thực hiện chia cho tiến độ thời gian (run-rate). <b>Tăng trưởng</b> so với cùng số phiên đã qua của kỳ trước.</p></details>`}
 /* ===== Lương thực nhận hằng tháng ===== */
 const PAY={m:{},year:null,loaded:false,t:null,ask:0};
+const HH={v:NaN,role:'hv'};
 const PF=[['fixed','Lương cứng'],['hh','Hoa hồng'],['bonus','Thưởng · phụ cấp'],['deduct','Khấu trừ (BH, thuế)'],['net','Thực nhận']];
 function payLoad(){if(!DBH||PAY.ask)return;PAY.ask=1;try{DBH.doc('pay/all').onSnapshot(s=>{if(PAY.t)return;const d=s.exists&&s.data();PAY.m=(d&&d.m)||{};PAY.loaded=true;if(R==='qt'&&qtTab==='luong')renderLuong()})}catch(e){PAY.loaded=true}}
 function paySave(){clearTimeout(PAY.t);PAY.t=setTimeout(()=>{PAY.t=null;if(DBH)Promise.resolve(DBH.doc('pay/all').set({m:JSON.parse(JSON.stringify(PAY.m))})).then(()=>{const s=$('#paySaved');if(s)s.textContent='Đã lưu'}).catch(()=>toast('Chưa lưu được, kiểm tra mạng'))},700)}
@@ -2169,6 +2187,8 @@ function renderLuong(){const el=$('#luongV');if(!el)return;
    <div class="ast"><div class="l">TRUNG BÌNH / THÁNG</div><div class="v">${isFinite(avg)?money(avg):'—'}</div><div class="s">theo số tháng đã nhập</div></div>
    <div class="ast"><div class="l">THÁNG CAO NHẤT</div><div class="v">${best?money(best.n):'—'}</div><div class="s">${best?'tháng '+best.k.slice(5):''}</div></div>
    <div class="ast"><div class="l">THÁNG GẦN NHẤT</div><div class="v">${l1?money(l1.n):'—'}</div><div class="s ${isFinite(gr)?(gr>=0?'pos':'neg'):''}">${isFinite(gr)?(gr>=0?'+':'−')+pct(Math.abs(gr))+' so tháng trước':l1?'tháng '+l1.k.slice(5):''}</div></div></div>
+  <details class="mfold" id="qcWrap" open><summary>Quy chế &amp; ước tính lương tháng ${+cur.slice(5)}/${cur.slice(0,4)}</summary>${salaryCard(cur)}${qcTable(salary(cur),items.filter(c=>c.group==='cqg').length)}</details>
+  ${hhBox(payDs(cur))}
   <div class="abox scroll"><table class="atbl stack" style="min-width:820px"><thead><tr><th>THÁNG</th><th>DOANH SỐ (SỔ)</th>${PF.map(([k,n])=>`<th>${n.toUpperCase()}</th>`).join('')}<th>GHI CHÚ</th><th></th></tr></thead><tbody>
   ${ks.map(k=>{const r=payRow(k),has=!!PAY.m[k];return`<tr data-pm="${k}"><td><b>Tháng ${k.slice(5)}</b><small>${esc(k)}</small></td><td>${money(payDs(k))}</td>
    ${PF.map(([f])=>`<td><input class="payi" data-pf="${f}" inputmode="numeric" value="${r[f]!=null&&r[f]!==''?money(+r[f]):''}" placeholder="${f==='net'&&has?money(payNet(r)):'—'}"></td>`).join('')}
@@ -2176,6 +2196,68 @@ function renderLuong(){const el=$('#luongV');if(!el)return;
    <td>${ro()?'':`<button type="button" class="mini lnk" data-pdel="${k}">xoá</button>`}</td></tr>`}).join('')}
   </tbody></table></div>
   <p class="hint"><span id="paySaved"></span> Thực nhận để trống thì web tự tính = lương cứng + hoa hồng + thưởng − khấu trừ. Cách tính theo quy chế: <button type="button" class="lk" data-goqt="kpi">xem ở mục KPI →</button></p></div>`}
+var QC=null;
+function salaryCard(M){const mo=+M.slice(5),y=M.slice(0,4);
+  const S=salary(M);const cq=items.filter(c=>c.group==='cqg').length;return `
+  <h3>Lương & hoa hồng tháng ${mo}/${y} (ước tính)</h3>
+  <div class="row" style="margin-bottom:10px">
+    <label>Chức danh<select class="f" id="roleSel">${[['hocviec','Nhân viên học việc'],['nvkd','NVKD chính thức'],['tpkd','Trưởng phòng KD'],['gdkd','Giám đốc KD']].map(([v,l])=>`<option value="${v}"${S.role===v?' selected':''}>${l}</option>`).join('')}</select></label>
+    ${S.role==='tpkd'?`<label>Doanh thu phòng tháng (VNĐ)<input class="f" id="teamRev" inputmode="numeric" value="${S.team||''}"></label>`:''}
+  </div>
+  <div class="kv">
+    <div><span>Doanh số HCT thu (phí GD − phí Sở)</span><b>${money(S.hct)}</b></div>
+    <div><span>Doanh thu tính lương (× 100% / 70%)</span><b>${money(S.dttl)}</b></div>
+    <div><span>Bậc hoa hồng cá nhân</span><b>${S.rate?Math.round(S.rate*100)+'%':'Chưa đạt 12 triệu'}</b></div>
+    <div><span>Hoa hồng cá nhân</span><b class="pos">${money(S.hh)}</b></div>
+    <div><span>Thưởng vượt doanh thu</span><b>${money(S.bonus)}</b></div>
+    <div><span>Lương cố định / trợ cấp</span><b>${money(S.fixed)}</b></div>
+    ${S.role==='tpkd'?`<div><span>Hoa hồng quản lý phòng</span><b class="pos">${money(S.mgr)}</b></div>`:''}
+    <div><span>Tổng thu nhập trước khấu trừ</span><b>${money(S.gross)}</b></div>
+    ${+SET.deduct?`<div><span>Khấu trừ (${SET.deduct}%)</span><b class="neg">−${money(S.ded)}</b></div>`:''}
+    <div style="border-color:var(--sky)"><span>Thực nhận ước tính</span><b style="font-size:22px;color:var(--sky)">${money(S.net)}</b></div>
+  </div>
+  <p class="hint">${S.fixNote?esc(S.fixNote)+'. ':''}${S.next?`Cần thêm ${S.next[2]?'hơn ':''}${money(S.next[0]-S.dttl)} doanh thu tính lương để lên bậc hoa hồng ${S.next[1]}. `:''}${S.nextB?`Cần thêm hơn ${money(S.nextB[0]-S.dttl)} để được ${S.nextB[1]}.`:''}</p>
+`}
+function qcTable(S,cq,flat){S=S||{};const hl=flat?'':'background:#eef5f0;font-weight:700';
+  if(!QC)return flat?'<p class="hint">Nội dung nội bộ, chỉ hiện với tài khoản đã được duyệt.</p>':'';
+  const v=S.dttl||0,thNow=hhTh(v);
+  const body=`${flat?'':`<p class="hint" style="margin:0 0 10px">Dòng <b style="background:#eef5f0;padding:1px 6px;border-radius:5px">tô đậm</b> là mức đang áp cho chị.</p>`}
+  <h4 class="qch">1 · Doanh thu tính lương</h4>
+  <table class="tbl"><tbody><tr><td>Công thức</td><td class="n">(Phí giao dịch − phí nộp Sở) × tỷ lệ</td></tr>
+   ${QC.ty.map(([n,r])=>`<tr><td>${esc(n)}</td><td class="n">${esc(r)}</td></tr>`).join('')}</tbody></table>
+  <h4 class="qch">2 · Bậc hoa hồng cá nhân</h4>
+  <table class="tbl"><thead><tr><th>Doanh thu tính lương / tháng</th><th>Hoa hồng</th></tr></thead><tbody>
+   ${QC.bac.map(([n,r])=>`<tr style="${r===S.rate?hl:''}"><td>${esc(n)}</td><td class="n">${pct(r)}</td></tr>`).join('')}</tbody></table>
+  <p class="hint">Áp <b>một bậc cho toàn bộ</b> doanh thu, không cộng dồn từng mốc.</p>
+  <h4 class="qch">3 · Thưởng vượt doanh thu</h4>
+  <table class="tbl"><tbody>${QC.th.map(([n,r])=>`<tr style="${r===thNow&&thNow?hl:''}"><td>${esc(n)}</td><td class="n">+ ${money(r)}</td></tr>`).join('')}</tbody></table>
+  <h4 class="qch">4 · Lương cố định theo chức danh</h4>
+  <table class="tbl"><tbody>${QC.cd.map(([k,n,r])=>`<tr style="${k===S.role?hl:''}"><td>${esc(n)}</td><td class="n">${money(r)}</td></tr>`).join('')}</tbody></table>
+  <p class="hint">Học việc đạt đủ doanh số lên chính thức trong tháng thì hưởng lương NVKD chính thức ngay tháng đó.</p>
+  <h4 class="qch">5 · Đánh giá theo quý</h4>
+  <table class="tbl"><thead><tr><th>Trường hợp</th><th>Kết quả</th></tr></thead><tbody>
+   ${QC.quy.map(([n,r,k])=>`<tr style="${k&&k===S.role?hl:''}"><td>${esc(n)}${k&&k===S.role&&cq!=null?`<small>đang có ${cq} khách Active CQG</small>`:''}</td><td class="n">${esc(r)}</td></tr>`).join('')}</tbody></table>
+  <p class="hint">TK Active = tài khoản đăng ký CQG có phát sinh giao dịch, không tính tiểu khoản ACM/Nano (Điều 12).</p>
+  ${S.role==='tpkd'||flat?`<h4 class="qch">6 · Hoa hồng quản lý phòng</h4><table class="tbl"><thead><tr><th>Doanh thu phòng / tháng</th><th>Tỷ lệ</th></tr></thead><tbody>${QC.tp.map(([n,r])=>`<tr><td>${esc(n)}</td><td class="n">${esc(r)}</td></tr>`).join('')}</tbody></table>`:''}
+  <p class="hint">Chưa trừ thuế và bảo hiểm. Số chính thức theo đối soát của công ty.</p>`;
+  return flat?body:`<details class="mfold" id="qcBox"><summary>Quy chế lương 07/2026/QC-HCT · tra nhanh</summary>${body}</details>`}
+const hhRate=v=>{if(!QC)return 0;const b=QC.bac;for(let i=b.length-1;i>=1;i--){if(v>b[i][2]||(i===1&&v>=b[i][2]))return b[i][1]}return b[0][1]};
+const hhTh=v=>{if(!QC)return 0;let r=0;QC.th.forEach(t=>{if(v>t[2])r=t[1]});return r};
+function hhBox(def){if(!QC)return'';
+  const v=isFinite(HH.v)?HH.v:(+def||0),r=QC.cd.find(x=>x[0]===HH.role)||QC.cd[0];
+  const rate=hhRate(v),hh=Math.round(v*rate),th=hhTh(v),fix=r[2],tot=fix+hh+th;
+  const nx=QC.bac.find(b=>b[2]>v);
+  return`<details class="mfold" id="hhBox" open><summary>Tính nhanh lương &amp; hoa hồng</summary>
+  <div class="hhin"><label>Doanh thu tính lương (tháng)<input id="hhV" inputmode="numeric" value="${v?money(v):''}" placeholder="${money(+def||0)}"></label>
+   <label>Chức danh<select id="hhR">${QC.cd.map(x=>`<option value="${x[0]}"${x[0]===r[0]?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label></div>
+  <table class="tbl"><tbody>
+   <tr><td>Bậc hoa hồng</td><td class="n">${rate?pct(rate):'0% · chưa tới mốc đầu tiên'}</td></tr>
+   <tr><td>Hoa hồng kinh doanh</td><td class="n">${money(hh)} đ</td></tr>
+   <tr><td>Thưởng vượt doanh thu</td><td class="n">${th?'+ '+money(th)+' đ':'—'}</td></tr>
+   <tr><td>Lương cố định</td><td class="n">${money(fix)} đ</td></tr>
+   <tr><td><b>Tổng trước khấu trừ</b></td><td class="n"><b>${money(tot)} đ</b></td></tr>
+  </tbody></table>
+  <p class="hint">${nx?`Thêm <b>${money(nx[2]-v)} đ</b> doanh thu nữa là lên bậc <b>${pct(nx[1])}</b>.`:'Đang ở bậc hoa hồng cao nhất.'} Bậc tính trên toàn bộ doanh thu, không cộng dồn. Số tự động theo sổ nằm ở mục KPI. <button type="button" class="lk" data-goto-kt="luong">Xem quy chế →</button></p></details>`}
 function parsePay(t){const L=String(t||'').split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const out={};
   const num=s=>{const m=String(s).match(/-?\d[\d.,]{2,}/g);if(!m)return NaN;const v=m.map(x=>numV(x)).filter(x=>isFinite(x)&&Math.abs(x)>=1000);return v.length?v[v.length-1]:NaN};
   let ded=0,dedHit=false;
@@ -2433,12 +2515,25 @@ function custHist(){const M=SESSION.slice(0,7);const ev=dsEvents().filter(e=>!e.
   return`<div class="seg light" style="display:inline-flex;margin:4px 0 10px"><button type="button" data-hs="m" aria-pressed="${HIST_SCOPE==='m'}">Tháng này</button><button type="button" data-hs="all" aria-pressed="${HIST_SCOPE==='all'}">Tất cả</button></div>
   ${L.length?L.map(g=>`<details class="hcu"><summary><b>${esc(g.name)}</b><span class="hint" style="margin:0">${g.ev.length} khoản${g.tot&&tot?' · '+pct(g.tot/tot)+' tổng':''}</span><b class="pos" style="margin-left:auto">${money(g.tot)} đ</b></summary>
    <table class="tbl"><tbody>${g.ev.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(e=>`<tr><td style="white-space:nowrap">${vn(e.date)}</td><td>${esc(e.note||'')}</td><td class="n">${money(e.amt)}</td><td style="white-space:nowrap">${ro()?'':e.id?`<button type="button" class="mini lnk" data-edled="${esc(e.id)}">sửa</button>`:e.cid?`<button type="button" class="mini lnk" data-dsopen="${esc(e.cid)}">sửa trong sổ khách</button>`:''}</td></tr>`).join('')}</tbody></table>${g.cid&&!ro()?`<p style="margin:6px 0 0"><button type="button" class="lk" data-dsopen="${esc(g.cid)}">Mở sổ ${esc(g.name)} →</button></p>`:''}</details>`).join(''):'<p class="hint">Chưa có doanh số nào.</p>'}`}
+function foldX(){document.querySelectorAll('details.mfold,details.prod,details.hcu,details.pform,details.kpid').forEach(d=>{
+  if(d.querySelector(':scope>.foldx'))return;const b=document.createElement('button');b.type='button';b.className='foldx';b.textContent='Thu gọn ▴';d.appendChild(b)})}
+let fxT=0;try{new MutationObserver(()=>{clearTimeout(fxT);fxT=setTimeout(foldX,80)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const gk=t.closest('[data-goto-kt]');if(gk){ktItem=gk.dataset.gotoKt;go('tc',{tc:'kt'});renderKt();scrollTo(0,0);return}
+  const fx=t.closest('.foldx');if(fx){const d=fx.closest('details');if(d){d.open=false;d.scrollIntoView({block:'nearest'})}return}
+  const hr=t.closest('#hhR');if(hr)return;});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest)return;
+  if(t.id==='hhR'){HH.role=t.value;hhUpd();return}
+  if(t.id==='hhV'){const v=numV(t.value);HH.v=isFinite(v)&&v>0?v:NaN;hhUpd();return}});
+function hhUpd(){const box=document.getElementById('hhBox');if(!box||!box.isConnected)return;
+  const d=document.createElement('div');d.innerHTML=hhBox(payDs(SESSION.slice(0,7)));const nw=d.firstElementChild;if(!nw)return;
+  const op=box.open;box.replaceWith(nw);nw.open=op;foldX()}
 function mineFold(){const el=$('#mine');const kids=[...el.children];let cur=null;const secs=[];
   kids.forEach(n=>{if(n.tagName==='H3'&&!/Ghi doanh số/.test(n.textContent)){const d=document.createElement('details');d.className='mfold';const t=n.textContent.trim();d.dataset.k=t.replace(/\(.*$/,'').trim();const sm=document.createElement('summary');sm.innerHTML=n.innerHTML;d.appendChild(sm);n.replaceWith(d);cur=d;secs.push(d);return}
    if(cur&&n.tagName!=='FORM'&&!(n.id==='addLed'))cur.appendChild(n)});
   const first=secs[0];const h=document.createElement('details');h.className='mfold';h.dataset.k='hist';h.innerHTML=`<summary>Lịch sử doanh số theo khách hàng</summary><div id="custHist">${custHist()}</div>`;if(first)first.before(h);else el.appendChild(h);
   const kp=document.createElement('div');kp.innerHTML=renderKpiPeriods();const kpd=kp.firstElementChild;kpd.dataset.k='per';h.before(kpd);
-  el.querySelectorAll('details.mfold').forEach(d=>{d.open=MINE_OPEN.has(d.dataset.k);d.addEventListener('toggle',()=>{d.open?MINE_OPEN.add(d.dataset.k):MINE_OPEN.delete(d.dataset.k)})})}
+  el.querySelectorAll('details.mfold').forEach(d=>{d.open=MINE_OPEN.has(d.dataset.k);d.addEventListener('toggle',()=>{d.open?MINE_OPEN.add(d.dataset.k):MINE_OPEN.delete(d.dataset.k)})});foldX()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;const hs=e.target.closest('[data-hs]');if(hs){HIST_SCOPE=hs.dataset.hs;const b=$('#custHist');if(b)b.innerHTML=custHist();return}
   const o=e.target.closest('[data-dsopen]');if(o&&!o.closest('#impBox')){openAcct(o.dataset.dsopen)}});
 go('hub');
