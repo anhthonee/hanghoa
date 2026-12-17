@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lộ trình phân tích kỹ thuật</title>
+<meta name="claude:search" content="Bản đồ tư duy tương tác về phân tích kỹ thuật, chia sáu tầng từ đọc biểu đồ cơ bản đến các trường phái nâng cao. Bấm vào từng chủ đề để xem nó là gì, dùng để làm gì, áp dụng ra sao và kết hợp với gì; đánh dấu chủ đề đã nắm. Kèm quy trình phân tích một giao dịch, bảng chọn công cụ, lộ trình theo tuần và lưu ý cho hợp đồng tương lai hàng hóa.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:light-dark(#4fb3e8,#17577c);--soft:light-dark(#eef6fc,#12243a);--line:light-dark(#c4d8e7,#2a4360);--mute:light-dark(#475a72,#a3b5ca);--card:light-dark(#ffffff,#0f2035);--or:#ff7a1a;--ord:light-dark(#c4520a,#ff9a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Be Vietnam Pro",Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 24px}
+.scroll{overflow-x:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sky);color:#0b1a2c}
+:root[data-theme=dark] .top,:root:not([data-theme]) .top{color:light-dark(#0b1a2c,#eaf4fb)}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:18ch}
+.top p{max-width:62ch;margin:14px 0 0;font-size:17px}
+.toprow{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:end;justify-content:space-between}
+.prog{min-width:240px;flex:0 1 320px}
+.prog b{font:800 40px/1 "Be Vietnam Pro",sans-serif}
+.bar{height:10px;background:rgba(255,255,255,.45);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.nav{display:flex;gap:8px;margin-top:24px;flex-wrap:nowrap}
+.nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.35)}
+.nav a:hover{background:rgba(255,255,255,.6)}
+</style>
+<header class="band top">
+ <div class="in">
+  <div class="toprow">
+   <div>
+    <h1>Lộ trình phân tích kỹ thuật</h1>
+    <p>Sáu tầng, mỗi tầng trả lời một câu hỏi, tầng sau đứng trên tầng trước. Học theo thứ tự từ trên xuống; khi thạo rồi mới chọn công cụ, kết hợp và bỏ bớt bước, giống như trang điểm.</p>
+   </div>
+   <div class="prog">
+    <div><b id="pn">0</b> <span id="pt">/ 0 chủ đề đã nắm</span></div>
+    <div class="bar"><i id="pb"></i></div>
+   </div>
+  </div>
+  <nav class="nav scroll">
+   <a href="#ban-do">Bản đồ tư duy</a><a href="#quy-trinh">Quy trình phân tích</a><a href="#chon-cong-cu">Chọn công cụ</a><a href="#lo-trinh">Lộ trình theo tuần</a><a href="#hang-hoa">Riêng với hàng hóa</a><a href="#bay">Bẫy thường gặp</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+.mw{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.mw{grid-template-columns:minmax(0,1fr)}}
+.map{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.core{font:800 18px/1.15 "Be Vietnam Pro",sans-serif;background:var(--ink);color:var(--bg);padding:18px 16px;border-radius:14px;width:118px;text-align:center;position:relative}
+.core::after{content:"";position:absolute;right:-24px;top:50%;width:24px;border-top:2px solid var(--line)}
+.brs{border-left:2px solid var(--line);margin-left:24px;padding:4px 0}
+.br{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;padding:10px 0 10px 20px;align-items:start}
+.br::before{content:"";position:absolute;left:0;top:30px;width:20px;border-top:2px solid var(--line)}
+.bh{background:var(--soft);border-radius:12px;padding:10px 12px;border-left:6px solid var(--c)}
+.bh small{display:inline-block;font-weight:700;font-size:13px;color:#fff;background:var(--c);border-radius:6px;padding:1px 8px}
+.bh h3{font-size:16px;margin:6px 0 4px}
+.bh p{margin:0;font-size:13px;color:var(--mute);font-style:italic}
+.lv{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.lf{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:500;text-align:left;display:flex;align-items:center;gap:8px}
+.lf:hover{border-color:var(--c)}
+.lf .d{width:10px;height:10px;border-radius:50%;border:2px solid var(--c);flex:none}
+.lf.ok .d{background:var(--c)}
+.lf.on{border-color:var(--or);box-shadow:0 0 0 2px var(--or)}
+@media(max-width:640px){.map{grid-template-columns:minmax(0,1fr)}.core{width:auto;margin-bottom:8px}.core::after{display:none}.brs{margin-left:12px}.br{grid-template-columns:minmax(0,1fr);padding-left:16px}.br::before{width:16px}}
+.panel{position:sticky;top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;border-top:8px solid var(--c,#4fb3e8)}
+@media(max-width:900px){.panel{position:static}}
+.panel .tg{font-size:13px;font-weight:700;color:var(--mute)}
+.panel h3{font-size:24px;margin:6px 0 14px}
+.panel dl{margin:0}
+.panel dt{font-weight:700;font-size:13px;color:var(--mute);margin-top:12px}
+.panel dd{margin:2px 0 0}
+.panel dd.trap{color:var(--ord)}
+.pb{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--or);border-color:var(--or);color:#1a0d02}
+.back{display:none}
+@media(max-width:900px){.back{display:inline-block}}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+</style>
+<section class="band" id="ban-do">
+ <div class="in">
+  <h2>Bản đồ tư duy: sáu tầng kiến thức</h2>
+  <p class="lead">Mỗi nhánh là một tầng, chữ nghiêng là "bước trang điểm" tương ứng. Bấm vào chủ đề để xem nó dùng vào việc gì; bấm "Đã nắm" để theo dõi tiến độ.</p>
+  <div class="mw">
+   <div class="map">
+    <div class="core">Phân tích kỹ thuật</div>
+    <div class="brs" id="brs"></div>
+   </div>
+   <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.alt{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+.st{background:var(--card);border-radius:14px;padding:16px;position:relative}
+.st::before{counter-increment:s;content:counter(s);font:800 30px/1 "Be Vietnam Pro",sans-serif;color:var(--sky)}
+.st h3{font-size:17px;margin:6px 0}
+.st p{margin:0;font-size:14px;color:var(--mute)}
+.st .k{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px}
+.k.must{background:var(--or);color:#1a0d02}
+.k.opt{background:var(--line)}
+.skip{margin-top:20px;max-width:75ch}
+</style>
+<section class="band alt" id="quy-trinh">
+ <div class="in">
+  <h2>Quy trình phân tích một giao dịch</h2>
+  <p class="lead">Đây là "các bước trang điểm": thứ tự cố định, dùng kiến thức của từng tầng. Nhãn cam là bước không bao giờ bỏ; nhãn xám là bước có thể rút gọn khi đã thạo.</p>
+  <div class="steps" id="steps"></div>
+  <p class="skip"><b>Bỏ bước thế nào:</b> người mới làm đủ 8 bước. Khi đọc giá đã chắc tay, bước 5 có thể rút còn một chỉ báo hoặc chỉ nhìn khối lượng. Bước 1, 2, 6, 7 giống kem chống nắng và tẩy trang: bỏ là trả giá.</p>
+ </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+td b{color:var(--ink)}
+.pick{font-weight:600;color:var(--ord)}
+.rule{margin-top:20px;background:var(--soft);border-radius:14px;padding:16px 18px;max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="band" id="chon-cong-cu">
+ <div class="in">
+  <h2>Cùng một việc, chỉ chọn một công cụ</h2>
+  <p class="lead">Đây là phần "chọn sản phẩm". Mỗi hàng là một việc cần làm; các công cụ trong cùng hàng làm cùng một việc nên chọn một, không xếp chồng.</p>
+  <table class="stack">
+   <thead><tr><th>Việc cần làm</th><th>Các lựa chọn</th><th>Gợi ý để bắt đầu</th></tr></thead>
+   <tbody id="tools"></tbody>
+  </table>
+  <div class="rule"><b>Quy tắc kết hợp:</b> một bộ tốt thường có tối đa một công cụ cho mỗi việc: xu hướng + vùng giá + tín hiệu + một chỉ báo xác nhận + ATR để đặt SL. RSI, Stochastic và CCI đều tính từ giá đóng cửa; dùng cả ba chỉ là nghe một câu nói ba lần, không phải ba lần xác nhận.</div>
+ </div>
+</section>
+
+<style>
+.tl{display:grid;gap:12px}
+.ph{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:12px;padding:12px 16px}
+@media(max-width:640px){.ph{grid-template-columns:minmax(0,1fr);gap:8px}}
+.ph h3{font-size:16px}
+.ph h3 small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.track{position:relative;height:28px;background:var(--soft);border-radius:8px}
+.track i{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--c);display:flex;align-items:center;padding:0 8px;color:#fff;font-size:13px;font-weight:700;font-style:normal;white-space:nowrap;overflow:hidden}
+.ph p{grid-column:1/-1;margin:0;font-size:14px}
+.ph p b{color:var(--ord)}
+</style>
+<section class="band alt" id="lo-trinh">
+ <div class="in">
+  <h2>Lộ trình khoảng 7 tháng, mỗi ngày một giờ</h2>
+  <p class="lead">Thời lượng là ước lượng cho người học song song với công việc. Chỉ sang tầng tiếp theo khi đạt điều kiện "qua tầng".</p>
+  <div class="tl" id="tl"></div>
+ </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.cd{border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.cd h3{font-size:17px;margin-bottom:6px}
+.cd p{margin:0;font-size:15px}
+.ex{margin-top:18px;background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 20px;max-width:80ch}
+.ex b{color:var(--or)}
+.ex small{display:block;opacity:.75;margin-top:8px;font-size:13px}
+</style>
+<section class="band" id="hang-hoa">
+ <div class="in">
+  <h2>Áp dụng cho hợp đồng tương lai hàng hóa</h2>
+  <p class="lead">Kiến thức sáu tầng dùng chung cho mọi thị trường, nhưng phái sinh hàng hóa như Robusta có vài điểm riêng cần thêm vào quy trình.</p>
+  <div class="cards" id="cm"></div>
+  <div class="ex"><b>Ví dụ tính khối lượng lệnh</b> (số liệu minh họa): tài khoản 20.000 USD, chấp nhận rủi ro 1% = 200 USD mỗi lệnh. Robusta ICE 10 tấn/hợp đồng, SL cách điểm vào 20 USD/tấn → mỗi hợp đồng rủi ro 20 × 10 = 200 USD → vào 1 hợp đồng. SL rộng 40 USD/tấn thì không vào 2 hợp đồng mà phải bỏ lệnh hoặc tìm điểm vào tốt hơn.<small>Nội dung mang tính giáo dục, không phải khuyến nghị đầu tư.</small></div>
+ </div>
+</section>
+
+<style>
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px 28px;padding:0;margin:0;list-style:none}
+.traps li{padding:12px 0;border-bottom:1px solid var(--line)}
+.traps b{display:block}
+</style>
+<section class="band alt" id="bay">
+ <div class="in">
+  <h2>Bẫy thường gặp khi tự học</h2>
+  <ul class="traps" id="traps"></ul>
+ </div>
+</section>
+
+<script>
+{
+const C=['#2a86c0','#2479b8','#1d68a6','#175893','#12477c','#c4520a'];
+const T=[
+{t:'Tầng 0',h:'Nền móng: đọc biểu đồ',q:'Mình đang nhìn cái gì?',m:'Làm sạch & dưỡng da',n:[
+['Biểu đồ & khung thời gian','Biểu đồ đường, thanh, nến; các khung M15, H1, H4, D1, W1.','Biết mỗi khung kể câu chuyện ở tầm nào: khung lớn là bối cảnh, khung nhỏ là chi tiết.','Dùng bộ ba khung cách nhau khoảng 4–6 lần, ví dụ D1 → H4 → H1 hoặc H4 → H1 → M15.','Là khung cho mọi tầng sau, đặc biệt "phân tích đa khung" ở Tầng 4.','Chỉ nhìn khung nhỏ rồi tưởng nhịp hồi là xu hướng mới.'],
+['Nến Nhật cơ bản','Mỗi nến gồm giá mở, cao, thấp, đóng (OHLC); thân nến và bóng nến.','Đọc bên mua hay bên bán thắng trong phiên đó, và ai bị từ chối.','Bóng dưới dài tại vùng hỗ trợ nghĩa là giá thấp bị từ chối; thân dài đóng cửa sát đỉnh là lực mua áp đảo.','Nền để học mô hình nến ở Tầng 2.','Đọc một cây nến tách khỏi vị trí của nó trên biểu đồ.'],
+['Lý thuyết Dow','Ba giả định của PTKT: giá phản ánh mọi thông tin, giá đi theo xu hướng, lịch sử lặp lại. Xu hướng có cấp chính, phụ, nhỏ.','Hiểu vì sao PTKT có cơ sở và vì sao xu hướng được ưu tiên.','Xu hướng chính quyết định hướng giao dịch; xu hướng phụ là cơ hội vào lệnh thuận chiều.','Là gốc của Elliott, Wyckoff và cấu trúc thị trường.','Học thuộc lý thuyết mà không đối chiếu trên biểu đồ.'],
+['Cấu trúc thị trường','Đỉnh cao hơn + đáy cao hơn = xu hướng tăng; đỉnh thấp hơn + đáy thấp hơn = xu hướng giảm; còn lại là đi ngang.','Xác định xu hướng chỉ bằng giá, không cần chỉ báo.','Xu hướng tăng bị nghi ngờ khi giá đóng cửa thủng đáy gần nhất; đó cũng là chỗ đặt SL hợp lý.','Xương sống của SMC, Wyckoff, Elliott. Đây là chủ đề quan trọng nhất Tầng 0.','Đếm cả những đỉnh đáy quá nhỏ, nhiễu.']]},
+{t:'Tầng 1',h:'Bản đồ giá: xu hướng & vùng giá',q:'Giá đang đi về đâu, sẽ dừng ở đâu?',m:'Kem nền: mặt bằng cho mọi lớp sau',n:[
+['Hỗ trợ & kháng cự','Vùng giá (không phải một đường) nơi giá từng đảo chiều hoặc chững lại. Kháng cự bị phá thường thành hỗ trợ và ngược lại.','Biết chỗ nào đáng chờ, chỗ nào đặt SL và chốt lời.','Đánh dấu vùng giá phản ứng từ 2–3 lần, các đỉnh đáy rõ, các mức số tròn. Vẽ ở khung lớn trước.','Mọi tín hiệu ở Tầng 2 chỉ có giá trị khi nằm tại các vùng này.','Kẻ quá nhiều đường đến mức chỗ nào cũng là "vùng".'],
+['Trendline & kênh giá','Đường nối ít nhất hai đáy (xu hướng tăng) hoặc hai đỉnh (xu hướng giảm); kênh là hai đường song song.','Đo độ dốc và nhịp của xu hướng, tìm hỗ trợ/kháng cự động.','Chạm lần ba vào trendline là cơ hội vào lệnh thuận xu hướng; phá trendline là cảnh báo, chưa phải đảo chiều.','Thay thế được bằng đường MA; nên chọn một trong hai.','Ép đường cho vừa ý, cắt qua thân nến.'],
+['Đường trung bình động (MA, EMA)','Giá trung bình của N phiên gần nhất; EMA nhấn mạnh giá gần hơn.','Lọc xu hướng và làm hỗ trợ/kháng cự động.','Giá trên EMA 50 và EMA 200, các đường dốc lên → ưu tiên mua. Trong xu hướng mạnh, giá hay hồi về EMA 20.','Kết hợp với cấu trúc thị trường để lọc hướng; thay được cho trendline.','Giao dịch theo giao cắt MA khi thị trường đi ngang: tín hiệu trễ và nhiễu.'],
+['Fibonacci','Thoái lui 38,2%, 50%, 61,8%; mở rộng 127,2%, 161,8%.','Ước lượng nhịp điều chỉnh dừng ở đâu và mục tiêu chốt lời.','Kéo từ đáy lên đỉnh của một sóng rõ ràng. Mạnh nhất khi một mức Fibo trùng với vùng hỗ trợ/kháng cự (hợp lưu).','Đi cùng hỗ trợ/kháng cự; là nền cho Elliott và Harmonic ở Tầng 5.','Kéo thử nhiều sóng cho đến khi khớp ý mình.']]},
+{t:'Tầng 2',h:'Tín hiệu từ giá: price action',q:'Khi nào giá phản ứng thật?',m:'Tạo khối & điểm nhấn: đẹp khi đúng chỗ',n:[
+['Mô hình nến đảo chiều','Pin bar, nhấn chìm, sao mai/sao hôm, inside bar.','Là "cò súng": tín hiệu kích hoạt lệnh tại vùng đã đánh dấu.','Chỉ dùng khi xuất hiện tại vùng hỗ trợ/kháng cự, Fibo hoặc trendline của Tầng 1, và thuận xu hướng khung lớn.','Cần Tầng 1 để biết vị trí; Tầng 3 để xác nhận.','Vào lệnh theo mọi pin bar ở giữa biểu đồ.'],
+['Mô hình giá đảo chiều','Hai đỉnh/hai đáy, vai-đầu-vai, đỉnh/đáy tròn.','Báo hiệu xu hướng có thể kết thúc.','Chỉ xác nhận khi giá đóng cửa phá đường viền cổ (neckline). Mục tiêu tham khảo bằng chiều cao mô hình.','Kết hợp khối lượng: khối lượng giảm dần ở đỉnh sau là dấu hiệu tốt.','Đoán trước mô hình khi chưa phá neckline.'],
+['Mô hình tiếp diễn','Cờ, cờ đuôi nheo, tam giác, hình chữ nhật.','Tham gia lại xu hướng sau một quãng nghỉ.','Vào khi giá phá khỏi mô hình theo hướng xu hướng chính, SL ở phía bên kia mô hình.','Dùng với cấu trúc thị trường để biết xu hướng chính.','Giao dịch phá vỡ ngược xu hướng chính.'],
+['Breakout & phá vỡ giả','Giá vượt qua vùng hỗ trợ/kháng cự hoặc mô hình.','Phân biệt phá vỡ thật với bẫy giá.','Phá vỡ thật thường có nến đóng cửa ngoài vùng, khối lượng tăng, quay lại kiểm tra (retest) mà vẫn giữ được.','Cần khối lượng/OI ở Tầng 3 để xác nhận.','Vào ngay khi râu nến chọc qua vùng.'],
+['Khoảng trống giá (gap)','Vùng giá không có giao dịch giữa hai phiên.','Đọc lực đột biến sau tin hoặc sau khi nghỉ giao dịch.','Ở hợp đồng tương lai, gap hay xuất hiện đầu tuần, sau tin lớn và khi chuyển kỳ hạn. Phân biệt gap thật với gap do ghép kỳ hạn.','Liên quan đến phần "Kỳ hạn & đáo hạn".','Mặc định "gap nào cũng sẽ lấp".']]},
+{t:'Tầng 3',h:'Xác nhận: chỉ báo & khối lượng',q:'Tín hiệu này có đáng tin không?',m:'Phấn phủ: giữ lớp nền, không thay lớp nền',n:[
+['Chỉ báo xu hướng: MACD, ADX','MACD đo khoảng cách hai EMA; ADX đo độ mạnh xu hướng (không cho biết hướng).','Biết xu hướng có đủ lực để đánh thuận hay không.','ADX trên khoảng 25 là xu hướng đủ mạnh; dưới 20 nên coi là đi ngang. Histogram MACD co lại là lực yếu dần.','Chọn một trong hai; đi cùng MA ở Tầng 1.','Dùng MACD như tín hiệu vào lệnh độc lập.'],
+['Chỉ báo động lượng: RSI, Stochastic','Đo tốc độ thay đổi giá; vùng quá mua/quá bán; phân kỳ.','Thấy lực đang mạnh lên hay yếu đi trước khi giá đảo chiều.','Trong xu hướng tăng, RSI thường dao động khoảng 40–80. Phân kỳ âm tại kháng cự là cảnh báo, chưa phải lệnh bán.','RSI và Stochastic làm cùng một việc: chọn một.','Bán chỉ vì RSI trên 70 trong một xu hướng tăng mạnh.'],
+['Chỉ báo biến động: Bollinger, ATR','Bollinger đo độ rộng biên dao động; ATR đo biên độ trung bình mỗi nến.','Đặt SL hợp lý và nhận biết giai đoạn nén giá.','Đặt SL ngoài vùng giá thêm 1–1,5 ATR. Dải Bollinger thắt hẹp thường báo trước một nhịp chạy mạnh.','ATR là công cụ bắt buộc ở Tầng 4.','Đặt SL theo số tiền cố định, bỏ qua biến động thực tế.'],
+['Khối lượng & Open Interest','Khối lượng, OBV, VWAP; với phái sinh có thêm OI (số hợp đồng còn mở).','Xem dòng tiền có ủng hộ chiều giá hay không.','Giá tăng + OI tăng: tiền mới vào phe mua. Giá tăng + OI giảm: chủ yếu phe bán đóng lệnh, dễ hụt hơi. Breakout kèm khối lượng tăng đáng tin hơn.','Xác nhận cho breakout ở Tầng 2; nền cho Wyckoff và Volume Profile.','Đọc OI của một phiên lẻ thay vì xu hướng nhiều phiên.']]},
+{t:'Tầng 4',h:'Thực chiến: hệ thống giao dịch',q:'Vào bao nhiêu, sai thì cắt ở đâu?',m:'Quy trình đủ bước & tẩy trang khi sai',n:[
+['Phân tích đa khung thời gian','Kết hợp ba khung: định hướng, tìm vùng, tìm điểm vào.','Không đánh ngược dòng lớn, vào lệnh chính xác hơn.','Ví dụ H4 xác định xu hướng, H1 đánh dấu vùng, M15 chờ mô hình nến để vào.','Gom Tầng 0–3 thành một quy trình.','Khung nhỏ báo mua nhưng khung lớn đang giảm mà vẫn vào.'],
+['Entry, SL, TP & tỷ lệ R:R','Điểm vào, cắt lỗ, chốt lời và tỷ lệ lợi nhuận/rủi ro.','Biết trước lệnh này đáng làm hay không.','SL đặt ở nơi ý tưởng sai (thủng đáy, ra ngoài vùng) cộng đệm ATR. TP ở vùng cản kế tiếp; chốt từng phần TP1/TP2/TP3. Chỉ vào khi R:R từ 1:2.','Dùng ATR ở Tầng 3 và vùng giá ở Tầng 1.','Dời SL xa hơn khi giá đi ngược.'],
+['Quản lý vốn','Giới hạn rủi ro mỗi lệnh theo % tài khoản.','Sống sót qua chuỗi thua, thứ quyết định kết quả dài hạn.','Rủi ro 1–2% tài khoản mỗi lệnh. Số hợp đồng = tiền chấp nhận mất ÷ (khoảng SL × giá trị một đơn vị giá).','Đi cùng R:R; xem ví dụ Robusta bên dưới.','Tăng khối lượng để gỡ sau khi thua.'],
+['Backtest & nhật ký','Kiểm tra một setup trên dữ liệu quá khứ, ghi lại từng lệnh thật.','Biết setup của mình có lợi thế thật hay không.','Ghi 30–50 lệnh cùng một setup: tỷ lệ thắng, R trung bình, kỳ vọng mỗi lệnh. Chụp biểu đồ lúc vào và lúc ra.','Là cách duy nhất để chọn công cụ dựa trên số liệu.','Đổi setup sau mỗi 3 lệnh thua.'],
+['Tâm lý & kỷ luật','FOMO, gồng lỗ, chốt non, giao dịch trả thù.','Làm đúng kế hoạch đã viết.','Viết sẵn quy tắc: tối đa số lệnh/ngày, dừng khi thua 2 lệnh liên tiếp, không vào lệnh khi chưa có SL.','Nhật ký giúp nhìn ra lỗi tâm lý lặp lại.','Nghĩ rằng phương pháp tốt hơn sẽ giải quyết lỗi kỷ luật.']]},
+{t:'Tầng 5',h:'Nâng cao: chọn một hướng đào sâu',q:'Hiểu sâu cấu trúc và dòng tiền',m:'Phong cách riêng: chọn một, đừng mix tất cả',n:[
+['Sóng Elliott','Thị trường đi theo 5 sóng đẩy và 3 sóng điều chỉnh, lồng nhau nhiều cấp.','Định vị giá đang ở giai đoạn nào của chu kỳ lớn.','Dùng cùng Fibonacci để ước lượng điểm kết thúc sóng; chỉ giao dịch khi cách đếm rõ ràng.','Xây trên Lý thuyết Dow và Fibonacci.','Đếm sóng theo ý muốn, đổi cách đếm liên tục.'],
+['Wyckoff','Chu kỳ tích lũy → tăng giá → phân phối → giảm giá; các pha spring, upthrust.','Đọc hành vi của dòng tiền lớn qua giá và khối lượng.','Tìm vùng đi ngang dài, quan sát cú quét đáy giả (spring) kèm khối lượng rồi giá quay lại vùng. Rất hợp với thị trường hàng hóa.','Xây trên cấu trúc thị trường, khối lượng và OI.','Gán nhãn pha khi vùng đi ngang chưa hoàn thành.'],
+['Ichimoku','Hệ thống trọn gói: xu hướng, hỗ trợ/kháng cự và động lượng trong một chỉ báo.','Thay cả một bộ công cụ bằng một khung duy nhất.','Giá trên mây, Tenkan trên Kijun, Chikou trên giá → bối cảnh tăng. Mây tương lai cho vùng cản phía trước.','Thay thế cho MA + trendline; không nên chồng thêm nhiều chỉ báo khác.','Dùng ở khung quá nhỏ, nhiều nhiễu.'],
+['Smart Money Concepts (SMC/ICT)','BOS/CHoCH, order block, fair value gap, vùng thanh khoản.','Đọc nơi lệnh lớn đặt và nơi thị trường quét cắt lỗ.','Bản chất là cấu trúc thị trường + hỗ trợ/kháng cự + phá vỡ giả, được gọi tên chi tiết hơn.','Chỉ nên học sau khi vững Tầng 0–2.','Thuộc thuật ngữ mà không hiểu bản chất cũ bên dưới.'],
+['Volume Profile','Khối lượng phân bố theo từng mức giá; POC, vùng giá trị VAH/VAL.','Tìm hỗ trợ/kháng cự dựa trên khối lượng thật đã giao dịch.','Giá rời khỏi vùng giá trị rồi quay lại thường chạy về POC; vùng ít khối lượng giá hay đi nhanh qua.','Nâng cấp cho hỗ trợ/kháng cự ở Tầng 1.','Dùng dữ liệu khối lượng không đầy đủ.'],
+['Mô hình Harmonic','Gartley, Bat, Butterfly, Crab: các mô hình dựa trên tỷ lệ Fibonacci chính xác.','Tìm vùng đảo chiều tiềm năng với tỷ lệ R:R cao.','Vào lệnh tại vùng hoàn thành mô hình (PRZ) khi có thêm tín hiệu nến.','Xây trên Fibonacci; không bắt buộc.','Mô hình hiếm, dễ ép số cho khớp.'],
+['Liên thị trường & COT','Báo cáo vị thế COT, chênh lệch giữa các kỳ hạn, tương quan với USD, BRL, Arabica.','Hiểu bối cảnh dòng tiền lớn trên thị trường hàng hóa.','Managed Money mua ròng ở mức cực đoan thường đi kèm rủi ro đảo chiều; spread kỳ gần/kỳ xa phản ánh độ khan hiếm hàng thực.','Bổ sung cho Tầng 3; đặc biệt hữu ích với Robusta.','Dùng COT để chọn điểm vào lệnh ngắn hạn.']]}
+];
+const K='ptkt-done';let done={};try{done=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}};
+const brs=document.getElementById('brs'),panel=document.getElementById('panel');
+let sel='0-0',total=0;
+brs.innerHTML=T.map((b,i)=>{total+=b.n.length;return `<div class="br" style="--c:${C[i]}"><div class="bh"><small>${b.t}</small><h3>${b.h}</h3><p>${b.m}</p></div><div class="lv">${b.n.map((n,j)=>`<button class="lf" id="n${i}-${j}" data-k="${i}-${j}"><span class="d"></span>${n[0]}</button>`).join('')}</div></div>`}).join('');
+const prog=()=>{const n=Object.values(done).filter(Boolean).length;document.getElementById('pn').textContent=n;document.getElementById('pt').textContent='/ '+total+' chủ đề đã nắm';document.getElementById('pb').style.width=(n/total*100)+'%';document.querySelectorAll('.lf').forEach(b=>b.classList.toggle('ok',!!done[b.dataset.k]))};
+const show=(k,jump)=>{sel=k;const [i,j]=k.split('-').map(Number),b=T[i],n=b.n[j];panel.style.setProperty('--c',C[i]);
+panel.innerHTML=`<div class="tg">${b.t} · ${b.q}</div><h3>${n[0]}</h3><dl><dt>Là gì</dt><dd>${n[1]}</dd><dt>Dùng để</dt><dd>${n[2]}</dd><dt>Áp dụng thế nào</dt><dd>${n[3]}</dd><dt>Kết hợp / thay thế</dt><dd>${n[4]}</dd><dt>Bẫy cần tránh</dt><dd class="trap">${n[5]}</dd></dl><div class="pb"><button class="btn pri" id="tog">${done[k]?'Bỏ đánh dấu':'Đã nắm'}</button><button class="btn" id="nx">Chủ đề tiếp theo</button><button class="btn back" id="bk">Về sơ đồ</button></div>`;
+document.querySelectorAll('.lf').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+if(jump&&matchMedia('(max-width:900px)').matches)panel.scrollIntoView({behavior:'smooth',block:'start'})};
+brs.addEventListener('click',e=>{const b=e.target.closest('.lf');if(b)show(b.dataset.k,true)});
+panel.addEventListener('click',e=>{const id=e.target.id;
+if(id==='tog'){done[sel]=!done[sel];save();prog();show(sel)}
+if(id==='nx'){let [i,j]=sel.split('-').map(Number);j++;if(j>=T[i].n.length){i=(i+1)%T.length;j=0}show(i+'-'+j,false);if(matchMedia('(max-width:900px)').matches)panel.scrollIntoView({block:'start'})}
+if(id==='bk')document.getElementById('n'+sel).scrollIntoView({block:'center'})});
+prog();show(sel);
+
+const S=[['Bối cảnh khung lớn','Xu hướng chính ở D1/H4 là gì? Có tin cơ bản lớn sắp ra không?','Tầng 0–1',1],['Đánh dấu vùng giá','Hỗ trợ/kháng cự, Fibo, trendline quan trọng ở khung lớn.','Tầng 1',1],['Chờ giá về vùng','Không đuổi giá. Giá chưa về vùng thì chưa có việc làm.','Kỷ luật',0],['Đọc tín hiệu ở khung nhỏ','Mô hình nến, breakout-retest tại vùng đã đánh dấu.','Tầng 2',0],['Xác nhận','Một chỉ báo động lượng hoặc khối lượng/OI có ủng hộ không?','Tầng 3',0],['Lên kế hoạch lệnh','Entry, SL theo cấu trúc + ATR, TP tại vùng cản, R:R từ 1:2.','Tầng 4',1],['Tính khối lượng','Số hợp đồng theo 1–2% rủi ro tài khoản.','Tầng 4',1],['Ghi nhật ký','Ảnh biểu đồ, lý do vào, kết quả, bài học.','Tầng 4',0]];
+document.getElementById('steps').innerHTML=S.map(s=>`<div class="st"><h3>${s[0]}</h3><p>${s[1]}</p><span class="k ${s[3]?'must':'opt'}">${s[2]} · ${s[3]?'không bỏ':'rút gọn được'}</span></div>`).join('');
+
+const TO=[['Xác định xu hướng','Cấu trúc đỉnh-đáy, trendline, EMA, Ichimoku, ADX','Cấu trúc đỉnh-đáy + EMA 50/200'],['Xác định vùng giá','Hỗ trợ/kháng cự ngang, Fibonacci, Pivot, Volume Profile, order block','Hỗ trợ/kháng cự ngang + Fibonacci'],['Tín hiệu vào lệnh','Mô hình nến, breakout-retest, giao cắt chỉ báo','Mô hình nến tại vùng giá'],['Đo động lượng','RSI, Stochastic, MACD, CCI','RSI 14'],['Đo biến động, đặt SL','ATR, Bollinger Bands, Keltner','ATR 14'],['Xác nhận dòng tiền','Khối lượng, OBV, Open Interest, COT','Khối lượng + Open Interest']];
+document.getElementById('tools').innerHTML=TO.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="pick">${r[2]}</td></tr>`).join('');
+
+const W=[[2,'Đọc trend ở 3 khung của một biểu đồ bất kỳ trong một phút.'],[3,'Tự kẻ vùng giá trên 10 biểu đồ quá khứ, giá phản ứng ở phần lớn vùng đã kẻ.'],[3,'Trên biểu đồ quá khứ, chỉ ra tín hiệu nào đúng vị trí, tín hiệu nào nên bỏ.'],[3,'Giải thích mỗi chỉ báo tính từ gì; chọn được bộ 2–3 công cụ không trùng việc.'],[5,'30 lệnh demo có nhật ký, tuân thủ SL 100%, biết R trung bình của mình.'],[8,'Viết được bộ quy tắc setup riêng và backtest có kỳ vọng dương.']];
+const tot=W.reduce((a,w)=>a+w[0],0);let acc=0;
+document.getElementById('tl').innerHTML=W.map((w,i)=>{const l=acc/tot*100,wd=w[0]/tot*100;acc+=w[0];return `<div class="ph" style="--c:${C[i]}"><h3>${T[i].t}: ${T[i].h.split(':')[0]}<small>${i==5?'6–8':w[0]} tuần</small></h3><div class="track"><i style="left:${l}%;width:${wd}%">${w[0]}t</i></div><p><b>Qua tầng khi:</b> ${w[1]}</p></div>`}).join('');
+
+const CM=[['Open Interest & COT','OI cho biết tiền mới vào hay đang rút; báo cáo COT hằng tuần cho biết quỹ (Managed Money) đang nghiêng về phía nào. Dùng làm bối cảnh, không làm điểm vào.'],['Kỳ hạn & chuyển kỳ hạn','Robusta ICE có các kỳ hạn tháng 1, 3, 5, 7, 9, 11. Biểu đồ liên tục có thể tạo gap giả khi chuyển kỳ; luôn biết mình đang xem hợp đồng nào.'],['Chênh lệch kỳ hạn','Kỳ gần cao hơn kỳ xa (backwardation) thường phản ánh hàng thực khan hiếm; đây là thông tin PTKT thuần không thấy được.'],['Giờ giao dịch & tin','Biến động tập trung quanh giờ mở cửa sàn và lúc ra tin mùa vụ, thời tiết, tồn kho. Đặt SL theo ATR của đúng khung giờ đó.'],['Cơ bản định hướng, kỹ thuật chọn thời điểm','Cung cầu, thời tiết, tỷ giá BRL cho biết nên nghiêng về phía nào; PTKT cho biết vào ở đâu và sai thì cắt ở đâu.']];
+document.getElementById('cm').innerHTML=CM.map(c=>`<div class="cd"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+
+const TR=[['Học công cụ trước khi học giá','Lao vào chỉ báo khi chưa đọc được cấu trúc đỉnh-đáy và vùng giá.'],['Xếp chồng chỉ báo','Năm chỉ báo cùng tính từ giá đóng cửa không làm tín hiệu chắc hơn.'],['Nhảy trường phái','Mỗi tháng một phương pháp mới nên không có đủ 30 lệnh để đánh giá cái nào.'],['Bỏ qua quản lý vốn','Phân tích đúng 60% vẫn cháy tài khoản nếu một lệnh thua bằng năm lệnh thắng.'],['Chỉ nhìn khung nhỏ','Thấy tín hiệu đẹp ở M15 nhưng đang đi ngược xu hướng H4.'],['Tin vào biểu đồ quá khứ đã chọn lọc','Mô hình nào cũng đẹp khi nhìn lại; backtest phải ghi cả những lần sai.']];
+document.getElementById('traps').innerHTML=TR.map(t=>`<li><b>${t[0]}</b>${t[1]}</li>`).join('');
+}
+</script>
+</body>
+</html>
