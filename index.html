@@ -308,6 +308,11 @@ body{background:#f4f6f4}
 .ccard .due{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;padding:2px 4px;border-radius:7px;cursor:pointer}
 .ccard .due:hover{background:#f0f4f1}
 .cquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.potsel{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-size:13px;color:var(--ink)}
+.potsel .lb{margin:0;color:var(--mut)}
+.potsel b{font-weight:700}
+.potsel em{font-style:normal;color:var(--mut);font-size:11px}
+.potpan{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)}
 .cquick .potfix{display:flex;align-items:center;justify-content:center;height:40px;border:1px solid;border-radius:10px;font-size:13px;font-weight:700;padding:0 8px;text-align:center}
 .cquick select{height:40px;border:1px solid #dde6df;border-radius:10px;padding:0 8px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a958d 50%),linear-gradient(135deg,#8a958d 50%,transparent 50%);background-position:calc(100% - 14px) 17px,calc(100% - 9px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px;text-overflow:ellipsis}
 .cquick select.over{border-color:#c8102e;color:#a50d26}
@@ -1797,7 +1802,8 @@ function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),a
    <button type="button" class="gate" data-gate="src" aria-pressed="${CR.gate==='src'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e6f3c" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 6.5 15.5 11M8.5 17.5l7-4.5"/></svg><span><b>Theo nguồn lead</b><span>${esc(SOURCES.slice(0,4).join(' · '))}</span></span></button>
    <button type="button" class="gate" data-go="act" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span><b>Đang active<em>${act}</em></b><span>Quản lý nạp, rút, lãi lỗ, NAV, ký quỹ</span></span></button></div>
   ${tabs}
-  <div class="frow"><span class="lb">Tiềm năng:</span>${POT4.map(p=>`<button type="button" class="pchip" data-cp="${p.k}" aria-pressed="${CR.pot===p.k}" style="${CR.pot===p.k?`border-color:${p.c};background:${p.b};color:${p.c};font-weight:700`:''}"><i style="background:${p.c}"></i>${p.n} ${pc(p.k)}</button>`).join('')}<span class="sp"></span><span class="lb">Hẹn:</span>${H.map(([k,n,v])=>`<button type="button" class="pchip" data-ch="${k}" aria-pressed="${CR.hen===k}" style="${CR.hen===k?'background:#111312;color:#fff;border-color:#111312':k==='over'&&v?'color:#a50d26':''}">${n} ${v}</button>`).join('')}</div>
+  <div class="frow">${(()=>{const cur=CR.pot&&PO[CR.pot]?PO[CR.pot]:null;return `<button type="button" class="potsel" data-potopen aria-expanded="${!!CR.potOpen}" style="${cur?`border-color:${cur.c};background:${cur.b}`:''}"><span class="lb">Tiềm năng</span><b style="${cur?`color:${cur.c}`:''}">${cur?esc(cur.n)+' · '+pc(CR.pot):'Tất cả mức'}</b><em>${CR.potOpen?'▴':'▾'}</em></button>`})()}<span class="sp"></span><span class="lb">Hẹn:</span>${H.map(([k,n,v])=>`<button type="button" class="pchip" data-ch="${k}" aria-pressed="${CR.hen===k}" style="${CR.hen===k?'background:#111312;color:#fff;border-color:#111312':k==='over'&&v?'color:#a50d26':''}">${n} ${v}</button>`).join('')}</div>
+  ${CR.potOpen?`<div class="potpan"><button type="button" class="pchip" data-cp="" aria-pressed="${!CR.pot}" style="${CR.pot?'':'border-color:#111312;background:#111312;color:#fff;font-weight:700'}">Tất cả mức ${pre.length}</button>${POT4.map(p=>`<button type="button" class="pchip" data-cp="${p.k}" aria-pressed="${CR.pot===p.k}" style="${CR.pot===p.k?`border-color:${p.c};background:${p.b};color:${p.c};font-weight:700`:''}"><i style="background:${p.c}"></i>${p.n} ${pc(p.k)}</button>`).join('')}</div>`:''}
   <div class="cgrid">${L.map(ccard).join('')}</div>${L.length?'':`<div class="cempty">${items.length?'Không có khách nào trong mục này.':'Sổ đang trống. Bấm “+ Thêm khách” hoặc “Nhập file” để bắt đầu.'}</div>`}</div>`;
   if(keepQ){const q=$('#crmQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 
@@ -2248,7 +2254,8 @@ $('#qtCa').addEventListener('submit',e=>{if(e.target.id!=='tdAdd')return;e.preve
   const D=tdEdit();D.items.push({id:sid(),t,from:fd.get('from')||'',to:fd.get('to')||'',goal:'',res:'',done:false,rep:false,ord:D.items.length});tdResort();tdSave();rerTodo();setTimeout(()=>$('#tdAdd input')?.focus(),20)});
 $('#crmV').addEventListener('click',e=>{const t=e.target;const gt=t.closest('[data-gate]');if(gt){CR.gate=gt.dataset.gate;renderCrm();return}
   const ct=t.closest('[data-ct]');if(ct){CR.tab=ct.dataset.ct;renderCrm();return}const cs=t.closest('[data-cs]');if(cs){CR.sub=+cs.dataset.cs;renderCrm();return}
-  const sr=t.closest('[data-csrc]');if(sr){CR.src=sr.dataset.csrc;renderCrm();return}const cp=t.closest('[data-cp]');if(cp){CR.pot=CR.pot===cp.dataset.cp?'':cp.dataset.cp;renderCrm();return}
+  const sr=t.closest('[data-csrc]');if(sr){CR.src=sr.dataset.csrc;renderCrm();return}if(t.closest('[data-potopen]')){CR.potOpen=!CR.potOpen;renderCrm();return}
+  const cp=t.closest('[data-cp]');if(cp){CR.pot=CR.pot===cp.dataset.cp?'':cp.dataset.cp;CR.potOpen=false;renderCrm();return}
   const ch=t.closest('[data-ch]');if(ch){CR.hen=CR.hen===ch.dataset.ch?'':ch.dataset.ch;renderCrm();return}
   const cx=t.closest('[data-cx]');if(cx){const id=cx.closest('[data-cid]').dataset.cid;if(cx.dataset.cx==='cham')chamForm(id);else if(cx.dataset.cx==='hen'){if(ro())openD(id);else henForm(id)}else openD(id)}});
 $('#crmV').addEventListener('input',e=>{if(e.target.id==='crmQ'){CR.q=e.target.value;renderCrm()}});
