@@ -266,6 +266,12 @@ body{background:#f4f6f4}
 .utabs button,.utabs em{flex:none}
 @media(max-width:600px){.gates{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gate{padding:12px 10px;justify-content:center;text-align:center}.gate svg,.gate span span{display:none}.gate b{font-size:14px;line-height:1.25}.gate em{display:inline-block;margin:4px 0 0}.subseg button{padding:0 10px;font-size:13px}}
 @media(max-width:600px){.titem .tr{flex-wrap:wrap}.titem .tt{flex:1 1 calc(100% - 110px)}.titem .tm{order:5;width:100%;padding-left:34px}.subseg{flex-direction:column}.subseg button{height:38px}}
+.mhero .mbig{font-size:clamp(26px,4.4vw,40px);font-weight:400;line-height:1.15}.mhero .mbig b{font-weight:800;color:var(--leaf)}.mhero .mbig span{color:var(--mut);font-weight:600}
+.kpid{margin-top:14px;background:#fff;border:1px solid #dde6df;border-radius:14px;padding:12px 16px}
+.kpid summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kpid summary::-webkit-details-marker{display:none}
+.kpid .kl{font-weight:700;font-size:14px;white-space:nowrap}.kpid .kp{font-weight:800;font-size:14px}.kpid .ke{font-size:13px;color:var(--leaf);font-weight:600}
+.kpid .kbar{flex:1 1 160px;height:10px;border-radius:5px;background:#e6efe8;position:relative;overflow:visible}.kpid .kbar b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#c8102e,#e5a43a,#1e6f3c)}
+.kpid .kbar i{position:absolute;top:-4px;width:2px;height:18px;background:#111312}
 #ngay textarea,#ngay .ngc textarea{min-height:90px!important;font-size:15px!important}
 </style>
 
@@ -1031,28 +1037,13 @@ function renderMine(){
   const months={};allEv.forEach(e=>{const m=e.date.slice(0,7);if(!m)return;(months[m]=months[m]||{ds:0,pnl:0}).ds+=e.amt});Object.entries(pd).forEach(([k,v])=>{const m=k.slice(0,7);(months[m]=months[m]||{ds:0,pnl:0}).pnl+=v});
   const fcs=focusCodes();const conv=[...fcs.map(k=>[SP[k][1]+' ('+k+') · sản phẩm chính',hctSide(k)*2]),...[['Robusta (LRC)',540000],['Tiêu chuẩn HCT thu 250k (Ngô, Đường, Arabica…)',500000],['Tiêu chuẩn HCT thu 230k (Bạc, Lúa mì, Đậu tương…)',460000],['Mini (XC, XW, XB)',380000],['Bạc micro (SIL)',340000],['Đồng micro (MHG)',180000],['Micro CBOT',180000]].filter(([l])=>!fcs.some(k=>l.includes('('+k+')')))];
   const ledgerList=[...ledger].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const TGT=+SET.target||0,pT=TGT?mm.total/TGT:NaN,KV=[12e6,30e6,50e6,100e6,200e6];
   $('#mine').innerHTML=`
-  <div class="kpisel"><span>KPI mục tiêu tháng:</span>${[12e6,30e6,50e6,100e6,200e6].map(v=>`<button type="button" class="sub2" data-kpi="${v}" aria-pressed="${+SET.target===v}">${v/1e6} triệu</button>`).join('')}<label class="kpiin">Tự nhập<input class="f" id="kpiCustom" inputmode="numeric" placeholder="VD 150000000" value="${[12e6,30e6,50e6,100e6,200e6].includes(+SET.target)?'':esc(String(SET.target))}"></label></div>
-  <h2>${gap>0?`Còn ${money(gap)} đ tới mục tiêu, cần ${money(per)} đ mỗi phiên`:'Đã đạt KPI mục tiêu tháng'}</h2>
-  <p class="sub">Tháng ${mo}/${y} · phiên hiện tại ${vn(SESSION)} · còn ${left.length} phiên (${left.map(k=>k.slice(8)).join(', ')||'hết phiên'})</p>
-  <div class="bars">
-    <div><div class="bl"><span>KPI tối thiểu ${money(MIN)}</span><b>${pct(MIN?mm.total/MIN:NaN)}</b></div><div class="prog"><b style="width:${MIN?Math.min(100,mm.total/MIN*100):0}%"></b></div></div>
-    <div><div class="bl"><span>KPI mục tiêu ${money(SET.target)}</span><b>${pct(mm.total/SET.target)}</b></div><div class="prog"><b style="width:${Math.min(100,mm.total/SET.target*100)}%;background:linear-gradient(90deg,var(--pink),#f2c14e)"></b></div></div>
-  </div>
-  <div class="kv" style="margin-top:12px">
-    <div><span>Đã đạt tháng này</span><b class="pos">${money(mm.total)}</b></div>
-    <div><span>Doanh số phiên ${vn(SESSION)}</span><b>${money(today)}</b></div>
-    <div><span>Còn thiếu · tối thiểu</span><b class="${gapMin?'neg':'pos'}">${gapMin?money(gapMin):'Đã đạt'}</b></div>
-    <div><span>Còn thiếu · mục tiêu</span><b class="${gap?'neg':'pos'}">${gap?money(gap):'Đã đạt'}</b></div>
-    <div><span>Mỗi phiên · tối thiểu</span><b>${money(perMin)}</b></div>
-    <div><span>Mỗi phiên · mục tiêu</span><b>${money(per)}</b></div>
-    <div><span>Lãi/lỗ ròng KH tháng này</span><b class="${pcls(months[M]?.pnl||0)}">${sgn(months[M]?.pnl||0)}</b></div>
-  </div>
-  ${left.length&&(gap||gapMin)?(()=>{const wk={};left.forEach(k=>{const d=new Date(k+'T12:00:00');const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const key=ymdOf(mon);(wk[key]=wk[key]||[]).push(k)});
-    return `<h3>Doanh số cần đạt theo tuần</h3><table class="tbl stack"><thead><tr><th>Tuần</th><th>Số phiên</th><th>Tối thiểu</th><th>Mục tiêu</th></tr></thead><tbody>${Object.values(wk).map(ds=>`<tr><td>${vn(ds[0]).slice(0,5)} – ${vn(ds[ds.length-1]).slice(0,5)}</td><td class="n">${ds.length}</td><td class="n">${money(perMin*ds.length)}</td><td class="n">${money(per*ds.length)}</td></tr>`).join('')}</tbody></table>`})():''}
-  ${gap>0?`<h3>Quy ra số hợp đồng trọn vòng (mở + đóng)</h3><p class="hint">Sản phẩm chính đặt ở mục Cài đặt (trang chủ).</p><table class="tbl stack"><thead><tr><th>Loại</th><th>Doanh số / HĐ</th><th>HĐ mỗi phiên · tối thiểu</th><th>HĐ mỗi phiên · mục tiêu</th><th>Tổng HĐ · mục tiêu</th></tr></thead><tbody>${conv.map(([n,v])=>`<tr><td>${n}</td><td class="n">${money(v)}</td><td class="n">${left.length?(gapMin/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${left.length?(gap/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${Math.ceil(gap/v)} HĐ</td></tr>`).join('')}</tbody></table>`:''}
-
-  <h3>Ghi doanh số</h3>
+  <div class="mhero"><div class="mbig">Đã đạt <b>${money(mm.total)} đ</b> <span>· ${pct(pT)}</span></div>
+  <p class="sub" style="margin:4px 0 0">Tháng ${mo}/${y} · ${gap>0?`cần <b>${money(per)} đ</b> mỗi phiên · còn ${left.length} phiên`:'đã vượt KPI mục tiêu'}${MIN&&MIN!==TGT?` · tối thiểu ${money(MIN)} (${pct(MIN?mm.total/MIN:NaN)})`:''}</p></div>
+  <details class="kpid"><summary><span class="kl">KPI ${money(TGT)} đ</span><span class="kbar"><b style="width:${Math.min(100,(pT||0)*100)}%"></b>${MIN&&MIN<TGT?`<i style="left:${MIN/TGT*100}%" title="KPI tối thiểu"></i>`:''}</span><span class="kp">${pct(pT)}</span><span class="ke">Đổi ▾</span></summary>
+   <div class="kpisel" style="margin:10px 0 0">${KV.map(v=>`<button type="button" class="sub2" data-kpi="${v}" aria-pressed="${TGT===v}">${v/1e6} triệu</button>`).join('')}<label class="kpiin">Tự nhập<input class="f" id="kpiCustom" inputmode="numeric" placeholder="VD 150000000" value="${KV.includes(TGT)?'':esc(String(SET.target))}"></label></div></details>
+  <h3 style="margin-top:18px">Ghi doanh số</h3>
   <form class="add" id="addLed"><div class="row">
     <label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>
     <label>Doanh số (VNĐ)<input class="f" name="amt" inputmode="numeric" required></label>
@@ -1060,6 +1051,13 @@ function renderMine(){
     <label>Loại<select class="f" name="kind"><option value="ds">Doanh số phiên</option><option value="base">Lũy kế đầu kỳ (bảng xếp hạng)</option></select></label>
   </div><label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ Đồng micro + 2 HĐ ngô"></label><div><button class="btn" type="submit">Ghi vào sổ</button></div></form>
   <p class="hint">Lệnh nhập trong tab Tài khoản của khách tự cộng doanh số (HCT thu mỗi chiều × số lot). Chỉ ghi tay ở đây những phần chưa nhập lệnh, để không tính hai lần.</p>
+
+  <div class="kv" style="margin-top:14px">
+    <div><span>Doanh số phiên ${vn(SESSION).slice(0,5)}</span><b>${money(today)}</b></div>
+    <div><span>Còn thiếu tới KPI</span><b class="${gap?'neg':'pos'}">${gap?money(gap):'Đã đạt'}</b></div>
+    <div><span>Cần mỗi phiên</span><b>${money(per)}</b></div>
+    <div><span>Lãi/lỗ ròng KH tháng</span><b class="${pcls(months[M]?.pnl||0)}">${sgn(months[M]?.pnl||0)}</b></div>
+  </div>
 
   <h3>Theo phiên trong tháng</h3>
   <div class="scroll"><table class="tbl stack"><thead><tr><th>Phiên</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${days.reverse().map(([k,dsd,base,pn])=>`<tr><td>${vn(k)}${isTradeDay(k)?'':'<span class="wp">nghỉ</span>'}${base?`<span class="wp">+ lũy kế đầu kỳ ${money(base)}</span>`:''}</td><td class="n">${dsd?money(dsd):'<span class="dz">0</span>'}</td><td class="n ${pcls(pn||0)}">${pn?sgn(pn):''}</td></tr>`).join('')}</tbody></table></div>
@@ -1094,7 +1092,10 @@ function renderMine(){
 
   <h3>Giờ giao dịch (giờ Việt Nam, mùa đông) · thứ 2 – thứ 6</h3>
   <table class="tbl stack"><thead><tr><th>Sàn</th><th>Mặt hàng</th><th>Giờ</th></tr></thead><tbody>${HOURS.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</tbody></table>
-  <p class="hint">Theo bảng ký quỹ MXV 15/12/2026. Ngày nghỉ sàn sửa ở mục Cài đặt (trang Khách hàng). Lịch chính thức theo thông báo MXV.</p>`;
+  <p class="hint">Theo bảng ký quỹ MXV 15/12/2026. Ngày nghỉ sàn sửa ở mục Cài đặt (trang Khách hàng). Lịch chính thức theo thông báo MXV.</p>
+  ${left.length&&(gap||gapMin)?(()=>{const wk={};left.forEach(k=>{const d=new Date(k+'T12:00:00');const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const key=ymdOf(mon);(wk[key]=wk[key]||[]).push(k)});
+    return `<h3>Doanh số cần đạt theo tuần</h3><table class="tbl stack"><thead><tr><th>Tuần</th><th>Số phiên</th><th>Tối thiểu</th><th>Mục tiêu</th></tr></thead><tbody>${Object.values(wk).map(ds=>`<tr><td>${vn(ds[0]).slice(0,5)} – ${vn(ds[ds.length-1]).slice(0,5)}</td><td class="n">${ds.length}</td><td class="n">${money(perMin*ds.length)}</td><td class="n">${money(per*ds.length)}</td></tr>`).join('')}</tbody></table>`})():''}
+  ${gap>0?`<h3>Quy ra số hợp đồng trọn vòng (mở + đóng)</h3><p class="hint">Sản phẩm chính đặt ở mục Cài đặt (Quản trị · Cá nhân).</p><table class="tbl stack"><thead><tr><th>Loại</th><th>Doanh số / HĐ</th><th>HĐ mỗi phiên · tối thiểu</th><th>HĐ mỗi phiên · mục tiêu</th><th>Tổng HĐ · mục tiêu</th></tr></thead><tbody>${conv.map(([n,v])=>`<tr><td>${n}</td><td class="n">${money(v)}</td><td class="n">${left.length?(gapMin/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${left.length?(gap/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${Math.ceil(gap/v)} HĐ</td></tr>`).join('')}</tbody></table>`:''}`;
 }
 function renderHomeKpi(){const mm=myMonth(),left=sessionsLeft(),gap=Math.max(0,SET.target-mm.total),per=left.length?gap/left.length:gap;
   $('#homeKpi').innerHTML=`<span class="hint" style="margin:0">Sổ của tôi · tháng ${SESSION.slice(5,7)}/${SESSION.slice(0,4)}</span>
