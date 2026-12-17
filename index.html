@@ -244,7 +244,7 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .pseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #dde6df;border-radius:12px;overflow:hidden;background:#fff}.pseg button{min-height:48px;border:0;border-left:1px solid #dde6df;background:#fff;font-size:15px;padding:4px 6px;color:var(--ink)}.pseg button:first-child{border-left:0}.pseg [aria-pressed=true]{background:var(--c);color:#fff;font-weight:700}
 .pstop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}.pstop button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #dde6df;background:#fff;font-size:14px;color:var(--ink)}.pstop [aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
 .dcard{border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 16px 16px;margin-top:14px}.dch{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;border:0;background:none;padding:0;text-align:left;font-size:18px;color:var(--ink)}.dch span{font-size:14px;color:#1e6f3c;font-weight:600}.dsum{margin:0;font-size:15px;line-height:1.5;color:var(--mut);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.dcard .add{background:none;border:0;padding:0}
-.dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mut)}.dmeta a{font-weight:700}.dpot{margin:12px 0}.dmore{margin-top:14px}.dmore>.grid{margin-top:0}.care h3{margin:4px 0 0;font-size:17px}.care h3~h3{border-top:1px solid var(--line);padding-top:14px;margin-top:8px}.care .nxr{grid-template-columns:1fr}.care .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}.care .opts button{height:44px;padding:0 13px;border-radius:999px;border:1px solid #dde6df;background:#fff;font-size:14px}
+.dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mut)}.dmeta a{font-weight:700}.dpot{margin:12px 0}.dmore{margin-top:14px}.dmore>.grid{margin-top:0}.care h3{margin:4px 0 0;font-size:17px}.care h3~h3{border-top:1px solid var(--line);padding-top:14px;margin-top:8px}.care .nxr{grid-template-columns:1fr}.care .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}.care .opts button[aria-pressed=true]{background:#111312!important;color:#fff;border-color:#111312!important;font-weight:700}.care .opts button{height:44px;padding:0 13px;border-radius:999px;border:1px solid #dde6df;background:#fff;font-size:14px}
 .ccard .gl{margin:0;font-size:14px;color:#1e6f3c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nkw{margin:0;padding:10px 12px;border-radius:10px;background:#fdf1dc;color:#8a5000;font-size:14px}.nkw.bad{background:#fbe3e7;color:#a50d26}.ccard.fresh{outline:3px solid #1e6f3c;outline-offset:2px}
 @media(max-width:560px){.nk2{grid-template-columns:1fr}.nkbs{width:100%}.nkb{flex:1;padding:0 10px}}
@@ -757,7 +757,7 @@ $('#src').innerHTML='<option value="">Mọi nguồn</option>'+SOURCES.map(s=>`<o
 
 const lastOf=c=>{const l=(c.log||[]).map(e=>e.date).sort();return l[l.length-1]||''};
 function dueCls(d){if(!d)return'';return d<TODAY?'over':d===TODAY?'today':''}
-function dueTxt(d){if(!d)return'Chưa hẹn';if(d<TODAY)return'Quá hẹn '+vn(d);if(d===TODAY)return'Hẹn hôm nay';return'Hẹn '+vn(d)}
+function dueTxt(d){if(!d)return'Hẹn chưa xác định';if(d<TODAY)return'Quá hẹn '+vn(d);if(d===TODAY)return'Hẹn hôm nay';return'Hẹn '+vn(d)}
 
 function renderStats(){
   const n=items.length,act=items.filter(c=>c.group==='cqg'||c.group==='nano').length;
@@ -809,12 +809,12 @@ function renderList(){
 function render(){renderStats();renderTabs();renderList();if(openId)renderDetail();if(view==='mine')renderMine()}
 
 // giữ chữ đang gõ dở trong form tương tác khi vẽ lại sổ chi tiết
-function renderDetail(){const F=$('#addLog'),K=F&&F.dataset.cid===openId&&!F.dataset.done?[...F.elements].filter(x=>x.name&&(x.tagName==='SELECT'?x.selectedIndex>0:x.value!==x.defaultValue)).map(x=>[x.name,x.value]):[];drawDetail();const n=$('#addLog');if(n)K.forEach(([k,v])=>{n[k].value=v;if(k==='next')n.next.dataset.set=1})}
+function renderDetail(){const F=$('#addLog'),K=F&&F.dataset.cid===openId&&!F.dataset.done?[...F.elements].filter(x=>x.name&&(x.tagName==='SELECT'?x.selectedIndex>0:x.value!==x.defaultValue)).map(x=>[x.name,x.value]):[];drawDetail();const n=$('#addLog');if(n)K.forEach(([k,v])=>{n[k].value=v;if(k==='next'){n.next.dataset.set=1;nxSync(n)}})}
 function drawDetail(){
   const c=items.find(x=>x.id===openId);if(!c){closeD();return}
   const st=stepOf(c),po=potOf(c),tk=isAct(c)||st>=6;if(dtab==='tk'&&!tk)dtab='ho';
   const log=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')));
-  const due=c.next?(c.next<TODAY?'Quá hẹn từ '+vn(c.next):c.next===TODAY?'Hẹn chăm hôm nay':'Hẹn chăm '+vn(c.next)):'Chưa hẹn chăm';
+  const due=c.next?(c.next<TODAY?'Quá hẹn từ '+vn(c.next):c.next===TODAY?'Hẹn chăm hôm nay':'Hẹn chăm '+vn(c.next)):'Hẹn chăm: chưa xác định';
   const ph=phN(c.phone);
   $('#detail').innerHTML=`
   <h2 id="dName">${esc(c.name||'Khách mới')}</h2>
@@ -857,14 +857,16 @@ ${SVCS.length||c.svc?`<label>Gói dịch vụ<select class="f" data-f="svc">${op
   <label>Chân dung khách<textarea class="f" data-f="portrait" placeholder="Nghề nghiệp, vùng, đã đầu tư gì, quan tâm điều gì nhất…">${esc(c.portrait)}</textarea></label>
   <label>Mục tiêu với khách<textarea class="f" data-f="target" placeholder="VD: 2 ngày active">${esc(c.target)}</textarea></label></details>`}
 let dmore=false;
-const NXC=[['1','Mai'],['3','3 ngày'],['7','1 tuần'],['0','Không hẹn']];
+const nxSync=f=>f.querySelectorAll('[data-nx]').forEach(b=>b.setAttribute('aria-pressed',nxHit(f.next.value,b.dataset.nx)));
+const NXC=[['0','Chưa xác định'],['1','Mai'],['3','3 ngày'],['7','1 tuần']];
+const nxHit=(v,k)=>(v||'')===(k==='0'?'':shiftD(TODAY,+k));
 function careHTML(c,log){return`${ro()&&c.goal?`<p class="sub"><b>Chăm tiếp:</b> ${esc(c.goal)}</p>`:''}
   <form class="add care" id="addLog" data-cid="${esc(c.id)}">
     <h3>Ghi tương tác</h3>
     <div class="row"><label>Ngày<input class="f" type="date" name="date" value="${TODAY}" required></label><label>Kênh<select class="f" name="ch">${CH.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
     <label>Nội dung tương tác<textarea class="f" name="text" placeholder="Đã trao đổi gì, khách phản hồi ra sao…"></textarea></label>
     <h3>Chăm tiếp</h3>
-    <div class="row nxr"><label>Hẹn chăm<input class="f" type="date" name="next" value="${esc(c.next||'')}"></label><div class="opts">${NXC.map(([k,n])=>`<button type="button" data-nx="${k}">${n}</button>`).join('')}</div></div>
+    <div class="row nxr"><label>Hẹn chăm<input class="f" type="date" name="next" value="${esc(c.next||'')}"></label><div class="opts">${NXC.map(([k,n])=>`<button type="button" data-nx="${k}" aria-pressed="${nxHit(c.next,k)}">${n}</button>`).join('')}</div></div>
     <label>Nội dung chăm tiếp<textarea class="f" name="goal" placeholder="Lần tới nói gì, gửi gì, hỏi gì…">${esc(c.goal)}</textarea></label>
     <div><button class="btn" type="submit">Lưu</button></div>
   </form>
@@ -1024,7 +1026,7 @@ det.addEventListener('input',e=>{const f=e.target.dataset.f;if(e.target.dataset.
 det.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='date'){const f=e.target.dataset.f;if(f){clearTimeout(tm);patch(openId,{[f]:e.target.value})}}});
 const sid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const curC=()=>items.find(x=>x.id===openId);
-det.addEventListener('input',e=>{const f=e.target.form;if(f&&f.id==='addLog'){if(e.target.name==='next')f.next.dataset.set=1;if(e.target.name==='text'&&e.target.value.trim()&&!f.next.dataset.set&&f.next.value&&f.next.value<=TODAY){f.next.value=shiftD(TODAY,3);f.next.dataset.set=1}}});
+det.addEventListener('input',e=>{const f=e.target.form;if(f&&f.id==='addLog'){if(e.target.name==='next')f.next.dataset.set=1;if(e.target.name==='text'&&e.target.value.trim()&&!f.next.dataset.set&&f.next.value&&f.next.value<=TODAY){f.next.value=shiftD(TODAY,3);f.next.dataset.set=1}nxSync(f)}});
 det.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.dstep!==undefined){const c=curC(),s=+t.value;const base={...c,group:s<7&&!hasAcct(c)?'':c.group};const g=s===7?(['cqg','nano'].includes(c.group)?c.group:'cqg'):groupFor(base,s,potOf(c));patch(openId,{step:s,group:g,pot4:potOf(c)});renderDetail();if(R==='crm')renderCrm();return}
   if(t.dataset.dapp!==undefined){patch(openId,{group:t.value});renderDetail();return}
@@ -1042,7 +1044,7 @@ det.addEventListener('click',e=>{
   const dc=e.target.closest('[data-delcash]');if(dc){const c=curC();patch(openId,{cash:(c.cash||[]).filter(x=>x.id!==dc.dataset.delcash)});renderDetail();return}
   if(e.target.closest('[data-hs]')){hsOpen=!hsOpen;try{localStorage.setItem('hsGon',hsOpen?'0':'1')}catch(x){}renderDetail();$('[data-hs]').focus();return}
   const pb=e.target.closest('[data-p]');if(pb){const c=curC();patch(openId,{pot4:pb.dataset.p,group:groupFor(c,stepOf(c),pb.dataset.p)});renderDetail();if(R==='crm')renderCrm();return}
-  const nb=e.target.closest('[data-nx]');if(nb){const f=nb.closest('form'),k=nb.dataset.nx;f.next.value=k==='0'?'':shiftD(TODAY,+k);f.next.dataset.set=1;return}
+  const nb=e.target.closest('[data-nx]');if(nb){const f=nb.closest('form'),k=nb.dataset.nx;f.next.value=k==='0'?'':shiftD(TODAY,+k);f.next.dataset.set=1;nxSync(f);return}
   const ds=e.target.closest('.dmore>summary');if(ds){dmore=!ds.parentNode.open;return}
   const d=e.target.closest('[data-del]');if(d){const c=items.find(x=>x.id===openId);patch(openId,{log:(c.log||[]).filter(x=>x.at!==d.dataset.del)});renderDetail();return}
   if(e.target.id==='delC'){if(e.target.dataset.ok){remove(openId)}else{e.target.dataset.ok=1;e.target.textContent='Bấm lần nữa để xoá hẳn khách này'}}
@@ -2004,7 +2006,7 @@ function lastNote(c){const l=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'
 // SĐT hiện kèm tên; tên đang là chính SĐT thì không lặp lại
 const phS=c=>{const p=phN(c.phone);const t=phOk(p)?phGroup(p):c.phone||(c.tail?'…'+c.tail:'');return t&&!(p&&phN(c.name)===p)?String(t):''};
 function ccard(c){const s=stepOf(c),p=potOf(c),dc=c.next?(c.next<TODAY?'over':c.next===TODAY?'today':''):'';const ph=String(c.phone||'').replace(/\D/g,'');
-  const dtx=c.next?(c.next<TODAY?'Quá hẹn '+Math.round((new Date(TODAY)-new Date(c.next))/864e5)+' ngày':c.next===TODAY?'Hẹn hôm nay':'Hẹn '+vn(c.next).slice(0,5)):'Chưa hẹn';
+  const dtx=c.next?(c.next<TODAY?'Quá hẹn '+Math.round((new Date(TODAY)-new Date(c.next))/864e5)+' ngày':c.next===TODAY?'Hẹn hôm nay':'Hẹn '+vn(c.next).slice(0,5)):'Hẹn chưa xác định';
   const sub=[typeOf(c),c.source,c.svc].filter(Boolean).join(' · ');
   return`<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}${phS(c)?`<span class="cph">${esc(phS(c))}</span>`:''}</b><span class="due">${dtx}</span></div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${potB(p)}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>${c.goal?`<p class="gl"><b>Chăm tiếp:</b> ${esc(c.goal)}</p>`:''}
   <div><div class="sbar">${STEPS.map((_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div><div class="stxt" style="margin-top:6px">${s>=3&&s<=5?'Đang chăm · ':''}${s}/7 ${esc(STEPS_S[s-1])}${s<7?' · tiếp: '+esc(STEPS_S[s]):''}</div></div>
@@ -2018,7 +2020,7 @@ function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),a
     tabs=`<div class="utabs" role="tablist">${S.map(([k,n,v])=>`<button type="button" data-csrc="${esc(k)}" aria-pressed="${CR.src===k}">${esc(n)}<em>${v}</em></button>`).join('')}</div>`}
   const pre=CR.gate==='src'?B.filter(c=>CR.src==='all'||(CR.src==='—'?!c.source:c.source===CR.src)):B;
   const pc=k=>crmFilter(B).length&&0||pre.filter(c=>potOf(c)===k).length;
-  const H=[['over','Quá hẹn',B.filter(c=>c.next&&c.next<TODAY).length],['today','Hôm nay',B.filter(c=>c.next===TODAY).length],['soon','3 ngày tới',B.filter(c=>c.next&&c.next>TODAY&&c.next<=isoAdd(TODAY,3)).length],['none','Chưa hẹn',B.filter(c=>!c.next).length]];
+  const H=[['over','Quá hẹn',B.filter(c=>c.next&&c.next<TODAY).length],['today','Hôm nay',B.filter(c=>c.next===TODAY).length],['soon','3 ngày tới',B.filter(c=>c.next&&c.next>TODAY&&c.next<=isoAdd(TODAY,3)).length],['none','Chưa xác định',B.filter(c=>!c.next).length]];
   const L=crmFilter(B);
   const keepQ=document.activeElement&&document.activeElement.id==='crmQ';
   el.innerHTML=`<div class="wrap"><div class="crumb"><a href="#" data-go="hub">Trang chủ</a><span>/</span><b style="color:var(--ink)">Quản lý khách hàng</b></div>
@@ -2035,7 +2037,7 @@ function chamForm(id){const c=items.find(x=>x.id===id);if(!c)return;let st=stepO
   <label>Kênh<select name="ch">${CH.map(x=>`<option>${x}</option>`).join('')}</select></label>
   <label>Tiến độ<select name="step">${STEPS.map((n,i)=>`<option value="${i+1}"${i+1===st?' selected':''}>${i>=2&&i<=4?'Đang chăm · ':''}${i+1} · ${n}</option>`).join('')}</select></label>
   <div><div style="font-size:13px;color:var(--mut);margin-bottom:6px">Tiềm năng</div><div id="cfPot">${potSeg(po,true)}</div></div>
-  <div><div style="font-size:13px;color:var(--mut);margin-bottom:6px">Hẹn chăm lại</div><div class="opts" id="cfNx">${[[1,'Mai'],[3,'3 ngày'],[7,'1 tuần'],['x','Chọn ngày'],['0','Không hẹn']].map(([k,n])=>`<button type="button" data-n="${k}" aria-pressed="${k===3}">${n}</button>`).join('')}</div><input type="date" name="d" value="${nx}" hidden style="margin-top:8px"></div>
+  <div><div style="font-size:13px;color:var(--mut);margin-bottom:6px">Hẹn chăm lại</div><div class="opts" id="cfNx">${[[1,'Mai'],[3,'3 ngày'],[7,'1 tuần'],['x','Chọn ngày'],['0','Chưa xác định']].map(([k,n])=>`<button type="button" data-n="${k}" aria-pressed="${k===3}">${n}</button>`).join('')}</div><input type="date" name="d" value="${nx}" hidden style="margin-top:8px"></div>
   <label>Nội dung chăm tiếp<textarea name="goal" rows="2" placeholder="Lần tới nói gì, gửi gì, hỏi gì…">${esc(c.goal||'')}</textarea></label></form>`,
   [['Lưu · nhắc lại '+vn(nx).slice(0,5),()=>{const f=$('#cfF');const fd=new FormData(f);const text=String(fd.get('text')||'').trim();if(!text){f.text.focus();return}const step=+fd.get('step');
     const ev={date:TODAY,ch:fd.get('ch'),text,at:new Date().toISOString()};const ch={log:[...(c.log||[]),ev],step,pot4:po,next:nx||'',goal:String(fd.get('goal')||'').trim()};ch.group=groupFor({...c,...ch},step,po);if(step===7&&!['cqg','nano'].includes(c.group))ch.group=/nano/i.test(c.account||'')?'nano':'cqg';
@@ -2046,20 +2048,21 @@ function chamForm(id){const c=items.find(x=>x.id===id);if(!c)return;let st=stepO
   body.addEventListener('change',e=>{if(e.target.name==='d'){nx=e.target.value;sv()}});setTimeout(()=>body.querySelector('textarea')?.focus(),30)}
 
 /* ---------- thêm khách thủ công ---------- */
-function custForm(){if(ro())return;let po='ng';
+function custForm(){if(ro())return;let po='ng',nx='';
   const body=modal('Thêm khách mới',`<form class="cf" id="nkF" autocomplete="off"><label>Họ tên<input class="f" name="name" placeholder="VD Nguyễn Văn An"></label>
   <div class="nk2"><label>Số điện thoại<input class="f" name="phone" type="tel" inputmode="tel" placeholder="09…"></label><label>Email<input class="f" name="email" type="email" inputmode="email"></label></div><div id="nkDup" aria-live="polite"></div>
   <label>Ghi chú nội bộ<textarea class="f" name="memo" rows="4"></textarea></label>
-  <div><div class="nkl">Phân loại</div>${potSeg(po)}</div></form>`,[['Lưu khách',()=>sv(false)],['Lưu và thêm tiếp',()=>sv(true),'ghost']]);
+  <div><div class="nkl">Phân loại</div>${potSeg(po)}</div>
+  <div><div class="nkl">Hẹn chăm</div><div class="opts">${[['0','Chưa xác định'],['s','Hôm nay'],['1','Mai'],['3','3 ngày'],['7','1 tuần'],['x','Chọn ngày']].map(([k,n])=>`<button type="button" data-n="${k}" aria-pressed="${k==='0'}">${n}</button>`).join('')}</div><input type="date" name="d" value="${isoAdd(TODAY,1)}" min="${TODAY}" hidden style="margin-top:8px" aria-label="Ngày hẹn chăm"></div></form>`,[['Lưu khách',()=>sv(false)],['Lưu và thêm tiếp',()=>sv(true),'ghost']]);
   const f=body.querySelector('#nkF'),dup=body.querySelector('#nkDup');
   const chk=()=>{const p=phN(f.phone.value);const c=p.length>=9?items.find(x=>phN(x.phone)===p):null;const n=!c&&f.name.value.trim()?items.find(x=>normN(x.name)===normN(f.name.value)):null;const w=c||n;
     dup.innerHTML=w?`<p class="nkw${c?' bad':''}">${c?'SĐT này đã có trong sổ':'Đã có khách trùng tên'}: <b>${esc(w.name||'')}</b>${w.phone?' · '+esc(w.phone):''} <button type="button" class="lk" data-dup="${esc(w.id)}">Mở hồ sơ</button></p>`:p&&!phOk(p)&&(p.length>=10||document.activeElement!==f.phone)?'<p class="nkw">SĐT có vẻ chưa đúng, kiểm tra lại giúp.</p>':'';return c};
   function sv(more){const g=k=>String(f[k].value||'').trim();const name=g('name').replace(/\s+/g,' '),ph=g('phone'),phone=phOk(phN(ph))?phN(ph):ph;if(!name&&!phone){f.name.focus();toast('Nhập tên hoặc SĐT');return}if(chk()){f.phone.focus();toast('SĐT này đã có trong sổ');return}
-    const c={id:uid(),created:Date.now(),name:name||phone,phone,email:g('email'),memo:g('memo'),added:TODAY,step:1,pot4:po,next:isoAdd(TODAY,1),log:[]};const pr=prodIn(c.memo);if(pr)c.products=pr;c.group=groupFor(c,1,po);items.push(c);save(c);render();
+    const c={id:uid(),created:Date.now(),name:name||phone,phone,email:g('email'),memo:g('memo'),added:TODAY,step:1,pot4:po,next:nx||'',log:[]};const pr=prodIn(c.memo);if(pr)c.products=pr;c.group=groupFor(c,1,po);items.push(c);save(c);render();
     if(more){closeModal();custForm();toast('Đã lưu '+c.name)}else{closeModal();CR.q='';CR.pot='';CR.hen='';CR.gate='step';CR.tab='1';go('crm');toast('Đã thêm '+c.name);const el=document.querySelector(`#crmV [data-cid="${CSS.escape(c.id)}"]`);if(el){el.classList.add('fresh');el.scrollIntoView({block:'center'})}}}
   f.addEventListener('submit',e=>{e.preventDefault();sv(false)});
-  f.addEventListener('input',e=>{if(/name|phone/.test(e.target.name))chk()});f.phone.addEventListener('change',chk);
-  body.addEventListener('click',e=>{const d=e.target.closest('[data-dup]');if(d){closeModal();openD(d.dataset.dup);return}const p=e.target.closest('[data-p]');if(p){po=p.dataset.p;body.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b===p))}});
+  f.addEventListener('input',e=>{if(/name|phone/.test(e.target.name))chk()});f.phone.addEventListener('change',chk);f.d.addEventListener('change',()=>{nx=f.d.value});
+  body.addEventListener('click',e=>{const d=e.target.closest('[data-dup]');if(d){closeModal();openD(d.dataset.dup);return}const p=e.target.closest('[data-p]');if(p){po=p.dataset.p;body.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b===p))}const n=e.target.closest('[data-n]');if(n){const k=n.dataset.n;body.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b===n));f.d.hidden=k!=='x';if(k==='x'){nx=f.d.value;f.d.focus()}else nx=k==='0'?'':k==='s'?TODAY:isoAdd(TODAY,+k)}});
   f.name.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-custnew]');if(b){e.preventDefault();custForm();return}if(e.target.closest&&e.target.closest('[data-custimg]')){e.preventDefault();crmImport()}});
 
@@ -2279,7 +2282,7 @@ function crmWords(W,txt){W=(W||[]).filter(w=>w.text&&w.text.trim()&&(w.confidenc
   const grid=hi>=0?[cols.map(c=>c.t)]:[];A.forEach((l,i)=>{const gap=i+1<A.length?A[i+1].c-l.c:i?l.c-A[i-1].c:H*8;const up=i?(A[i-1].c+l.c)/2:l.c-gap/2-H*.3,dn=i+1<A.length?(A[i+1].c+l.c)/2:l.c+gap/2+H*.3;const r=cols.map(()=>'');body.filter(x=>x.c>up&&x.c<=dn).forEach(x=>x.cells.forEach(k=>{const j=colIx(k);r[j]=(r[j]+' '+k.t).trim()}));grid.push(r)});
   const R=crmGrid(grid).rows;return R.filter(x=>x.phone).length>=A.length*.6?R:crmText(plain)}
 function crmFill(R,kind){const seen={};const out=[];R.forEach(r=>{if(r.phone&&seen[r.phone]){const o=seen[r.phone];if(r.note&&!o.note.includes(r.note))o.note=(o.note+'\n'+r.note).trim();return}if(r.phone)seen[r.phone]=r;out.push(r)});
-  return out.map(r=>{const c=findCust(r.name,r.phone,r.tail),step=c?Math.max(stepOf(c),r.dstep||0):r.dstep||1,pot=r.dpot||(c?potOf(c):'ng');return{...r,c,step,pot,next:r.next||(c?c.next||'':/tm|kh/.test(pot)?'':isoAdd(TODAY,1)),src:r.src||(c?c.source||'':kind==='msg'?(SOURCES.includes('Room Zalo')?'Room Zalo':''):(SOURCES.includes('Lead công ty')?'Lead công ty':''))}})}
+  return out.map(r=>{const c=findCust(r.name,r.phone,r.tail),step=c?Math.max(stepOf(c),r.dstep||0):r.dstep||1,pot=r.dpot||(c?potOf(c):'ng');return{...r,c,step,pot,next:r.next||(c?c.next||'':''),src:r.src||(c?c.source||'':kind==='msg'?(SOURCES.includes('Room Zalo')?'Room Zalo':''):(SOURCES.includes('Lead công ty')?'Lead công ty':''))}})}
 function parseCrmText(t,kind,words){let R=kind==='crm'&&words?crmWords(words,t):kind==='crm'?crmText(t):[];if(kind==='msg'){const a=crmText(t);if(a.length>1)R=a}
   if(!R.length){const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return[];const ps=[...new Set(phFind(t))];const ex=(ps.length?items.find(c=>ps.includes(phN(c.phone))):null)||items.filter(c=>c.name&&normN(c.name).split(' ').length>1&&normN(t).includes(normN(c.name))).sort((a,b)=>b.name.length-a.name.length)[0];
     R=[{name:ex?ex.name:lines.slice(0,4).map(l=>nameish(phCut(l),1)).find(Boolean)||'',phone:ex?ex.phone||ps[0]||'':ps[0]||'',note:lines.join(' | ').slice(0,800)}]}
@@ -2290,10 +2293,10 @@ function parseSummary(t){return t.split('\n').map(l=>l.trim()).filter(l=>l.split
   return{name:a[0],phone:a[1]||'',src:a[2]||'',step:st>=1&&st<=7?st:(c?stepOf(c):1),pot:pk||(c?potOf(c):'ng'),next:parseDate(a[5]),note:a.slice(6).join(' | '),c}})}
 function irowsHTML(P){return P.map((r,i)=>{const N=nearCust(r.name,r.phone),bad=!phOk(phN(r.phone));return`<div class="irow" data-ir="${i}"><div><input data-f="name" value="${esc(r.name)}" placeholder="Tên khách" aria-label="Tên khách"${r.name?'':' class="chk"'}><input data-f="phone" value="${esc(r.phone)}" placeholder="SĐT" inputmode="tel" aria-label="SĐT" style="margin-top:6px"${bad?' class="chk"':''}><input data-f="email" type="email" value="${esc(r.email||'')}" placeholder="Email" aria-label="Email" style="margin-top:6px">${bad?`<span class="tag" style="background:#fbe3e7;color:#a50d26">${r.phone?'Kiểm tra lại SĐT':'Chưa thấy SĐT'}</span>`:''}${N.length?`<select data-f="merge" aria-label="Khách mới hay đã có" style="margin-top:6px"><option value="">Khách mới</option>${N.map(c=>`<option value="${esc(c.id)}"${r.c===c?' selected':''}>Đã có: ${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('')}</select>`:'<span class="tag" style="background:#fdf1dc;color:#8a5000">Khách mới</span>'} <label style="font-size:13px;color:var(--mut);display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" data-f="skip" style="width:18px;height:18px"> Bỏ qua</label></div>
   <label style="font-size:13px;color:var(--mut)">${r.inb?'Ghi chú nội bộ':'Ghi vào nhật ký'}<textarea data-f="note">${esc(r.note)}</textarea></label>
-  <div class="c3"><select data-f="pot" aria-label="Phân loại">${POT4.map(p=>`<option value="${p.k}"${p.k===r.pot?' selected':''}>${p.n}</option>`).join('')}</select><span class="hint" style="margin:0">Bước ${r.step} · ${esc(STEPS_S[r.step-1])}${r.next?'<br>Hẹn chăm '+vn(r.next):''}</span></div></div>`}).join('')}
-function saveIrows(P,box){let nN=0,nU=0;box.querySelectorAll('[data-ir]').forEach(el=>{const r=P[+el.dataset.ir];const v=k=>el.querySelector(`[data-f=${k}]`);if(v('skip').checked)return;const name=v('name').value.trim(),ph=v('phone').value.trim(),phone=phOk(phN(ph))?phN(ph):ph,email=v('email').value.trim(),tx=v('note').value.trim(),note=r.inb?r.hist||'':tx,memo=r.inb?tx:'',step=r.step,pot=v('pot').value,src=SOURCES.includes(r.src)?r.src:'',next=r.next||'';
+  <div class="c3"><select data-f="pot" aria-label="Phân loại">${POT4.map(p=>`<option value="${p.k}"${p.k===r.pot?' selected':''}>${p.n}</option>`).join('')}</select><span class="hint" style="margin:0">Bước ${r.step} · ${esc(STEPS_S[r.step-1])}</span><label style="font-size:13px;color:var(--mut)">Hẹn chăm, để trống là chưa xác định<input type="date" data-f="next" value="${esc(r.next||'')}" style="margin-top:4px"></label></div></div>`}).join('')}
+function saveIrows(P,box){let nN=0,nU=0;box.querySelectorAll('[data-ir]').forEach(el=>{const r=P[+el.dataset.ir];const v=k=>el.querySelector(`[data-f=${k}]`);if(v('skip').checked)return;const name=v('name').value.trim(),ph=v('phone').value.trim(),phone=phOk(phN(ph))?phN(ph):ph,email=v('email').value.trim(),tx=v('note').value.trim(),note=r.inb?r.hist||'':tx,memo=r.inb?tx:'',step=r.step,pot=v('pot').value,src=SOURCES.includes(r.src)?r.src:'',next=v('next').value;
   const pk=v('merge')?v('merge').value:'';const c=pk?items.find(x=>x.id===pk):phN(phone).length>=9?items.find(x=>phN(x.phone)===phN(phone)):null;const ev=note&&!(c&&(c.log||[]).some(e=>e.text===note))?{date:TODAY,ch:/zalo/i.test(src)?'Zalo':'',text:note,at:new Date().toISOString()}:null;
-  if(c){const ch={step,pot4:pot};if(ev)ch.log=[...(c.log||[]),ev];if(next)ch.next=next;if(phone&&!c.phone)ch.phone=phone;if(src&&!c.source)ch.source=src;if(r.product&&!c.products)ch.products=r.product;if(email&&!mailOf(c))ch.email=email;if(memo&&!String(c.memo||'').includes(memo))ch.memo=[c.memo,memo].filter(Boolean).join('\n');ch.group=step===7&&!['cqg','nano'].includes(c.group)?'cqg':groupFor({...c,...ch},step,pot);patch(c.id,ch);nU++}
+  if(c){const ch={step,pot4:pot};if(ev)ch.log=[...(c.log||[]),ev];if(next!==(c.next||'')&&(next||r.c===c))ch.next=next;if(phone&&!c.phone)ch.phone=phone;if(src&&!c.source)ch.source=src;if(r.product&&!c.products)ch.products=r.product;if(email&&!mailOf(c))ch.email=email;if(memo&&!String(c.memo||'').includes(memo))ch.memo=[c.memo,memo].filter(Boolean).join('\n');ch.group=step===7&&!['cqg','nano'].includes(c.group)?'cqg':groupFor({...c,...ch},step,pot);patch(c.id,ch);nU++}
   else{if(!name&&!phone)return;const n={id:uid(),created:Date.now(),name:name||phone,phone,source:src,added:r.added||TODAY,step,pot4:pot,next,log:ev?[ev]:[]};if(r.product)n.products=r.product;if(email)n.email=email;if(memo)n.memo=memo;n.group=step===7?'cqg':groupFor(n,step,pot);items.push(n);save(n);nN++}});render();return[nN,nU]}
 function crmImport(){let typ='crm',P=[];const body=modal('Nhập vào Khách hàng',`<div class="ityp">${[['xls','File Excel · CSV','Danh sách khách, tự nhận cột'],['crm','Ảnh chụp CRM','Mỗi ảnh một khách hoặc cả danh sách, chọn nhiều ảnh cùng lúc'],['msg','Ảnh tin nhắn','Zalo, Messenger, SMS'],['sum','Dán chữ','Chép từ CRM, Google Sheet, Zalo']].map(([k,n,d])=>`<button type="button" data-ty="${k}" aria-pressed="${k===typ}"><b>${n}</b><span>${d}</span></button>`).join('')}</div><div id="ciBody"></div>`);
   const draw=()=>{const B=body.querySelector('#ciBody');body.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===typ));
@@ -2302,7 +2305,7 @@ function crmImport(){let typ='crm',P=[];const body=modal('Nhập vào Khách hà
    B.innerHTML=`<div class="drop" style="margin-top:10px">Bấm để chọn ảnh, kéo thả, hoặc dán ảnh chụp màn hình (Ctrl+V)</div><div class="thumbs" style="margin-top:8px"></div><p class="ocrst" id="ciSt"></p><div id="ciRows" style="display:grid;gap:8px"></div>`;
    const st=t=>{const s=B.querySelector('#ciSt');if(s)s.textContent=t};
    imgPicker(B,async F=>{try{const tx=await ocrImgs(F,st,typ==='crm'?'11':'3');const R=[];tx.forEach(t=>R.push(...parseCrmText(t.text,typ,t.words)));P=typ==='crm'&&tx.length>1?crmFill(R,typ):R;const bad=P.filter(r=>!phOk(phN(r.phone))||!r.name).length;st('Đọc được '+P.length+' khách từ '+F.length+' ảnh'+(bad?', '+bad+' khách cần kiểm tra lại ô viền đỏ.':'. Xem lại rồi lưu.'));B.querySelector('#ciRows').innerHTML=irowsHTML(P);foot()}catch(e){st('Không đọc được ảnh: '+(e.message||e))}})};
-  const foot=()=>{let a=$('#impBox .impAct.ci');if(!a){a=document.createElement('div');a.className='impAct ci';$('#impBox').appendChild(a)}const nN=P.filter(r=>!r.c).length;a.innerHTML=P.length?`<button class="btn" type="button" id="ciSave" style="background:#1e6f3c">Lưu ${P.length} khách · ${nN} mới, ${P.length-nN} cập nhật</button>`:'';const b=a.querySelector('#ciSave');if(b)b.onclick=()=>{const[n,u]=saveIrows(P,body);closeModal();toast(`Đã lưu: ${n} khách mới, ${u} cập nhật`)}};
+  const foot=()=>{let a=$('#impBox .impAct.ciA');if(!a){a=document.createElement('div');a.className='impAct ciA';$('#impBox').appendChild(a)}const nN=P.filter(r=>!r.c).length;a.innerHTML=P.length?`<button class="btn" type="button" id="ciSave" style="background:#1e6f3c">Lưu ${P.length} khách · ${nN} mới, ${P.length-nN} cập nhật</button>`:'';const b=a.querySelector('#ciSave');if(b)b.onclick=()=>{const[n,u]=saveIrows(P,body);closeModal();toast(`Đã lưu: ${n} khách mới, ${u} cập nhật`)}};
   body.addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b)return;if(b.dataset.ty==='xls'){closeModal();importCustomers();return}typ=b.dataset.ty;P=[];foot();draw()});draw()}
 function parseDsText(t){const syms=Object.keys(SP).filter(k=>/^[A-Z0-9]{2,6}$/.test(k)).sort((a,b)=>b.length-a.length);const out=[];
   t.split('\n').forEach(L0=>{const L=L0.trim();if(!L)return;const up=L.toUpperCase();const sym=syms.find(k=>new RegExp('(^|[^A-Z0-9])'+k+'([^A-Z0-9]|$)').test(up));const dm=L.match(/(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
