@@ -810,7 +810,7 @@ ${SVCS.length||c.svc?`<label>Gói dịch vụ<select class="f" data-f="svc">${op
   `}
   <button class="danger" id="delC">Xoá khách này khỏi sổ</button>`;
 }
-function acctHTML(c){
+function acctHTML(c){{let nd=false;['cash','navs','pos','trades'].forEach(k=>{if((c[k]||[]).some(x=>!x.id)){c[k]=c[k].map((x,i)=>x.id?x:{...x,id:k+i+'-'+String(x.date||x.closeDate||'').replace(/\D/g,'')});nd=true}});if(nd&&!document.body.classList.contains('ro'))setTimeout(()=>save(c),0)}
   const k=calc(c),a=c.acct||{};
   const pos=Math.max(0,Math.min(100,(isFinite(k.ratio)?k.ratio:0)/2*100));
   const fc=focusCodes();const symOpts='<option value="">Chọn mã…</option>'+(fc.length?`<optgroup label="Sản phẩm chính">${fc.map(k=>`<option value="${esc(k)}">${esc(SP[k][1])} (${esc(k)})</option>`).join('')}</optgroup>`:'')+['Nông sản','Kim loại','Nguyên liệu CN'].map(g=>`<optgroup label="${g}">${SPEC.filter(x=>x[2]===g).map(x=>`<option value="${esc(x[0])}">${esc(x[1])} (${esc(x[0])})</option>`).join('')}</optgroup>`).join('')+'<option value="KHAC">Mã khác (tự nhập ký quỹ)…</option>';
@@ -853,7 +853,7 @@ function acctHTML(c){
   ${k.nr.length?(()=>{const mon={};k.nr.forEach(x=>{const m=x.date.slice(0,7);(mon[m]=mon[m]||{pnl:0,flow:0,end:0,start:null});const o=mon[m];if(o.start===null)o.start=x.nav-x.pnl-x.flow;o.pnl+=x.pnl;o.flow+=x.flow;o.end=x.nav});
     const tot=k.lastNav.nav-(k.dep-k.wd);
     return `<div class="kv" style="margin-top:10px"><div><span>NAV mới nhất (${vn(k.lastNav.date)})</span><b>${money(k.lastNav.nav)}</b></div><div><span>Vốn nạp ròng</span><b>${money(k.dep-k.wd)}</b></div><div><span>Lãi/lỗ ròng lũy kế</span><b class="${pcls(tot)}">${sgn(tot)} (${pct((k.dep-k.wd)>0?tot/(k.dep-k.wd):NaN)})</b></div></div>
-    <div class="scroll" style="margin-top:10px"><table class="tbl stack"><thead><tr><th>Phiên</th><th>NAV</th><th>Nạp/rút</th><th>Lãi/lỗ ròng</th><th>%</th><th></th></tr></thead><tbody>${[...k.nr].reverse().map(x=>`<tr><td>${vn(x.date)}${x.first?'<span class="wp">lũy kế từ lúc bắt đầu</span>':''}${x.note?`<span class="wp">${esc(x.note)}</span>`:''}</td><td class="n">${money(x.nav)}</td><td class="n">${x.flow?sgn(x.flow):''}</td><td class="n ${pcls(x.pnl)}">${sgn(x.pnl)}</td><td class="n">${pct(x.pct)}</td><td><button class="mini lnk" data-delnav="${esc(x.id)}">xoá</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll" style="margin-top:10px"><table class="tbl stack"><thead><tr><th>Phiên</th><th>NAV</th><th>Nạp/rút</th><th>Lãi/lỗ ròng</th><th>%</th><th></th></tr></thead><tbody>${[...k.nr].reverse().map(x=>`<tr><td>${vn(x.date)}${x.first?'<span class="wp">lũy kế từ lúc bắt đầu</span>':''}${x.note?`<span class="wp">${esc(x.note)}</span>`:''}</td><td class="n">${money(x.nav)}</td><td class="n">${x.flow?sgn(x.flow):''}</td><td class="n ${pcls(x.pnl)}">${sgn(x.pnl)}</td><td class="n">${pct(x.pct)}</td><td><button class="mini lnk" data-edrec="navs|${esc(x.id)}">sửa</button> <button class="mini lnk" data-delnav="${esc(x.id)}">xoá</button></td></tr>`).join('')}</tbody></table></div>
     <h3>Lãi/lỗ theo tháng</h3><table class="tbl stack"><thead><tr><th>Tháng</th><th>Nạp/rút</th><th>NAV cuối</th><th>Lãi/lỗ ròng</th></tr></thead><tbody>${Object.entries(mon).reverse().map(([m,o])=>`<tr><td>${m.slice(5)}/${m.slice(0,4)}</td><td class="n">${o.flow?sgn(o.flow):''}</td><td class="n">${money(o.end)}</td><td class="n ${pcls(o.pnl)}">${sgn(o.pnl)}</td></tr>`).join('')}</tbody></table>`})():'<p class="hint">Ghi NAV trên app mỗi cuối phiên để sổ tính lãi/lỗ ròng theo ngày và tháng (đã trừ phí, vì NAV trên app đã trừ phí).</p>'}
 
   <h3>Danh mục đang mở (${k.rows.length})</h3>
@@ -865,7 +865,7 @@ function acctHTML(c){
     <td class="n ${pcls(x.un)}">${x.noPx?'<span class="wp">cần giá TT</span>':sgn(x.un)}</td>
     <td class="n">${money(x.req)}</td>
     <td class="n">${x.th.map(t=>t===null?'—':typeof t==='string'?t:pr(Math.round(t*100)/100)).join('<br>')}</td>
-    <td><button class="mini" data-close="${esc(x.p.id)}">Đóng lệnh</button><br><button class="mini lnk" data-delpos="${esc(x.p.id)}">xoá</button></td>
+    <td><button class="mini" data-close="${esc(x.p.id)}">Đóng lệnh</button><br><button class="mini lnk" data-edrec="pos|${esc(x.p.id)}">sửa</button> <button class="mini lnk" data-delpos="${esc(x.p.id)}">xoá</button></td>
   </tr>${closing===x.p.id?`<tr><td colspan="8"><form class="add" data-closeform="${esc(x.p.id)}"><div class="row">
       <label>Số lot đóng<input class="f" name="lot" inputmode="decimal" value="${esc(String(x.p.lot))}"></label>
       <label>Giá đóng<input class="f" name="price" inputmode="decimal" value="${isFinite(x.m)?esc(String(x.m).replace('.',',')):''}" required></label>
@@ -896,7 +896,7 @@ function acctHTML(c){
 
   <h3>Lịch sử giao dịch đã chốt (${(c.trades||[]).length})</h3>
   ${(c.trades||[]).length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Ngày đóng</th><th>Mã / chiều</th><th>Lot</th><th>Giá vào → đóng</th><th>Lãi/lỗ</th><th>Phí</th><th>Doanh số</th><th></th></tr></thead><tbody>
-  ${[...c.trades].sort((a,b)=>(b.closeDate||'').localeCompare(a.closeDate||'')).map(t=>`<tr><td>${vn(t.closeDate)}<span class="wp">mở ${vn(t.openDate)}</span></td><td>${esc(t.name)}<span class="wp">${esc(t.side)} · ${esc(t.tier||'')}</span></td><td class="n">${pr(t.lot)}</td><td class="n">${pr(t.open)} → ${pr(t.close)}</td><td class="n ${pcls(t.pnl)}">${sgn(t.pnl)}</td><td class="n">${money(+t.fee||0)}</td><td class="n">${money((+t.ds||0)+(+t.dsOpen||0))}</td><td><button class="mini lnk" data-deltr="${esc(t.id)}">xoá</button></td></tr>`).join('')}
+  ${[...c.trades].sort((a,b)=>(b.closeDate||'').localeCompare(a.closeDate||'')).map(t=>`<tr><td>${vn(t.closeDate)}<span class="wp">mở ${vn(t.openDate)}</span></td><td>${esc(t.name)}<span class="wp">${esc(t.side)} · ${esc(t.tier||'')}</span></td><td class="n">${pr(t.lot)}</td><td class="n">${pr(t.open)} → ${pr(t.close)}</td><td class="n ${pcls(t.pnl)}">${sgn(t.pnl)}</td><td class="n">${money(+t.fee||0)}</td><td class="n">${money((+t.ds||0)+(+t.dsOpen||0))}</td><td><button class="mini lnk" data-edrec="trades|${esc(t.id)}">sửa</button> <button class="mini lnk" data-deltr="${esc(t.id)}">xoá</button></td></tr>`).join('')}
   </tbody></table></div>`:'<p class="hint">Chưa có lệnh nào được chốt.</p>'}
 
   <h3>Nạp / rút tiền</h3>
@@ -905,7 +905,7 @@ function acctHTML(c){
     <label>Số tiền (VNĐ)<input class="f" name="amt" inputmode="numeric" required></label>
     <label>Ngày<input class="f" type="date" name="date" value="${TODAY}"></label>
   </div><div><button class="btn" type="submit">Ghi nhận</button></div></form>
-  ${(c.cash||[]).length?`<table class="tbl stack" style="margin-top:10px"><tbody>${[...c.cash].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>`<tr><td>${vn(x.date)}</td><td>${x.kind==='nap'?'Nạp':'Rút'}</td><td class="n ${x.kind==='nap'?'pos':'neg'}">${x.kind==='nap'?'+':'−'}${money(x.amt)}</td><td><button class="mini lnk" data-delcash="${esc(x.id)}">xoá</button></td></tr>`).join('')}</tbody></table>`:''}
+  ${(c.cash||[]).length?`<table class="tbl stack" style="margin-top:10px"><tbody>${[...c.cash].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>`<tr><td>${vn(x.date)}</td><td>${x.kind==='nap'?'Nạp':'Rút'}</td><td class="n ${x.kind==='nap'?'pos':'neg'}">${x.kind==='nap'?'+':'−'}${money(x.amt)}</td><td><button class="mini lnk" data-edrec="cash|${esc(x.id)}">sửa</button> <button class="mini lnk" data-delcash="${esc(x.id)}">xoá</button></td></tr>`).join('')}</tbody></table>`:''}
   <p class="hint">Mức ký quỹ theo bảng MXV áp dụng từ phiên 15/12/2026, tỷ giá và ngưỡng cảnh báo sửa ở mục Cài đặt cuối trang chính. Số tự tính chỉ để tham khảo, số chính thức theo app và thông báo của MXV.</p>`;
 }
 
@@ -1066,7 +1066,7 @@ function renderMine(){
   <table class="tbl stack"><thead><tr><th>Tháng</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${Object.entries(months).sort().reverse().map(([m,o])=>`<tr><td>${m.slice(5)}/${m.slice(0,4)}</td><td class="n">${money(o.ds)}</td><td class="n ${pcls(o.pnl)}">${sgn(o.pnl)}</td></tr>`).join('')}</tbody></table>
 
   <h3>Các khoản doanh số đã ghi tay (${ledgerList.length})</h3>
-  ${ledgerList.length?`<table class="tbl stack"><tbody>${ledgerList.map(l=>`<tr><td>${vn(l.date)}<span class="wp">${l.kind==='base'?'Lũy kế đầu kỳ':esc(l.cname||'')}</span></td><td>${esc(l.note||'')}</td><td class="n">${money(l.amt)}</td><td><button class="mini lnk" data-delled="${esc(l.id)}">xoá</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Chưa có.</p>'}
+  ${ledgerList.length?`<table class="tbl stack"><tbody>${ledgerList.map(l=>`<tr><td>${vn(l.date)}<span class="wp">${l.kind==='base'?'Lũy kế đầu kỳ':esc(l.cname||'')}</span></td><td>${esc(l.note||'')}</td><td class="n">${money(l.amt)}</td><td style="white-space:nowrap"><button class="mini lnk" data-edled="${esc(l.id)}">sửa</button> <button class="mini lnk" data-delled="${esc(l.id)}">xoá</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Chưa có.</p>'}
 
   ${(()=>{const S=salary(M);const cq=items.filter(c=>c.group==='cqg').length;return `
   <h3>Lương & hoa hồng tháng ${mo}/${y} (ước tính)</h3>
@@ -1430,7 +1430,7 @@ async function linkInbox(){if(!SBC||isOther())return;const{data}=await SBC.from(
 
 /* ===== Ghi doanh số nhanh ở trang chủ ===== */
 function renderHomeLed(){const el=$('#homeLed');if(!el)return;if(document.body.classList.contains('ro')){el.hidden=true;return}const rec=[...ledger].filter(l=>l.kind!=='base').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
-  el.innerHTML=`<h3>Ghi doanh số</h3><form id="hLed"><div class="row"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>${lotF()}<label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ ngô"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit">Ghi vào sổ</button><button class="btn ghost" type="button" id="hLedImp">Nhập doanh số từ file</button></div></form>${rec.length?`<div class="rec">Gần đây: ${rec.map(l=>`${vn(l.date).slice(0,5)} ${esc(l.cname||'')} <b>${money(l.amt)}</b>`).join(' · ')}</div>`:''}`}
+  el.innerHTML=`<h3>Ghi doanh số</h3><form id="hLed"><div class="row"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>${lotF()}<label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ ngô"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit">Ghi vào sổ</button><button class="btn ghost" type="button" id="hLedImp">Nhập doanh số từ file</button></div></form>${rec.length?`<div class="rec">Gần đây: ${rec.map(l=>`<button type="button" class="lk" data-edled="${esc(l.id)}" title="Bấm để sửa" style="text-decoration:none;color:inherit;font-weight:400">${vn(l.date).slice(0,5)} ${esc(l.cname||'')} <b>${money(l.amt)}</b> ✎</button>`).join(' · ')}</div>`:''}`}
 $('#homeLed').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);const amt=numV(fd.get('amt'));if(!isFinite(amt))return;const cid=fd.get('cid');const c=items.find(x=>x.id===cid);
   const l={id:'l'+Date.now().toString(36),date:fd.get('date')||SESSION,amt,kind:'ds',cid:cid||'',cname:c?c.name:'',note:String(fd.get('note')||'')};ledger.push(l);if(ledCol)Promise.resolve(ledCol.doc(l.id).set(l)).catch(()=>{});renderStats();renderHomeLed();setNote('Đã ghi '+money(amt)+' đ doanh số.')});
 $('#homeLed').addEventListener('click',e=>{if(e.target.id==='hLedImp')importLedger()});
@@ -1777,7 +1777,7 @@ function renderAct(){if(R!=='act')return;const A=items.filter(isAct).map(actRow)
    <div><div class="l">DỰ KIẾN NĂM</div><div class="v ${cls(py)}">${sgn(py)}</div><div class="s">${isFinite(base)&&isFinite(py)?'Tỷ suất sinh lợi '+pct(py/base)+' / năm':'—'}</div></div></div>
   <div class="utabs" style="margin-top:16px">${T.map(([k,n,v])=>`<button type="button" data-at="${k}" aria-pressed="${actTab===k}">${n}<em>${v}</em></button>`).join('')}</div>
   <div class="abox scroll"><table class="atbl stack"><thead><tr><th>KHÁCH</th><th>APP</th><th>NẠP</th><th>RÚT</th><th>NAV</th><th>LÃI / LỖ</th><th>TB / PHIÊN</th><th>PHIÊN GẦN NHẤT</th><th>KÝ QUỸ</th></tr></thead><tbody>
-  ${L.map(r=>`<tr data-id="${esc(r.c.id)}"><td><b>${esc(r.c.name)}</b><small>${r.since?'Từ '+vn(r.since).slice(0,5):''}</small></td><td>${r.app}</td><td>${money(r.k.dep)}</td><td>${money(r.k.wd)}</td><td><b>${isFinite(r.nav)&&r.n?money(r.nav):'<span style="color:var(--mut);font-weight:400">Chưa ghi</span>'}</b></td><td class="${cls(r.pl)}">${r.n?sgn(r.pl)+(r.net>0?`<small>${pct(r.pl/r.net)}</small>`:''):'—'}</td><td class="${cls(r.tb)}">${r.n?sgn(r.tb)+`<small>${r.n} phiên</small>`:'—'}</td><td class="${cls(r.last&&r.last.pnl)}">${r.last?sgn(r.last.pnl)+`<small>${vn(r.last.date).slice(0,5)}</small>`:'—'}</td><td>${r.k.lv?`<span class="lvb lv${r.k.lv[0]}">${esc(r.k.lv[1])}</span>`:(ro()?'—':'<button type="button" class="mini" data-aa="nav1">Ghi NAV</button>')}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--mut);padding:30px">Chưa có khách nào đang active.</td></tr>'}</tbody></table></div>
+  ${L.map(r=>`<tr data-id="${esc(r.c.id)}"><td><b>${esc(r.c.name)}</b><small>${r.since?'Từ '+vn(r.since).slice(0,5):''}</small></td><td>${r.app}</td><td>${money(r.k.dep)}</td><td>${money(r.k.wd)}</td><td><b>${isFinite(r.nav)&&r.n?money(r.nav):'<span style="color:var(--mut);font-weight:400">Chưa ghi</span>'}</b></td><td class="${cls(r.pl)}">${r.n?sgn(r.pl)+(r.net>0?`<small>${pct(r.pl/r.net)}</small>`:''):'—'}</td><td class="${cls(r.tb)}">${r.n?sgn(r.tb)+`<small>${r.n} phiên</small>`:'—'}</td><td class="${cls(r.last&&r.last.pnl)}">${r.last?sgn(r.last.pnl)+`<small>${vn(r.last.date).slice(0,5)}</small>`:'—'}</td><td>${r.k.lv?`<span class="lvb lv${r.k.lv[0]}">${esc(r.k.lv[1])}</span>`:(r.n||ro()?'—':'<button type="button" class="mini" data-aa="nav1">Ghi NAV</button>')}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--mut);padding:30px">Chưa có khách nào đang active.</td></tr>'}</tbody></table></div>
   <p class="hint">Dự kiến = lãi lỗ trung bình mỗi phiên × ${sm} phiên trong tháng (× 12 cho năm). Tỷ suất tính trên nạp ròng. Bấm vào một khách để mở sổ tài khoản.</p></div>`}
 function pickCust(title,list,cb){const body=modal(title,`<div style="display:grid;gap:6px">${list.map(c=>`<button type="button" class="iob" data-pc="${esc(c.id)}" style="margin:0"><span><b>${esc(c.name)}</b></span></button>`).join('')||'<p class="hint">Chưa có khách.</p>'}</div>`);body.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){closeModal();cb(b.dataset.pc)}})}
 function openAcct(id){openD(id);dtab='tk';renderDetail();setTimeout(()=>{const f=$('#addNav');if(f)f.scrollIntoView({block:'center'})},60)}
@@ -2003,8 +2003,32 @@ function lotF(){const fc=focusCodes();const all=SPEC.map(x=>x[0]).filter(k=>/^[A
   <label>Doanh số (VNĐ) · tự tính<input class="f" name="amt" inputmode="numeric" required placeholder="Tự tính từ mã × lot"></label>`}
 function lotCalc(f,t){if(t.name==='note'){delete t.dataset.auto;return}if(t.name==='amt'){f.amt.dataset.man=f.amt.value?'1':'';return}if(!['sym','lot','dir'].includes(t.name))return;const sym=f.sym.value,lot=numP(f.lot.value),dir=+f.dir.value||2;
   if(sym&&lot>0){const v=Math.round(hctSide(sym)*lot*dir);if(!f.amt.dataset.man)f.amt.value=money(v);const n=f.note;if(n&&(!n.value||n.dataset.auto)){n.value=`${lot} lot ${sym}${dir===1?' (1 chiều)':''}`;n.dataset.auto='1'}}}
-document.addEventListener('input',e=>{const f=e.target.form;if(f&&(f.id==='hLed'||f.id==='addLed'))lotCalc(f,e.target)});
-document.addEventListener('change',e=>{const f=e.target.form;if(f&&(f.id==='hLed'||f.id==='addLed'))lotCalc(f,e.target)});
+document.addEventListener('input',e=>{const f=e.target.form;if(f&&(f.id==='hLed'||f.id==='addLed'||f.id==='edLed'))lotCalc(f,e.target)});
+document.addEventListener('change',e=>{const f=e.target.form;if(f&&(f.id==='hLed'||f.id==='addLed'||f.id==='edLed'))lotCalc(f,e.target)});
+
+function editLed(id){const l=ledger.find(x=>x.id===id);if(!l)return;const m=String(l.note||'').match(/([\d.,]+)\s*lot\s+([A-Z0-9]+)/i);
+  const body=modal('Sửa doanh số',`<form id="edLed" class="cf"><div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${esc(l.date||SESSION)}"></label>${lotF()}${l.kind==='base'?'':''}</div><label>Ghi chú<input class="f" name="note" value="${esc(l.note||'')}"></label></form>`,
+   [['Xoá dòng này',()=>{ledger=ledger.filter(x=>x.id!==id);if(ledCol)Promise.resolve(ledCol.doc(id).delete()).catch(()=>{});closeModal();renderStats();if(view==='mine')renderMine();renderHomeLed();toast('Đã xoá')}],
+    ['Lưu thay đổi',()=>{const f=$('#edLed');const amt=numV(f.amt.value);if(!isFinite(amt)){f.amt.focus();return}const c=items.find(x=>x.id===f.cid.value);const n={...l,date:f.date.value||l.date,amt,cid:f.cid.value||'',cname:c?c.name:(f.cid.value?l.cname:''),note:f.note.value};if(!f.cid.value&&!c)n.cname=l.cid?'':l.cname||'';Object.assign(l,n);if(ledCol)Promise.resolve(ledCol.doc(id).set(l)).catch(()=>toast('Chưa lưu được, kiểm tra mạng'));closeModal();renderStats();if(view==='mine')renderMine();renderHomeLed();toast('Đã sửa doanh số '+vn(l.date))}]]);
+  const f=body.querySelector('#edLed');if(l.cid){if(![...f.cid.options].some(o=>o.value===l.cid)){const c=items.find(x=>x.id===l.cid);if(c)f.cid.add(new Option(c.name,c.id))}f.cid.value=l.cid}
+  f.amt.value=money(l.amt);f.amt.dataset.man='1';if(m&&SP[m[2].toUpperCase()]){f.sym.value=m[2].toUpperCase();f.lot.value=m[1];f.note.dataset.auto='1';if(/1 chiều/.test(l.note))f.dir.value='1'}
+  const b=$('#impBox .impAct button');if(b){b.classList.add('ghost');b.style.color='var(--pink)'}
+  f.addEventListener('input',e=>{if(['sym','lot','dir'].includes(e.target.name))f.amt.dataset.man=''})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-edled]');if(b){e.preventDefault();editLed(b.dataset.edled)}});
+
+function editRec(kind,id){const c=curC();if(!c)return;const L=c[kind]||[];const r=L.find(x=>x.id===id);if(!r)return;
+  const F={navs:[['date','Ngày (phiên)','date'],['nav','NAV cuối phiên (đ)','num'],['note','Ghi chú','text']],
+   cash:[['date','Ngày','date'],['kind','Loại','sel',[['nap','Nạp tiền'],['rut','Rút tiền']]],['amt','Số tiền (đ)','num'],['note','Ghi chú','text']],
+   pos:[['date','Ngày mở','date'],['side','Chiều','sel',[['Mua','Mua'],['Bán','Bán']]],['lot','Số lot','dec'],['price','Giá vào','dec']],
+   trades:[['openDate','Ngày mở','date'],['closeDate','Ngày đóng','date'],['side','Chiều','sel',[['Mua','Mua'],['Bán','Bán']]],['lot','Số lot','dec'],['open','Giá vào','dec'],['close','Giá đóng','dec'],['fee','Phí (đ)','num']]}[kind];
+  const T={navs:'Sửa NAV',cash:'Sửa nạp / rút',pos:'Sửa vị thế đang mở',trades:'Sửa lệnh đã chốt'}[kind];
+  const val=(k,t)=>{const v=r[k];if(v==null)return'';return t==='num'?money(v):t==='dec'?String(v).replace('.',','):String(v)};
+  modal(T+(r.sym?' · '+r.sym:''),`<form id="edRec" class="cf" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${F.map(([k,l,t,o])=>`<label>${l}${t==='sel'?`<select class="f" name="${k}">${o.map(([v,n])=>`<option value="${v}"${r[k]===v?' selected':''}>${n}</option>`).join('')}</select>`:`<input class="f" name="${k}" ${t==='date'?'type="date"':t==='text'?'':'inputmode="decimal"'} value="${esc(val(k,t))}">`}</label>`).join('')}</form>${kind==='trades'?'<p class="hint">Lãi/lỗ và doanh số của lệnh được tính lại theo số lot và giá mới.</p>':kind==='pos'?'<p class="hint">Doanh số chiều mở được tính lại theo số lot mới.</p>':''}`,
+   [['Lưu thay đổi',()=>{const f=$('#edRec');const n={...r};for(const[k,,t]of F){const v=f[k].value;if(t==='num'){const x=numV(v);if(!isFinite(x)){f[k].focus();return}n[k]=x}else if(t==='dec'){const x=numP(v);if(!isFinite(x)){f[k].focus();return}n[k]=x}else n[k]=v}
+     if(kind==='pos'&&n.sym!=='KHAC')n.dsOpen=hctSide(n.sym)*n.lot;
+     if(kind==='trades'){const sp=specOf(c,{sym:n.sym,name:n.name}),dir=n.side==='Bán'?-1:1;if(isFinite(sp.pv))n.pnl=Math.round((n.close-n.open)*n.lot*sp.pv*dir)||0;if(n.sym&&n.sym!=='KHAC'){n.ds=hctSide(n.sym)*n.lot;if(n.dsOpen!=null)n.dsOpen=hctSide(n.sym)*n.lot}}
+     patch(c.id,{[kind]:L.map(x=>x.id===id?n:x)});closeModal();renderDetail();render();toast('Đã lưu')}]])}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-edrec]');if(b){e.preventDefault();const[k,i]=b.dataset.edrec.split('|');editRec(k,i)}});
 go('hub');
 (async()=>{
   let db=null;
