@@ -145,11 +145,13 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .utabs button[aria-pressed=true] em{background:#111312;color:#fff}
 .utabs .care em{background:#c8102e;color:#fff}
 .subseg{margin-top:12px;max-width:760px}.subseg button{flex:1 1 0;white-space:nowrap}
-.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.frow{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin:14px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.frow::-webkit-scrollbar{display:none}
+.frow>*{flex:none}
 .frow .lb{font-size:13px;color:var(--mut);font-weight:600;margin-right:2px}
 .pchip{height:36px;padding:0 13px;border-radius:999px;border:1px solid #dde6df;background:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .pchip i{width:8px;height:8px;border-radius:50%}
-.frow .sp{flex:1}
+.frow .sp{flex:none;width:6px;border-left:1px solid var(--line);align-self:stretch;margin:0 2px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
 .ccard{background:#fff;border:1px solid #dde6df;border-top:5px solid #dde6df;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:9px}
 .ccard.over{border-top-color:#c8102e}.ccard.today{border-top-color:#b86a00}
