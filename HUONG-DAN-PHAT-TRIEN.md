@@ -52,3 +52,20 @@ Hàm phía máy chủ (security definer): `is_approved`, `is_admin`, `is_staff`,
 3. Thay đổi cơ sở dữ liệu thì viết thành migration SQL, luôn bật RLS, kiểm tra lại bằng cách giả lập vai trò `authenticated`.
 4. Mở Pull Request để người kia xem rồi mới gộp vào `main`. GitHub Pages tự cập nhật sau 1–2 phút.
 5. Giữ nguyên quy tắc: không đưa dữ liệu khách hay tài liệu nội bộ vào repo.
+
+## Nhánh và link web
+
+| Nhánh | Ai phát triển | Link web |
+|---|---|---|
+| `main` | Bản tổng, Thơ quản trị | https://anhthonee.github.io/soquanly/ |
+| `tho` | Thơ | https://anhthonee.github.io/soquanly/tho/ |
+| `hung` | Hùng | https://anhthonee.github.io/soquanly/hung/ |
+
+Cả ba bản dùng chung Supabase, nên chung tài khoản đăng nhập và chung dữ liệu. Bản nhánh có nhãn đỏ "Bản nhánh: … · đang phát triển" dưới tiêu đề. Mỗi lần đẩy code lên một trong ba nhánh, GitHub Actions dựng lại cả ba link (file `.github/workflows/pages.yml`).
+
+Cách làm việc:
+- Mỗi người sửa trên nhánh của mình, đẩy lên và thử ở link nhánh.
+- Tính năng ổn thì mở Pull Request từ nhánh vào `main`. Thơ duyệt và gộp vào bản tổng.
+- Lấy tính năng mới của bản tổng về nhánh mình: `git checkout tho && git merge main` (hoặc `hung`).
+- Chỉ lấy một tính năng của người kia: `git cherry-pick <mã commit>`.
+- Thay đổi cơ sở dữ liệu ảnh hưởng cả ba bản, vì dùng chung Supabase. Chỉ đổi theo kiểu thêm vào (thêm cột, thêm bảng), không xoá hay đổi tên thứ bản khác đang dùng.

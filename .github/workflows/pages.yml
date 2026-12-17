@@ -1,0 +1,43 @@
+name: Dang web tong va cac nhanh
+on:
+  push:
+    branches: [main, tho, hung]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/checkout@v4
+        with: { ref: tho, path: b_tho }
+        continue-on-error: true
+      - uses: actions/checkout@v4
+        with: { ref: hung, path: b_hung }
+        continue-on-error: true
+      - name: Ghep ban tong va cac nhanh
+        run: |
+          for b in tho hung; do
+            if [ -f "b_$b/index.html" ]; then mkdir -p "site/$b"; cp -r "b_$b/." "site/$b/"; rm -rf "site/$b/.git" "site/$b/.github"; fi
+          done
+          rm -rf site/.git site/.github
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
