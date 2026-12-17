@@ -486,6 +486,17 @@ body.ro .qsel{pointer-events:none}body.ro .qdue{background:none}
 <section id="ioV" hidden></section>
 </div>
 <div id="bell" hidden><div class="bk"></div><div class="bp" role="dialog" aria-label="Nhắc việc"></div></div>
+<style>
+.symw{position:relative;display:block}.symw select{pointer-events:none}.symw [data-sympick]{position:absolute;inset:0;width:100%;background:transparent;border:0;border-radius:10px}
+#symBox{position:fixed;inset:0;background:rgba(17,19,18,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}#symBox[hidden]{display:none}
+.symd{background:#fff;border-radius:16px;width:min(620px,100%);max-height:88vh;overflow:auto;padding:16px 20px 22px}.symd h3{margin:14px 0 8px;font-size:15px;color:var(--mut)}
+.symh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:19px}.symx{width:44px;height:44px;border:0;background:var(--bg2);border-radius:10px;font-size:22px;line-height:1}
+.symf,.symk{display:flex;flex-wrap:wrap;gap:8px}.symf button,.symk button{min-height:48px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;text-align:left;font-weight:600}.symf small,.symk small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.symf button:not([aria-pressed=true]):hover,.symk button:not([aria-pressed=true]):hover{background:var(--bg2)}.symf [aria-pressed=true],.symk [aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}.symf [aria-pressed=true] small,.symk [aria-pressed=true] small{color:#fff}
+.symp{margin-top:10px}.symi{border-bottom:1px solid var(--line)}.symi>button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;border:0;background:transparent;padding:8px 4px;text-align:left}.symi>button span{color:var(--mut);font-size:14px}.symi.on>button b{color:var(--leaf)}.symk{padding:2px 4px 14px}
+@media(max-width:600px){#symBox{align-items:flex-end;padding:0}.symd{border-radius:16px 16px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}.symd .seg button{padding:0 12px;font-size:14px}}
+</style>
+<div id="symBox" hidden role="dialog" aria-modal="true" aria-label="Chọn loại hợp đồng"><div class="symd"><div class="symh"><b>Chọn loại hợp đồng</b><button type="button" class="symx" aria-label="Đóng">×</button></div><div id="symBody"></div></div></div>
 <div id="toast" hidden role="status"></div>
 <nav id="bnav" aria-label="Điều hướng"><button type="button" data-go="hub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trang chủ</button><button type="button" data-go="qt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Quản trị</button><button type="button" data-go="crm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Khách hàng</button><button type="button" data-go="tc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/></svg>Tra cứu</button></nav>
 <section class="wrap" id="mine" hidden style="padding:18px 20px 60px"></section>
@@ -676,7 +687,7 @@ const FEE={};
 const HOURS=[['CBOT','Ngô, Lúa mì, Đậu tương, Khô đậu, Dầu đậu, Gạo','08:00–20:45 · 21:30–02:20'],['ICE EU','Cà phê Robusta','16:00–00:30'],['ICE EU','Đường trắng','15:45–01:00'],['ICE US','Cà phê Arabica','16:15–01:30'],['ICE US','Ca cao','16:45–01:30'],['ICE US','Đường 11','15:30–01:00'],['ICE US','Bông','09:00–02:20'],['COMEX · NYMEX · ACM','Bạc, Đồng, Bạch kim, Nhôm (cả Nano)','06:00–05:00 hôm sau'],['SGX','Quặng sắt','07:25–20:00 · 20:15–05:15'],['SGX','Cao su TSR20','07:55–18:00'],['OSE','Cao su RSS3','08:00–14:45 · 16:00–18:00'],['MYX','Dầu cọ','09:30–11:30 · 13:30–17:00 · 20:00–22:30']];
 // ngày phiên = ngày của (giờ hiện tại − 6 tiếng): phiên đêm tính cho ngày bắt đầu
 const SESSION=(()=>{const d=new Date(Date.now()-6*3600e3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
-const DEF={role:'hocviec',fixedPay:0,deduct:0,teamRev:0,kpiMin:12000000,focus:'LRC, KCE, SIE, MQI, SIL, SI5CO',stages:GDEF.join(' | '),sources:SOURCES.join(', '),myName:'',teamName:'',company:'CÔNG TY CP GIAO DỊCH HÀNG HOÁ TPHCM',svcs:'',feeTag:'Phí giao dịch minh bạch theo từng mã hợp đồng.',holidays:'2026-12-25, 2027-01-01',navDay:'',usd:26080,jpy:163,myr:6190,warn:80,red:60,burn:50,dsNano:100000,dsMicro:180000,dsMini:380000,dsStd:460000,target:12000000};
+const DEF={role:'hocviec',fixedPay:0,deduct:0,teamRev:0,kpiMin:12000000,focus:'LRC, KCE, SIE, MQI, SIL, SI5CO, PL1NY',stages:GDEF.join(' | '),sources:SOURCES.join(', '),myName:'',teamName:'',company:'CÔNG TY CP GIAO DỊCH HÀNG HOÁ TPHCM',svcs:'',feeTag:'Phí giao dịch minh bạch theo từng mã hợp đồng.',holidays:'2026-12-25, 2027-01-01',navDay:'',usd:26080,jpy:163,myr:6190,warn:80,red:60,burn:50,dsNano:100000,dsMicro:180000,dsMini:380000,dsStd:460000,target:12000000};
 let SET={...DEF};
 const tier=s=>{const x=SP[s];if(!x)return'Tiêu chuẩn';if(x[3]==='ACM')return'Nano';if(/micro/i.test(x[1]))return'Micro';if(/mini/i.test(x[1]))return'Mini';return'Tiêu chuẩn'};
 const dsRate=t=>+({Nano:SET.dsNano,Micro:SET.dsMicro,Mini:SET.dsMini}[t]??SET.dsStd)||0;
@@ -912,7 +923,7 @@ function acctHTML(c){{let nd=false;['cash','navs','pos','trades'].forEach(k=>{if
   <h3>Mở vị thế mới</h3>
   <form class="add" id="addPos">
     <div class="row">
-      <label>Mã hợp đồng<select class="f" name="sym" required>${symOpts}</select></label>
+      <label>Mã hợp đồng<span class="symw"><select class="f" name="sym" required>${symOpts}</select><button type="button" data-sympick aria-label="Chọn loại hợp đồng"></button></span></label>
       <label>Chiều<select class="f" name="side"><option>Mua</option><option>Bán</option></select></label>
       <label>Số lot<input class="f" name="lot" inputmode="decimal" required value="1"></label>
       <label>Giá vào<input class="f" name="price" inputmode="decimal" required placeholder="VD 4050 hoặc 42,7"></label>
@@ -2250,9 +2261,28 @@ setTimeout(tick,4000);V2OK=true;
 {const im=$('#brandLogo');const ic=document.querySelector('link[rel=icon]');if(im&&ic)im.src=ic.href}
 
 
+/* ---------- chọn hợp đồng: thường dùng, rồi nhóm → sản phẩm → loại hợp đồng ---------- */
+const spProd=k=>{const n=SP[k][1];const m=n.match(/^(Cà phê|Cao su|Đường)\b/i);if(m)return m[1];return n.replace(/\s+(Mini|Micro|Nano|ACM|LME|COMEX)(?=\s|$)/gi,'').trim()};
+const spKind=k=>{const r=SP[k][1].slice(spProd(k).length).trim();return!r||SP[k][1]===spProd(k)?'Tiêu chuẩn':/^\d/.test(r)?'Số '+r:r};
+let symTo=null,symG='',symP='';
+function symOpen(sel){symTo=sel;const v=sel.value;symG=SP[v]?SP[v][2]:'';symP=SP[v]?spProd(v):'';symDraw();const b=$('#symBox');b.hidden=false;b.querySelector('.symx').focus()}
+function symClose(){$('#symBox').hidden=true;const s=symTo;symTo=null;const b=s&&s.parentNode&&s.parentNode.querySelector('[data-sympick]');if(b)b.focus()}
+function symSet(k){const s=symTo;if(!s)return;s.value=k;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));symClose()}
+function symDraw(){const has=[...symTo.options].map(o=>o.value),C=SPEC.map(x=>x[0]).filter(k=>has.includes(k)),v=symTo.value;const G=[...new Set(C.map(k=>SP[k][2]))];if(!G.includes(symG))symG=G[0];
+  const P=[...new Set(C.filter(k=>SP[k][2]===symG).map(spProd))],fav=focusCodes().filter(k=>has.includes(k));
+  $('#symBody').innerHTML=`<h3>Thường dùng</h3><div class="symf">${fav.map(k=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${v===k}">${esc(SP[k][1].replace(/\s+ACM$/,''))}<small>${esc(k)}</small></button>`).join('')||'<p class="hint">Chưa có mã nào. Thêm ở Cài đặt, ô mã sản phẩm chính.</p>'}</div>
+  <h3>Theo nhóm</h3><div class="seg light" role="group" aria-label="Nhóm hàng">${G.map(g=>`<button type="button" data-sg="${esc(g)}" aria-pressed="${g===symG}">${esc(g)}</button>`).join('')}</div>
+  <div class="symp">${P.map(p=>{const K=C.filter(k=>SP[k][2]===symG&&spProd(k)===p),op=p===symP;return`<div class="symi${op?' on':''}"><button type="button" data-sp="${esc(p)}" aria-expanded="${op}"><b>${esc(p)}</b><span>${K.length>1?K.length+' loại hợp đồng':esc(K[0])}</span></button>${op?`<div class="symk">${K.map(k=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${v===k}"><b>${esc(spKind(k))}</b><small>${esc(k)} · ${esc(SP[k][3])}</small></button>`).join('')}</div>`:''}</div>`}).join('')}</div>
+  ${has.includes('KHAC')?'<button type="button" class="lk" data-sk="KHAC" style="margin-top:12px">Mã khác, tự nhập</button>':''}`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const p=t.closest('[data-sympick]');if(p){e.preventDefault();symOpen(p.parentNode.querySelector('select'));return}});
+$('#symBox').addEventListener('click',e=>{e.stopPropagation();const t=e.target;if(t.id==='symBox'||t.closest('.symx')){symClose();return}const k=t.closest('[data-sk]');if(k){symSet(k.dataset.sk);return}
+  const g=t.closest('[data-sg]');if(g){symG=g.dataset.sg;symP='';symDraw();return}
+  const s=t.closest('[data-sp]');if(s){const n=s.dataset.sp;const K=[...symTo.options].map(o=>o.value).filter(c=>SP[c]&&SP[c][2]===symG&&spProd(c)===n);if(K.length===1){symSet(K[0]);return}symP=symP===n?'':n;symDraw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#symBox').hidden){e.stopPropagation();symClose()}},true);
+
 function lotF(){const fc=focusCodes();const all=SPEC.map(x=>x[0]).filter(k=>/^[A-Z0-9]+$/.test(k));const o=k=>`<option value="${k}">${esc(SP[k][1])} · ${k}</option>`;
   return`<label>Khách<select class="f" name="cid"><option value="">—</option>${items.filter(c=>isAct(c)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
-  <label>Loại hợp đồng<select class="f" name="sym"><option value="">— chọn mã —</option>${fc.length?`<optgroup label="Sản phẩm chính">${fc.map(o).join('')}</optgroup>`:''}<optgroup label="Tất cả">${all.filter(k=>!fc.includes(k)).map(o).join('')}</optgroup></select></label>
+  <label>Loại hợp đồng<span class="symw"><select class="f" name="sym"><option value="">— chọn mã —</option>${fc.length?`<optgroup label="Sản phẩm chính">${fc.map(o).join('')}</optgroup>`:''}<optgroup label="Tất cả">${all.filter(k=>!fc.includes(k)).map(o).join('')}</optgroup></select><button type="button" data-sympick aria-label="Chọn loại hợp đồng"></button></span></label>
   <label>Số lot<input class="f" name="lot" inputmode="decimal" placeholder="VD 2"></label>
   <label>Chiều<select class="f" name="dir"><option value="2">Mở + đóng (trọn vòng)</option><option value="1">1 chiều</option></select></label>
   <label>Doanh số (VNĐ) · tự tính<input class="f" name="amt" inputmode="numeric" required placeholder="Tự tính từ mã × lot"></label>`}
@@ -2353,7 +2383,7 @@ go('hub');
   DBH=db;col=db.collection('customers');store='db';setTimeout(()=>{const h=(location.hash.match(/^#\/(\w+)/)||[])[1];const m={mine:'mine',ngay:'ngay',ql:'qt',skh:'crm',phi:'tc',kt:'tc',cong:'cong'};if(h&&RT[h])go(h);else if(CTX.v&&m[CTX.v])go(m[CTX.v],CTX.v==='ql'?{qt:'pb'}:CTX.v==='kt'?{tc:'kt'}:{});else go('hub');tdLoad()},0);
   try{ledCol=db.collection('ledger');ledCol.onSnapshot(s=>{ledger=s.docs.map(d=>({...d.data(),id:d.id}));renderStats();if(view==='mine')renderMine()},()=>{})}catch(e){}
   if(!LDB)try{const u=await window.claude?.use('user');const ok=u?await u.canEdit():true;if(ok===false){document.body.classList.add('ro');$('#roBanner').hidden=false}}catch(e){}
-  try{setDoc=db.doc('settings/main');setDoc.onSnapshot(s=>{if(s.exists){SET={...DEF,...s.data()};applyFeeOv();applyNames();renderSet();render()}qtNav()},()=>{})}catch(e){}
+  try{setDoc=db.doc('settings/main');setDoc.onSnapshot(s=>{if(s.exists){SET={...DEF,...s.data()};if(SET.focus==='LRC, KCE, SIE, MQI, SIL, SI5CO')SET.focus=DEF.focus;applyFeeOv();applyNames();renderSet();render()}qtNav()},()=>{})}catch(e){}
   const t=setTimeout(()=>setNote('Mạng chậm, sổ vẫn đang tải…'),10000);
   col.onSnapshot(s=>{clearTimeout(t);
     const remote=s.docs.map(d=>({...d.data(),id:d.id}));
