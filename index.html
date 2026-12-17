@@ -272,6 +272,12 @@ body{background:#f4f6f4}
 .kpid .kl{font-weight:700;font-size:14px;white-space:nowrap}.kpid .kp{font-weight:800;font-size:14px}.kpid .ke{font-size:13px;color:var(--leaf);font-weight:600}
 .kpid .kbar{flex:1 1 160px;height:10px;border-radius:5px;background:#e6efe8;position:relative;overflow:visible}.kpid .kbar b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#c8102e,#e5a43a,#1e6f3c)}
 .kpid .kbar i{position:absolute;top:-4px;width:2px;height:18px;background:#111312}
+.mfold{background:#fff;border:1px solid #dde6df;border-radius:14px;margin-top:12px;padding:0 16px}
+.mfold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:14px 0;font-weight:700;font-size:16px;color:var(--leaf)}.mfold>summary::-webkit-details-marker{display:none}
+.mfold>summary::after{content:"⌄";margin-left:auto;color:var(--mut);transition:transform .15s}.mfold[open]>summary::after{transform:rotate(180deg)}
+.mfold[open]{padding-bottom:14px}.mfold>h3:first-child{display:none}
+.hcu{border-top:1px solid #eef2ef}.hcu>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;padding:10px 0;flex-wrap:wrap}.hcu>summary::-webkit-details-marker{display:none}
+.hcu[open]>summary{color:var(--ink)}
 #ngay textarea,#ngay .ngc textarea{min-height:90px!important;font-size:15px!important}
 </style>
 
@@ -1095,7 +1101,7 @@ function renderMine(){
   <p class="hint">Theo bảng ký quỹ MXV 15/12/2026. Ngày nghỉ sàn sửa ở mục Cài đặt (trang Khách hàng). Lịch chính thức theo thông báo MXV.</p>
   ${left.length&&(gap||gapMin)?(()=>{const wk={};left.forEach(k=>{const d=new Date(k+'T12:00:00');const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const key=ymdOf(mon);(wk[key]=wk[key]||[]).push(k)});
     return `<h3>Doanh số cần đạt theo tuần</h3><table class="tbl stack"><thead><tr><th>Tuần</th><th>Số phiên</th><th>Tối thiểu</th><th>Mục tiêu</th></tr></thead><tbody>${Object.values(wk).map(ds=>`<tr><td>${vn(ds[0]).slice(0,5)} – ${vn(ds[ds.length-1]).slice(0,5)}</td><td class="n">${ds.length}</td><td class="n">${money(perMin*ds.length)}</td><td class="n">${money(per*ds.length)}</td></tr>`).join('')}</tbody></table>`})():''}
-  ${gap>0?`<h3>Quy ra số hợp đồng trọn vòng (mở + đóng)</h3><p class="hint">Sản phẩm chính đặt ở mục Cài đặt (Quản trị · Cá nhân).</p><table class="tbl stack"><thead><tr><th>Loại</th><th>Doanh số / HĐ</th><th>HĐ mỗi phiên · tối thiểu</th><th>HĐ mỗi phiên · mục tiêu</th><th>Tổng HĐ · mục tiêu</th></tr></thead><tbody>${conv.map(([n,v])=>`<tr><td>${n}</td><td class="n">${money(v)}</td><td class="n">${left.length?(gapMin/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${left.length?(gap/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${Math.ceil(gap/v)} HĐ</td></tr>`).join('')}</tbody></table>`:''}`;
+  ${gap>0?`<h3>Quy ra số hợp đồng trọn vòng (mở + đóng)</h3><p class="hint">Sản phẩm chính đặt ở mục Cài đặt (Quản trị · Cá nhân).</p><table class="tbl stack"><thead><tr><th>Loại</th><th>Doanh số / HĐ</th><th>HĐ mỗi phiên · tối thiểu</th><th>HĐ mỗi phiên · mục tiêu</th><th>Tổng HĐ · mục tiêu</th></tr></thead><tbody>${conv.map(([n,v])=>`<tr><td>${n}</td><td class="n">${money(v)}</td><td class="n">${left.length?(gapMin/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${left.length?(gap/v/left.length).toLocaleString('vi-VN',{maximumFractionDigits:1}):'—'}</td><td class="n">${Math.ceil(gap/v)} HĐ</td></tr>`).join('')}</tbody></table>`:''}`;;mineFold()
 }
 function renderHomeKpi(){const mm=myMonth(),left=sessionsLeft(),gap=Math.max(0,SET.target-mm.total),per=left.length?gap/left.length:gap;
   $('#homeKpi').innerHTML=`<span class="hint" style="margin:0">Sổ của tôi · tháng ${SESSION.slice(5,7)}/${SESSION.slice(0,4)}</span>
@@ -2075,6 +2081,21 @@ function histImg(){let P=[];const A=items.filter(isAct);const body=modal('Nhập
   body.addEventListener('input',upd);body.addEventListener('change',upd);
   body.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){P.splice(+x.dataset.x,1);draw()}if(e.target.id==='hiAdd'){const s0=focusCodes()[0]||'LRC';P.push({cid:'',date:SESSION,sym:s0,side:'',lot:1,price:'',amt:Math.round(hctSide(s0))});draw()}});
   imgPicker(body,async F=>{try{const tx=await ocrImgs(F,st);P=[];tx.forEach(t=>P.push(...parseHist(t)));st(P.length?'Đọc được '+P.length+' lệnh. Kiểm tra khách, mã, số lot trước khi ghi.':'Chưa nhận ra lệnh nào trong ảnh. Bấm “+ Thêm dòng” để nhập tay.');draw()}catch(e){st('Không đọc được ảnh: '+(e.message||e))}})}
+
+var MINE_OPEN=new Set(),HIST_SCOPE='m';
+function custHist(){const M=SESSION.slice(0,7);const ev=dsEvents().filter(e=>!e.base&&(HIST_SCOPE==='all'||String(e.date).startsWith(M)));const G={};
+  ev.forEach(e=>{const k=e.cid||('n:'+(e.who||''));const g=G[k]=G[k]||{name:e.who||(items.find(c=>c.id===e.cid)||{}).name||'Chưa gắn khách',cid:e.cid,ev:[],tot:0};g.ev.push(e);g.tot+=e.amt});
+  const L=Object.values(G).sort((a,b)=>b.tot-a.tot);const tot=L.reduce((a,g)=>a+g.tot,0);
+  return`<div class="seg light" style="display:inline-flex;margin:4px 0 10px"><button type="button" data-hs="m" aria-pressed="${HIST_SCOPE==='m'}">Tháng này</button><button type="button" data-hs="all" aria-pressed="${HIST_SCOPE==='all'}">Tất cả</button></div>
+  ${L.length?L.map(g=>`<details class="hcu"><summary><b>${esc(g.name)}</b><span class="hint" style="margin:0">${g.ev.length} khoản${g.tot&&tot?' · '+pct(g.tot/tot)+' tổng':''}</span><b class="pos" style="margin-left:auto">${money(g.tot)} đ</b></summary>
+   <table class="tbl"><tbody>${g.ev.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(e=>`<tr><td style="white-space:nowrap">${vn(e.date)}</td><td>${esc(e.note||'')}</td><td class="n">${money(e.amt)}</td><td style="white-space:nowrap">${ro()?'':e.id?`<button type="button" class="mini lnk" data-edled="${esc(e.id)}">sửa</button>`:e.cid?`<button type="button" class="mini lnk" data-dsopen="${esc(e.cid)}">sửa trong sổ khách</button>`:''}</td></tr>`).join('')}</tbody></table>${g.cid&&!ro()?`<p style="margin:6px 0 0"><button type="button" class="lk" data-dsopen="${esc(g.cid)}">Mở sổ ${esc(g.name)} →</button></p>`:''}</details>`).join(''):'<p class="hint">Chưa có doanh số nào.</p>'}`}
+function mineFold(){const el=$('#mine');const kids=[...el.children];let cur=null;const secs=[];
+  kids.forEach(n=>{if(n.tagName==='H3'&&!/Ghi doanh số/.test(n.textContent)){const d=document.createElement('details');d.className='mfold';const t=n.textContent.trim();d.dataset.k=t.replace(/\(.*$/,'').trim();const sm=document.createElement('summary');sm.innerHTML=n.innerHTML;d.appendChild(sm);n.replaceWith(d);cur=d;secs.push(d);return}
+   if(cur&&n.tagName!=='FORM'&&!(n.id==='addLed'))cur.appendChild(n)});
+  const first=secs[0];const h=document.createElement('details');h.className='mfold';h.dataset.k='hist';h.innerHTML=`<summary>Lịch sử doanh số theo khách hàng</summary><div id="custHist">${custHist()}</div>`;if(first)first.before(h);else el.appendChild(h);
+  el.querySelectorAll('details.mfold').forEach(d=>{d.open=MINE_OPEN.has(d.dataset.k);d.addEventListener('toggle',()=>{d.open?MINE_OPEN.add(d.dataset.k):MINE_OPEN.delete(d.dataset.k)})})}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const hs=e.target.closest('[data-hs]');if(hs){HIST_SCOPE=hs.dataset.hs;const b=$('#custHist');if(b)b.innerHTML=custHist();return}
+  const o=e.target.closest('[data-dsopen]');if(o&&!o.closest('#impBox')){openAcct(o.dataset.dsopen)}});
 go('hub');
 (async()=>{
   let db=null;
