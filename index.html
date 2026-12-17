@@ -78,6 +78,7 @@ button.stat[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--pink);background:
       <button class="vbtn" data-v="kh" aria-pressed="true">Trang chủ</button>
       <button class="vbtn" data-v="mine" aria-pressed="false">Sổ của tôi · KPI</button>
     </div>
+    <div class="ubar" id="ubar" hidden><span id="uEmail"></span><button class="mini" type="button" id="logoutBtn">Đăng xuất</button></div>
     <div class="robanner" id="roBanner" hidden>Chế độ chỉ xem: bạn xem được toàn bộ sổ nhưng không chỉnh sửa.</div>
     <div id="homeTop">
       <button class="hk" id="homeKpi" type="button"></button>
@@ -181,7 +182,7 @@ body.ro .qsel{pointer-events:none}body.ro .qdue{background:none}
   <details id="setBox" style="margin-top:28px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg2)">
     <summary style="cursor:pointer;font-weight:600">Cài đặt tính toán: tỷ giá, ngưỡng cảnh báo, doanh số, ngày nghỉ</summary>
     <form id="setForm" class="grid"></form>
-    <div id="localBox" hidden style="margin-top:10px"><b>Sao lưu dữ liệu (bản web độc lập)</b><p class="hint">Dữ liệu chỉ nằm trong trình duyệt này. Xuất ra file để sao lưu, nhập file để chuyển sang máy khác.</p>
+    <div id="localBox" hidden style="margin-top:10px"><b>Sao lưu dữ liệu</b><p class="hint">Xuất toàn bộ sổ ra file .json để lưu trữ, hoặc nhập lại từ file sao lưu.</p>
       <button class="btn ghost" type="button" id="expBtn">Xuất dữ liệu (.json)</button> <label class="btn ghost" style="display:inline-flex;align-items:center">Nhập dữ liệu<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
     <p class="hint">Doanh số phí ghi nhận khi chốt lệnh = đơn giá theo dòng hợp đồng × số lot đóng. Mức ký quỹ theo bảng MXV áp dụng từ phiên 15/12/2026.</p>
   </details>
@@ -240,6 +241,25 @@ h3{font-size:14px;font-weight:600;color:var(--sky);margin:28px 0 10px}
 .lvok{background:color-mix(in srgb,var(--cqg) 22%,transparent);color:var(--cqg)}
 .lvcam{background:#f5a52433;color:#f5a524}.lvdo{background:#e5484d33;color:#ff6b70}.lvchay{background:#000;color:#fff}
 </style>
+<style>
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#auth[hidden]{display:none}
+#auth .box{width:min(420px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px 20px;display:grid;gap:12px}
+#auth h2{margin:0;font-size:24px;font-weight:800;letter-spacing:.01em}
+#auth .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#auth .sw .mbtn{padding:6px 4px;font-size:13px;white-space:nowrap}
+#auth .msg{font-size:14px;min-height:20px}
+.ubar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-top:10px}
+.ubar[hidden]{display:none}
+</style>
+<div id="auth" hidden role="dialog" aria-modal="true" aria-label="Đăng nhập"><form class="box" id="authForm">
+  <h2>SỔ QUẢN LÝ KINH DOANH</h2>
+  <div class="sw"><button type="button" class="mbtn" data-am="in" aria-pressed="true">Đăng nhập</button><button type="button" class="mbtn" data-am="up" aria-pressed="false">Đăng ký</button><button type="button" class="mbtn" data-am="forgot" aria-pressed="false">Quên mật khẩu</button></div>
+  <label>Email<input class="f" type="email" name="email" autocomplete="email" required></label>
+  <label id="pwL">Mật khẩu<input class="f" type="password" name="pw" autocomplete="current-password" minlength="6"></label>
+  <button class="btn" type="submit" id="authBtn">Đăng nhập</button>
+  <div class="msg" id="authMsg"></div>
+  <p class="hint" style="margin:0">Mỗi tài khoản chỉ xem được dữ liệu của chính mình.</p>
+</form></div>
 <div class="asheet" id="asheet" hidden role="dialog" aria-modal="true" aria-label="Tuỳ chọn khách"><div id="asBody"></div></div>
 <div id="drawer" hidden>
   <div class="scrim" id="scrim"></div>
@@ -760,8 +780,10 @@ function setTarget(v){if(!(v>0))return;SET={...SET,target:v};if(setDoc)Promise.r
 $('#mine').addEventListener('change',e=>{if(e.target.id==='kpiCustom')setTarget(numV(e.target.value));
   if(e.target.id==='roleSel'||e.target.id==='teamRev'){const k=e.target.id==='roleSel'?'role':'teamRev';SET={...SET,[k]:k==='role'?e.target.value:numV(e.target.value)||0};if(setDoc)Promise.resolve(setDoc.set({...SET})).catch(()=>{});renderMine()}});
 $('#mine').addEventListener('click',e=>{const kb=e.target.closest('[data-kpi]');if(kb){setTarget(+kb.dataset.kpi);return}const d=e.target.closest('[data-delled]');if(!d)return;const id=d.dataset.delled;ledger=ledger.filter(x=>x.id!==id);if(ledCol)Promise.resolve(ledCol.doc(id).delete()).catch(()=>{});renderStats();renderMine()});
-$('#expBtn').addEventListener('click',()=>{if(!LDB)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([LDB.dump()],{type:'application/json'}));a.download='so-quan-ly-kinh-doanh-'+TODAY+'.json';a.click()});
-$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!LDB)return;try{const t=await f.text();JSON.parse(t);LDB.load(t)}catch(_){setNote('File không đúng định dạng sao lưu của sổ.')}});
+$('#expBtn').addEventListener('click',()=>{const st={customers:Object.fromEntries(items.map(c=>[c.id,c])),ledger:Object.fromEntries(ledger.map(l=>[l.id,l])),settings:{main:SET}};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));a.download='so-quan-ly-kinh-doanh-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove()});
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!col)return;try{const st=JSON.parse(await f.text());const ops=[];
+  Object.entries(st.customers||{}).forEach(([id,d])=>ops.push(col.doc(id).set({...d,id})));Object.entries(st.ledger||{}).forEach(([id,d])=>ops.push(ledCol&&ledCol.doc(id).set({...d,id})));if(st.settings?.main&&setDoc)ops.push(setDoc.set(st.settings.main));
+  await Promise.all(ops);setNote('Đã nhập dữ liệu. Đang tải lại…');setTimeout(()=>location.reload(),800)}catch(_){setNote('File không đúng định dạng sao lưu của sổ.')}});
 function setNote(t){$('#storeNote').textContent=t}
 render();
 setNote('Đang mở sổ của bạn…');
@@ -772,9 +794,34 @@ function localDB(){const K='sqlkd_v1';let st={};try{st=JSON.parse(localStorage.g
     collection:n=>({doc:id=>({set:d=>{coll(n)[id]=JSON.parse(JSON.stringify(d));save()},delete:()=>{delete coll(n)[id];save()}}),onSnapshot:cb=>{setTimeout(()=>cb(snap(n)));return()=>{}}}),
     doc:path=>{const[n,id]=path.split('/');return{set:d=>{coll(n)[id]=JSON.parse(JSON.stringify(d));save()},onSnapshot:cb=>{setTimeout(()=>{const d=coll(n)[id];cb({exists:!!d,data:()=>d})});return()=>{}}}}}}
 let LDB=null;
+const SB_URL='https://sphbrpvfdpxzepkktzgc.supabase.co',SB_KEY='sb_publishable_pt7gWlUcNe3sKxnANMgPuQ_9d2QV0bl';
+function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
+function supaDB(sb,uid){const subs=[];const refetch=()=>subs.forEach(f=>f());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
+  const up=(n,id,d)=>sb.from('docs').upsert({user_id:uid,coll:n,id,data:JSON.parse(JSON.stringify(d)),updated_at:new Date().toISOString()}).then(({error})=>{if(error)throw error});
+  const del=(n,id)=>sb.from('docs').delete().eq('coll',n).eq('id',id).then(({error})=>{if(error)throw error});
+  return{collection:n=>({doc:id=>({set:d=>up(n,id,d),delete:()=>del(n,id)}),onSnapshot:(cb,err)=>{const go=async()=>{const{data,error}=await sb.from('docs').select('id,data').eq('coll',n);if(error){err&&err(error);return}cb({docs:data.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})};subs.push(go);go();return()=>{}}}),
+    doc:path=>{const[n,id]=path.split('/');return{set:d=>up(n,id,d),onSnapshot:cb=>{const go=async()=>{const{data}=await sb.from('docs').select('data').eq('coll',n).eq('id',id).maybeSingle();cb({exists:!!data,data:()=>data&&data.data})};subs.push(go);go();return()=>{}}}}}}
+async function supaInit(){
+  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')}catch(e){setNote('Không tải được thư viện đăng nhập. Kiểm tra mạng rồi tải lại trang.');return null}
+  const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+  let am='in';const A=$('#auth'),F=$('#authForm'),M=$('#authMsg');
+  const setAm=m=>{am=m;F.querySelectorAll('[data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===m));$('#pwL').hidden=m==='forgot';F.pw.required=m!=='forgot';F.pw.autocomplete=m==='up'?'new-password':'current-password';$('#authBtn').textContent={in:'Đăng nhập',up:'Tạo tài khoản',forgot:'Gửi link đặt lại mật khẩu',reset:'Lưu mật khẩu mới'}[m];M.textContent=''};
+  F.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)setAm(b.dataset.am)});
+  $('#logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+  return new Promise(resolve=>{
+    let done=false;const enter=s=>{if(done||!s)return;done=true;A.hidden=true;$('#ubar').hidden=false;$('#uEmail').textContent=s.user.email||'';resolve(supaDB(sb,s.user.id))};
+    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){A.hidden=false;setAm('reset');$('#pwL').hidden=false;F.email.closest('label').hidden=true;return}if(s&&ev!=='PASSWORD_RECOVERY')enter(s)});
+    sb.auth.getSession().then(({data})=>{if(data.session)enter(data.session);else A.hidden=false});
+    F.addEventListener('submit',async e=>{e.preventDefault();M.className='msg';M.textContent='Đang xử lý…';const email=F.email.value.trim(),pw=F.pw.value;const back=location.origin+location.pathname;let r;
+      if(am==='in')r=await sb.auth.signInWithPassword({email,password:pw});
+      else if(am==='up'){r=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back}});if(!r.error&&!r.data.session){M.textContent='Đã gửi mail xác nhận tới '+email+'. Mở mail, bấm link xác nhận rồi quay lại đăng nhập.';return}}
+      else if(am==='forgot'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(!r.error){M.textContent='Đã gửi link đặt lại mật khẩu, kiểm tra mail.';return}}
+      else if(am==='reset'){r=await sb.auth.updateUser({password:pw});if(!r.error){M.textContent='Đã đổi mật khẩu.';const{data}=await sb.auth.getSession();F.email.closest('label').hidden=false;enter(data.session);return}}
+      if(r&&r.error){M.className='msg neg';const t=r.error.message||'';M.textContent=/Invalid login/i.test(t)?'Sai email hoặc mật khẩu.':/not confirmed/i.test(t)?'Email chưa được xác nhận, kiểm tra hộp thư.':/already registered/i.test(t)?'Email này đã có tài khoản, hãy đăng nhập.':/least 6/i.test(t)?'Mật khẩu cần ít nhất 6 ký tự.':/fetch|network/i.test(t)?'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.':/rate limit/i.test(t)?'Gửi mail quá nhiều lần, đợi vài phút rồi thử lại.':'Lỗi: '+t}});
+  })}
 (async()=>{
   let db=null;
-  if(!window.claude){db=LDB=localDB();$('#localBox').hidden=false}
+  if(!window.claude){db=LDB=await supaInit();if(!db)return;$('#localBox').hidden=false}
   else{try{db=await window.claude.use('db')}catch(e){}}
   if(!db){renderList();setNote('Chưa kết nối được nơi lưu: chỉnh sửa lúc này chỉ nằm trên trang và sẽ mất khi tải lại. Hãy đăng nhập Claude rồi mở lại.');return}
   col=db.collection('customers');store='db';
@@ -789,7 +836,7 @@ let LDB=null;
       const mine=openId&&items.find(x=>x.id===openId);
       items=[...remote.filter(r=>!gone.has(r.id)).map(r=>mine&&r.id===mine.id?mine:r),...pending];
     }
-    if(LDB){setNote('Bản web độc lập: dữ liệu lưu ngay trong trình duyệt này. Dùng nút Xuất dữ liệu để sao lưu hoặc chuyển sang máy khác.');renderStats();renderTabs();renderList();if(view==='mine')renderMine();return}
+    if(LDB){setNote('Dữ liệu lưu trên tài khoản của bạn (Supabase), đăng nhập trên máy nào cũng thấy. Chỉ tài khoản của bạn xem được.');renderStats();renderTabs();renderList();if(view==='mine')renderMine();return}
     setNote('Sổ lưu trên tài khoản Claude của bạn, mở trên máy nào cũng thấy. Người bạn chia sẻ quyền xem (VD sếp) xem được nhưng không sửa được; người có quyền chỉnh sửa thì sửa được.');
     renderStats();renderTabs();renderList();if(view==='mine')renderMine();
     const h=location.hash.slice(1);if(h&&!openId&&items.some(x=>x.id===h))openD(h);
