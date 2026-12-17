@@ -2,6 +2,9 @@
 
 Tài liệu này dành cho người cùng phát triển web, và cho Claude của họ. Đọc hết trước khi sửa.
 
+
+> **Bắt buộc trước khi sửa và trước khi đẩy:** `git fetch && git rebase origin/main`, rồi sửa trên file vừa lấy về. Không chép đè `index.html` bằng bản tải trước đó. Ngày 17/12/2026 một lần chép đè đã làm mất toàn bộ phần Cần chăm, dải tiến độ và Quản trị. Trước khi đẩy chạy `git diff --stat origin/main`, nếu số dòng xoá lớn bất thường thì dừng lại.
+
 ## Web gồm những gì
 
 - Một trang duy nhất `index.html` (HTML + CSS + JavaScript, không có bước build), chạy trên GitHub Pages: https://anhthonee.github.io/hanghoa/
