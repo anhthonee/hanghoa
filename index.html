@@ -130,8 +130,8 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .side .hled{margin:0;border-radius:16px}
 .lk{color:var(--leaf);font-weight:600;font-size:14px;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
 /* khách hàng */
-.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 6px}
-@media(max-width:820px){.gates{grid-template-columns:1fr}}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+@media(max-width:1100px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gate{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border-radius:14px;border:2px solid #dde6df;background:#fff;color:var(--ink)}
 .gate[aria-pressed=true]{background:#111312;border-color:#111312;color:#fff}
 .gate b{font-size:18px;display:block}.gate span span{font-size:13px;color:var(--mut)}
@@ -274,7 +274,7 @@ body{background:#f4f6f4}
 .side .hled .row{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 .ubar{padding-bottom:8px}
 .utabs button,.utabs em{flex:none}
-@media(max-width:600px){.gates{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gate{padding:12px 10px;justify-content:center;text-align:center}.gate svg,.gate span span{display:none}.gate b{font-size:14px;line-height:1.25}.gate em{display:inline-block;margin:4px 0 0}.subseg button{padding:0 10px;font-size:13px}}
+@media(max-width:600px){.gates{gap:8px}.gate{padding:12px 10px;justify-content:center;text-align:center}.gate svg,.gate span span{display:none}.gate b{font-size:14px;line-height:1.25}.gate em{display:inline-block;margin:0 0 0 6px}.subseg button{padding:0 10px;font-size:13px}}
 @media(max-width:600px){.titem .tr{flex-wrap:wrap}.titem .tt{flex:1 1 calc(100% - 110px)}.titem .tm{order:5;width:100%;padding-left:34px}.subseg{flex-direction:column}.subseg button{height:38px}}
 .mhero .mbig{font-size:clamp(26px,4.4vw,40px);font-weight:400;line-height:1.15}.mhero .mbig b{font-weight:800;color:var(--leaf)}.mhero .mbig span{color:var(--mut);font-weight:600}
 .kpid{margin-top:14px;background:#fff;border:1px solid #dde6df;border-radius:14px;padding:12px 16px}
@@ -1997,11 +1997,15 @@ function rerTodo(){const b=$('#todoBox');if(b)b.innerHTML=renderTodo()}
 
 /* ---------- khách hàng (CRM) ---------- */
 function crmBase(){const q=normN(CR.q);let L=items;if(q)L=L.filter(c=>normN([c.name,c.phone,mailOf(c),c.portrait,c.goal,c.memo,...(c.log||[]).map(e=>e.text)].join(' ')).includes(q));return L}
+// khách đang có hẹn chăm tiếp (có ngày, hoặc đã ghi nội dung chăm tiếp nhưng chưa xác định ngày)
+const HT={all:c=>!!c.next||!!c.goal,over:c=>c.next&&c.next<TODAY,today:c=>c.next===TODAY,soon:c=>c.next>TODAY&&c.next<=isoAdd(TODAY,7),later:c=>c.next>isoAdd(TODAY,7),none:c=>!c.next&&!!c.goal};
+const henOf=(L,k)=>L.filter(c=>!['tm','kh'].includes(potOf(c))&&HT[k](c));
 function crmFilter(L){
-  if(CR.gate==='src')L=L.filter(c=>CR.src==='all'||(CR.src==='—'?!c.source:c.source===CR.src));
+  if(CR.gate==='hen')L=henOf(L,CR.ht||'all');
+  else if(CR.gate==='src')L=L.filter(c=>CR.src==='all'||(CR.src==='—'?!c.source:c.source===CR.src));
   else{const t=CR.tab;if(t==='care')L=L.filter(careOf);else if(t==='mid')L=L.filter(c=>stepOf(c)===CR.sub);else if(t!=='all')L=L.filter(c=>stepOf(c)===+t)}
   if(CR.pot)L=L.filter(c=>potOf(c)===CR.pot);
-  if(CR.hen){const H={over:c=>c.next&&c.next<TODAY,today:c=>c.next===TODAY,soon:c=>c.next&&c.next>TODAY&&c.next<=isoAdd(TODAY,3),none:c=>!c.next};L=L.filter(H[CR.hen])}
+  if(CR.hen&&CR.gate!=='hen'){const H={over:c=>c.next&&c.next<TODAY,today:c=>c.next===TODAY,soon:c=>c.next&&c.next>TODAY&&c.next<=isoAdd(TODAY,3),none:c=>!c.next};L=L.filter(H[CR.hen])}
   return L.slice().sort((a,b)=>(a.next||'9999').localeCompare(b.next||'9999')||lastOf(b).localeCompare(lastOf(a)))}
 function lastNote(c){const l=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')))[0];return l?l.text:(c.memo||c.portrait||'')}
 // SĐT hiện kèm tên; tên đang là chính SĐT thì không lặp lại
@@ -2017,9 +2021,10 @@ function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),a
   let tabs='';
   if(CR.gate==='step'){const T=[['care','Cần chăm',B.filter(careOf).length],['1','1 · Mới nhận thông tin',stepCnt(1)],['2','2 · Đã liên lạc',stepCnt(2)],['mid','Đang chăm (3–5)',stepCnt(3)+stepCnt(4)+stepCnt(5)],['6','6 · Nạp tiền',stepCnt(6)],['7','7 · Đang giao dịch',stepCnt(7)],['all','Tất cả',B.length]];
     tabs=`<div class="utabs" role="tablist">${T.map(([k,n,v])=>`<button type="button" class="${k==='care'?'care':''}" data-ct="${k}" aria-pressed="${CR.tab===k}">${n}<em>${v}</em></button>`).join('')}</div>`+(CR.tab==='mid'?`<div class="seg light subseg">${[3,4,5].map(k=>`<button type="button" data-cs="${k}" aria-pressed="${CR.sub===k}">${k} · ${STEPS_S[k-1]} <span style="color:var(--mut)">${stepCnt(k)}</span></button>`).join('')}</div>`:'')}
+  else if(CR.gate==='hen')tabs=`<div class="utabs" role="tablist">${[['all','Tất cả'],['over','Quá hẹn'],['today','Hôm nay'],['soon','7 ngày tới'],['later','Sau 7 ngày'],['none','Chưa xác định ngày']].map(([k,n])=>`<button type="button" class="${k==='over'?'care':''}" data-ht="${k}" aria-pressed="${(CR.ht||'all')===k}">${n}<em>${henOf(B,k).length}</em></button>`).join('')}</div>`;
   else{const S=[['all','Tất cả',B.length],...SOURCES.filter(s=>B.some(c=>c.source===s)).map(s=>[s,s,B.filter(c=>c.source===s).length]),...(B.some(c=>!c.source)?[['—','Chưa rõ nguồn',B.filter(c=>!c.source).length]]:[])];
     tabs=`<div class="utabs" role="tablist">${S.map(([k,n,v])=>`<button type="button" data-csrc="${esc(k)}" aria-pressed="${CR.src===k}">${esc(n)}<em>${v}</em></button>`).join('')}</div>`}
-  const pre=CR.gate==='src'?B.filter(c=>CR.src==='all'||(CR.src==='—'?!c.source:c.source===CR.src)):B;
+  const pre=CR.gate==='hen'?henOf(B,CR.ht||'all'):CR.gate==='src'?B.filter(c=>CR.src==='all'||(CR.src==='—'?!c.source:c.source===CR.src)):B;
   const pc=k=>crmFilter(B).length&&0||pre.filter(c=>potOf(c)===k).length;
   const H=[['over','Quá hẹn',B.filter(c=>c.next&&c.next<TODAY).length],['today','Hôm nay',B.filter(c=>c.next===TODAY).length],['soon','3 ngày tới',B.filter(c=>c.next&&c.next>TODAY&&c.next<=isoAdd(TODAY,3)).length],['none','Chưa xác định',B.filter(c=>!c.next).length]];
   const L=crmFilter(B);
@@ -2027,11 +2032,12 @@ function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),a
   el.innerHTML=`<div class="wrap"><div class="crumb"><a href="#" data-go="hub">Trang chủ</a><span>/</span><b style="color:var(--ink)">Quản lý khách hàng</b></div>
   <div class="ttl"><div><h1>Khách hàng</h1>${fbar('crm',items.length+' khách trong sổ')}</div>${ro()?'':'<div class="nkbs"><button type="button" class="nkb" data-custnew>+ Thêm khách</button><button type="button" class="nkb l" data-custimg>Nhập ảnh CRM</button></div>'}<label class="srch">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')}<input id="crmQ" type="search" placeholder="Tìm tên, SĐT, ghi chú…" value="${esc(CR.q)}"></label></div>
   <div class="gates"><button type="button" class="gate" data-gate="step" aria-pressed="${CR.gate==='step'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e5c46b" stroke-width="2" aria-hidden="true"><path d="M4 18h4V9H4zM10 18h4V5h-4zM16 18h4v-6h-4z"/></svg><span><b>Theo tiến độ</b><span>7 bước × mức tiềm năng</span></span></button>
+   <button type="button" class="gate" data-gate="hen" aria-pressed="${CR.gate==='hen'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${CR.gate==='hen'?'#e5c46b':'#b86a00'}" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span><b>Hẹn chăm<em>${henOf(items,'all').length}</em></b><span>Khách đang có hẹn chăm tiếp</span></span></button>
    <button type="button" class="gate" data-gate="src" aria-pressed="${CR.gate==='src'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e6f3c" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 6.5 15.5 11M8.5 17.5l7-4.5"/></svg><span><b>Theo nguồn lead</b><span>${esc(SOURCES.slice(0,4).join(' · '))}</span></span></button>
    <button type="button" class="gate" data-go="act" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span><b>Đang active<em>${act}</em></b><span>Quản lý nạp, rút, lãi lỗ, NAV, ký quỹ</span></span></button></div>
   ${tabs}
-  <div class="frow"><span class="lb">Tiềm năng:</span>${POT4.map(p=>`<button type="button" class="pchip" data-cp="${p.k}" aria-pressed="${CR.pot===p.k}" style="${CR.pot===p.k?`border-color:${p.c};background:${p.b};color:${p.c};font-weight:700`:''}"><i style="background:${p.c}"></i>${p.n} ${pc(p.k)}</button>`).join('')}<span class="sp"></span><span class="lb">Hẹn:</span>${H.map(([k,n,v])=>`<button type="button" class="pchip" data-ch="${k}" aria-pressed="${CR.hen===k}" style="${CR.hen===k?'background:#111312;color:#fff;border-color:#111312':k==='over'&&v?'color:#a50d26':''}">${n} ${v}</button>`).join('')}</div>
-  <div class="cgrid">${L.map(ccard).join('')}</div>${L.length?'':`<div class="cempty">${items.length?'Không có khách nào trong mục này.':'Sổ đang trống. Bấm “+ Thêm khách” hoặc “Nhập file” để bắt đầu.'}</div>`}</div>`;
+  <div class="frow"><span class="lb">Tiềm năng:</span>${POT4.map(p=>`<button type="button" class="pchip" data-cp="${p.k}" aria-pressed="${CR.pot===p.k}" style="${CR.pot===p.k?`border-color:${p.c};background:${p.b};color:${p.c};font-weight:700`:''}"><i style="background:${p.c}"></i>${p.n} ${pc(p.k)}</button>`).join('')}${CR.gate==='hen'?'':`<span class="sp"></span><span class="lb">Hẹn:</span>${H.map(([k,n,v])=>`<button type="button" class="pchip" data-ch="${k}" aria-pressed="${CR.hen===k}" style="${CR.hen===k?'background:#111312;color:#fff;border-color:#111312':k==='over'&&v?'color:#a50d26':''}">${n} ${v}</button>`).join('')}`}</div>
+  <div class="cgrid">${L.map(ccard).join('')}</div>${L.length?'':`<div class="cempty">${items.length?CR.gate==='hen'?'Chưa có khách nào trong mục hẹn này.':'Không có khách nào trong mục này.':'Sổ đang trống. Bấm “+ Thêm khách” hoặc “Nhập file” để bắt đầu.'}</div>`}</div>`;
   if(keepQ){const q=$('#crmQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 function chamForm(id){const c=items.find(x=>x.id===id);if(!c)return;let st=stepOf(c),po=potOf(c),nx=isoAdd(TODAY,3);
   const body=modal('Đã chăm: '+(c.name||''),`<form class="cf" id="cfF"><label>Nội dung trao đổi<textarea name="text" rows="4" required placeholder="Gọi/nhắn gì, khách phản hồi ra sao…"></textarea></label>
@@ -2384,7 +2390,8 @@ $('#qtCa').addEventListener('click',e=>{const t=e.target;const d=t.closest('[dat
 $('#qtCa').addEventListener('change',e=>{const t=e.target;if(t.dataset.tk!=='done'||ro())return;const it=t.closest('[data-tid]');const D=tdEdit();const i=[...document.querySelectorAll('#todoBox [data-tid]')].indexOf(it);const sorted=D.items.slice().sort((a,b)=>(a.from||'99').localeCompare(b.from||'99'));const x=D.items.find(y=>y.id===it.dataset.tid)||sorted[i];if(!x)return;x.done=t.checked;tdSave();rerTodo();if(x.done&&D.items.every(y=>y.done))toast('Xong hết việc hôm nay 🎉')});
 $('#qtCa').addEventListener('input',e=>{const t=e.target;const k=t.dataset.tk;if(!k||k==='done'||ro())return;const it=t.closest('[data-tid]');const D=tdEdit();const i=[...document.querySelectorAll('#todoBox [data-tid]')].indexOf(it);const sorted=D.items.slice().sort((a,b)=>(a.from||'99').localeCompare(b.from||'99'));const x=D.items.find(y=>y.id===it.dataset.tid)||sorted[i];if(!x)return;if(it.dataset.tid!==x.id)it.dataset.tid=x.id;x[k]=t.value;const s=$('#tdSaved');if(s)s.textContent='Đang lưu…';tdSave();if(x.rep&&(k==='t'||k==='goal'))tplSave()});
 $('#qtCa').addEventListener('submit',e=>{if(e.target.id!=='tdAdd')return;e.preventDefault();if(ro())return;const fd=new FormData(e.target);const t=String(fd.get('t')||'').trim();if(!t)return;tdEdit().items.push({id:sid(),t,from:fd.get('from')||'',to:fd.get('to')||'',goal:'',res:'',done:false,rep:false});tdSave();rerTodo();setTimeout(()=>$('#tdAdd input')?.focus(),20)});
-$('#crmV').addEventListener('click',e=>{const t=e.target;const gt=t.closest('[data-gate]');if(gt){CR.gate=gt.dataset.gate;renderCrm();return}
+$('#crmV').addEventListener('click',e=>{const t=e.target;const gt=t.closest('[data-gate]');if(gt){CR.gate=gt.dataset.gate;CR.ht='all';renderCrm();return}
+  const ht=t.closest('[data-ht]');if(ht){CR.ht=ht.dataset.ht;renderCrm();return}
   const ct=t.closest('[data-ct]');if(ct){CR.tab=ct.dataset.ct;renderCrm();return}const cs=t.closest('[data-cs]');if(cs){CR.sub=+cs.dataset.cs;renderCrm();return}
   const sr=t.closest('[data-csrc]');if(sr){CR.src=sr.dataset.csrc;renderCrm();return}const cp=t.closest('[data-cp]');if(cp){CR.pot=CR.pot===cp.dataset.cp?'':cp.dataset.cp;renderCrm();return}
   const ch=t.closest('[data-ch]');if(ch){CR.hen=CR.hen===ch.dataset.ch?'':ch.dataset.ch;renderCrm();return}
