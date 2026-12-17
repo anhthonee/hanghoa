@@ -1,0 +1,54 @@
+# THỰC CHIẾN HÀNG HOÁ: hướng dẫn phát triển
+
+Tài liệu này dành cho người cùng phát triển web, và cho Claude của họ. Đọc hết trước khi sửa.
+
+## Web gồm những gì
+
+- Một trang duy nhất `index.html` (HTML + CSS + JavaScript, không có bước build), chạy trên GitHub Pages: https://anhthonee.github.io/soquanly/
+- `ptkt.html`: trang Lộ trình phân tích kỹ thuật, mở trong mục Kiến thức.
+- `apple-touch-icon.png`: logo TN khi thêm ra màn hình điện thoại.
+- Dữ liệu và đăng nhập: Supabase (dự án `so-quan-ly-kinh-doanh`, mã `sphbrpvfdpxzepkktzgc`, vùng Singapore). Trong `index.html` chỉ có khoá công khai (publishable key). **Không bao giờ** đưa khoá `service_role` hay mật khẩu vào repo.
+- Repo đang **công khai**: không commit dữ liệu khách, số điện thoại, bảng phí nội bộ hay quy chế lương. Những phần nội bộ nằm trong bảng `shared` của Supabase và chỉ tải về sau khi đăng nhập bằng tài khoản nhân viên đã được duyệt.
+
+## Vai trò người dùng
+
+Bảng `app_users` (tự tạo khi đăng ký):
+
+- `approved`: quản trị viên đã duyệt chưa. Chưa duyệt thì chỉ thấy màn hình "Đang chờ duyệt".
+- `kind`: `staff` (nhân viên, dùng sổ) hoặc `client` (khách, chỉ thấy cổng khách).
+- `is_admin`: được duyệt, từ chối, khoá và cấp quyền cho người khác.
+- `rejected`: đã từ chối hoặc khoá.
+
+## Bảng dữ liệu (Supabase, đều bật RLS)
+
+| Bảng | Nội dung | Ai đọc / ghi |
+|---|---|---|
+| `docs` | Mọi dữ liệu sổ, dạng (user_id, coll, id, data jsonb). coll: `customers`, `ledger`, `settings`, `daily`, `staff`, `reports`, `sim`. Sổ nhân viên nhập tay dùng tiền tố `st_<id>.` trước coll | Chủ sổ, và trưởng phòng được nhân viên đồng ý (`team_links`) |
+| `team_links` | Trưởng phòng ↔ nhân viên, `pending`/`active` | Hai bên |
+| `client_links` | Chuyên viên ↔ tài khoản khách ↔ id khách trong sổ (`cid`) | Hai bên |
+| `posts` | Bản tin cho khách. `status` draft/published, `source` manual/claude, `vip` | Tác giả ghi; khách liên kết đọc bài đã đăng |
+| `signals` | Tín hiệu giao dịch (nhóm, mã, chiều, entry, TP1–3, SL, trạng thái, giá đóng) | Tác giả ghi; khách liên kết đọc |
+| `shared` | Nội dung nội bộ: `fee` (bảng phí theo mã: trả Sở, HCT thu, tổng phí), `luong` (tóm tắt quy chế lương) | Nhân viên đã duyệt đọc; quản trị ghi |
+| Storage `lenh` | Ảnh chụp lệnh, đường dẫn `<broker_id>/<cid>/<file>` | Chuyên viên và khách được liên kết |
+
+Hàm phía máy chủ (security definer): `is_approved`, `is_admin`, `is_staff`, `can_manage`, `request_link`, `client_link_request`, `client_accounts` (khách chỉ đọc phần tài khoản, không thấy ghi chú nội bộ), `client_write` (khách ghi NAV, nạp/rút, vị thế, giá, có gắn `by:'khach'`).
+
+## Cấu trúc code trong index.html
+
+- Đầu file: CSS, giao diện trắng / xanh lá cà phê / đỏ trái cà / đen, font Be Vietnam Pro.
+- `SPEC`: 45 mã hợp đồng MXV [mã, tên, nhóm, sàn, ký quỹ ban đầu, tiền tệ, đơn vị giá, giá trị 1 đơn vị giá].
+- `FEE`: trên GitHub là `{}`, được nạp từ `shared.fee` sau khi đăng nhập.
+- `calc(c)`: lãi lỗ, ký quỹ, tỷ lệ ký quỹ của một tài khoản khách.
+- `salary()`: tính lương, hoa hồng theo vai trò.
+- Các mục giao diện: Trang chủ, Sổ khách hàng, Sổ của tôi · KPI, Sổ nhân viên (`renderQl`), Cổng khách (`renderCong`), Kế hoạch ngày (`renderNgay`), Biểu phí, Kiến thức.
+- Cổng khách phía khách: `startPortal`, `renderPortal`.
+- Nhập file: `importCustomers`, `importLedger`, `importBC` (mẫu BC tuần PKD), `importDaily` (Mục tiêu CV đầu ngày), `importSignals`.
+- Xuất file: `exportXlsx` (SheetJS), `exportPptx` (pptxgenjs), tải từ cdn.jsdelivr.net.
+
+## Quy trình sửa
+
+1. Tạo nhánh mới, sửa `index.html`.
+2. Kiểm tra cú pháp: `node -e "const s=require('fs').readFileSync('index.html','utf8');[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>new Function(x[1]))"`
+3. Thay đổi cơ sở dữ liệu thì viết thành migration SQL, luôn bật RLS, kiểm tra lại bằng cách giả lập vai trò `authenticated`.
+4. Mở Pull Request để người kia xem rồi mới gộp vào `main`. GitHub Pages tự cập nhật sau 1–2 phút.
+5. Giữ nguyên quy tắc: không đưa dữ liệu khách hay tài liệu nội bộ vào repo.
