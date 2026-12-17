@@ -1053,14 +1053,14 @@ function renderMine(){
   <p class="hint">Lệnh nhập trong tab Tài khoản của khách tự cộng doanh số (HCT thu mỗi chiều × số lot). Chỉ ghi tay ở đây những phần chưa nhập lệnh, để không tính hai lần.</p>
 
   <div class="kv" style="margin-top:14px">
-    <div><span>Doanh số phiên ${vn(SESSION).slice(0,5)}</span><b>${money(today)}</b></div>
+    <div data-dsday="${SESSION}" style="cursor:pointer" title="Bấm để xem và sửa"><span>Doanh số phiên ${vn(SESSION).slice(0,5)} <span style="color:var(--leaf);font-weight:600">✎ sửa</span></span><b>${money(today)}</b></div>
     <div><span>Còn thiếu tới KPI</span><b class="${gap?'neg':'pos'}">${gap?money(gap):'Đã đạt'}</b></div>
     <div><span>Cần mỗi phiên</span><b>${money(per)}</b></div>
     <div><span>Lãi/lỗ ròng KH tháng</span><b class="${pcls(months[M]?.pnl||0)}">${sgn(months[M]?.pnl||0)}</b></div>
   </div>
 
   <h3>Theo phiên trong tháng</h3>
-  <div class="scroll"><table class="tbl stack"><thead><tr><th>Phiên</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${days.reverse().map(([k,dsd,base,pn])=>`<tr><td>${vn(k)}${isTradeDay(k)?'':'<span class="wp">nghỉ</span>'}${base?`<span class="wp">+ lũy kế đầu kỳ ${money(base)}</span>`:''}</td><td class="n">${dsd?money(dsd):'<span class="dz">0</span>'}</td><td class="n ${pcls(pn||0)}">${pn?sgn(pn):''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="tbl stack"><thead><tr><th>Phiên</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${days.reverse().map(([k,dsd,base,pn])=>`<tr data-dsday="${k}" style="cursor:pointer" title="Bấm để xem và sửa"><td>${vn(k)}${isTradeDay(k)?'':'<span class="wp">nghỉ</span>'}${base?`<span class="wp">+ lũy kế đầu kỳ ${money(base)}</span>`:''}</td><td class="n">${dsd?money(dsd):'<span class="dz">0</span>'}</td><td class="n ${pcls(pn||0)}">${pn?sgn(pn):''}</td></tr>`).join('')}</tbody></table></div>
 
   <h3>Theo tháng</h3>
   <table class="tbl stack"><thead><tr><th>Tháng</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${Object.entries(months).sort().reverse().map(([m,o])=>`<tr><td>${m.slice(5)}/${m.slice(0,4)}</td><td class="n">${money(o.ds)}</td><td class="n ${pcls(o.pnl)}">${sgn(o.pnl)}</td></tr>`).join('')}</tbody></table>
@@ -2029,6 +2029,11 @@ function editRec(kind,id){const c=curC();if(!c)return;const L=c[kind]||[];const 
      if(kind==='trades'){const sp=specOf(c,{sym:n.sym,name:n.name}),dir=n.side==='Bán'?-1:1;if(isFinite(sp.pv))n.pnl=Math.round((n.close-n.open)*n.lot*sp.pv*dir)||0;if(n.sym&&n.sym!=='KHAC'){n.ds=hctSide(n.sym)*n.lot;if(n.dsOpen!=null)n.dsOpen=hctSide(n.sym)*n.lot}}
      patch(c.id,{[kind]:L.map(x=>x.id===id?n:x)});closeModal();renderDetail();render();toast('Đã lưu')}]])}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-edrec]');if(b){e.preventDefault();const[k,i]=b.dataset.edrec.split('|');editRec(k,i)}});
+
+function dayDs(d){const ev=dsEvents().filter(e=>e.date===d);const tot=ev.filter(e=>!e.base).reduce((a,e)=>a+e.amt,0);
+  const body=modal('Doanh số phiên '+vn(d),`<p style="margin:0 0 8px">Tổng <b>${money(tot)} đ</b> · ${ev.length} khoản</p>${ev.length?`<div style="display:grid;gap:6px">${ev.map(e=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #dde6df;border-radius:10px;padding:10px 12px;background:#fff"><span><b>${esc(e.who||'—')}</b><br><span class="hint" style="margin:0">${esc(e.note||'')}${e.id?'':' · từ lệnh trong sổ khách'}</span></span><span style="display:flex;gap:8px;align-items:center;white-space:nowrap"><b>${money(e.amt)}</b>${ro()?'':e.id?`<button type="button" class="mini" data-edled="${esc(e.id)}">Sửa</button>`:e.cid?`<button type="button" class="mini" data-dsopen="${esc(e.cid)}">Sửa trong sổ khách</button>`:''}</span></div>`).join('')}</div>`:'<p class="hint">Phiên này chưa có doanh số.</p>'}<p class="hint">Khoản ghi tay sửa trực tiếp. Khoản tự cộng từ lệnh của khách thì sửa lệnh trong sổ tài khoản khách, doanh số tự tính lại.</p>`);
+  body.addEventListener('click',e=>{const o=e.target.closest('[data-dsopen]');if(o){closeModal();openAcct(o.dataset.dsopen)}})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dsday]');if(b&&!e.target.closest('button,a,input,select')){dayDs(b.dataset.dsday)}});
 go('hub');
 (async()=>{
   let db=null;
