@@ -824,9 +824,9 @@ function drawDetail(){
     <button class="dtab" role="tab" data-t="tk" aria-selected="${dtab==='tk'}">Tài khoản</button>
   </div>`:''}
   ${dtab==='tk'?acctHTML(c):`<section class="dcard"><button type="button" class="dch" data-hs aria-expanded="${hsOpen}"><b>Hồ sơ</b><span>${hsOpen?'Thu gọn':'Mở ra'}</span></button>${hsOpen?profHTML(c,st,po)+'<button class="danger" id="delC">Xoá khách này khỏi sổ</button>':`<p class="dsum">${[c.phone||(c.tail?'…'+c.tail:''),mailOf(c),c.source].filter(Boolean).map(esc).join(' · ')||'Chưa có thông tin liên hệ'}${c.memo?`<br>${esc(c.memo)}`:''}</p>`}</section>
-  <section class="dcard"><div class="dch"><b>Nhật ký & hẹn chăm</b></div>${careHTML(c,log)}</section>`}`;
+  <section class="dcard"><button type="button" class="dch" data-nk aria-expanded="${nkOpen}"><b>Nhật ký & hẹn chăm</b><span>${nkOpen?'Thu gọn':'Mở ra'}</span></button>${nkOpen?'':`<p class="dsum">${due}${c.goal?`<br>Chăm tiếp: ${esc(c.goal)}`:''}<br>${log.length?`Gần nhất ${[vn(log[0].date),log[0].ch].filter(Boolean).map(esc).join(' · ')}: ${esc(log[0].text)}`:'Chưa có lần tương tác nào'}</p>`}<div${nkOpen?'':' hidden'}>${careHTML(c,log)}</div></section>`}`;
 }
-let hsOpen=true;try{hsOpen=localStorage.getItem('hsGon')!=='1'}catch(e){}
+let hsOpen=true,nkOpen=true;try{hsOpen=localStorage.getItem('hsGon')!=='1';nkOpen=localStorage.getItem('nkGon')!=='1'}catch(e){}
 function profHTML(c,st,po){return`
   <div class="grid">
     <label>Họ tên<input class="f" data-f="name" value="${esc(c.name)}"></label>
@@ -1043,6 +1043,7 @@ det.addEventListener('click',e=>{
   const dn=e.target.closest('[data-delnav]');if(dn){const c=curC();patch(openId,{navs:(c.navs||[]).filter(x=>x.id!==dn.dataset.delnav)});renderDetail();return}
   const dc=e.target.closest('[data-delcash]');if(dc){const c=curC();patch(openId,{cash:(c.cash||[]).filter(x=>x.id!==dc.dataset.delcash)});renderDetail();return}
   if(e.target.closest('[data-hs]')){hsOpen=!hsOpen;try{localStorage.setItem('hsGon',hsOpen?'0':'1')}catch(x){}renderDetail();$('[data-hs]').focus();return}
+  if(e.target.closest('[data-nk]')){nkOpen=!nkOpen;try{localStorage.setItem('nkGon',nkOpen?'0':'1')}catch(x){}renderDetail();$('[data-nk]').focus();return}
   const pb=e.target.closest('[data-p]');if(pb){const c=curC();patch(openId,{pot4:pb.dataset.p,group:groupFor(c,stepOf(c),pb.dataset.p)});renderDetail();if(R==='crm')renderCrm();return}
   const nb=e.target.closest('[data-nx]');if(nb){const f=nb.closest('form'),k=nb.dataset.nx;f.next.value=k==='0'?'':shiftD(TODAY,+k);f.next.dataset.set=1;nxSync(f);return}
   const ds=e.target.closest('.dmore>summary');if(ds){dmore=!ds.parentNode.open;return}
