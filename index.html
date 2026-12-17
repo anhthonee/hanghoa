@@ -158,7 +158,7 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .ccard .due{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
 .ccard.over .due{color:#c8102e}.ccard.today .due{color:#b86a00}
 .ccard .sub{font-size:14px;color:var(--mut);margin:0}
-.ccard .nt{margin:0;font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ccard .nt{margin:0;font-size:15px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .potb{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .potb i{width:7px;height:7px;border-radius:50%}
 .sbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.sbar i{height:6px;border-radius:3px;background:#e6efe8}.sbar i.on{background:#1e6f3c}
@@ -1901,8 +1901,8 @@ function parseCrmCard(t){
   if(!phone)phone=phN(((t.match(PH_RE)||[])[0])||'');
   let note='';const gi=nt.findIndex(x=>/^ghi chu noi bo/.test(x));
   if(gi>=0){const buf=[];const tail=lines[gi].replace(/^.*?ghi ch[uú] n[ộo]i b[ộo]\s*/i,'').replace(/^\|?\s*th[ôo]ng tin\s*/i,'').trim();if(tail&&!CRM_STOP.test(normN(tail)))buf.push(tail);
-    for(let i=gi+1;i<lines.length&&buf.join(' ').length<600;i++){const n2=nt[i];if(!n2||/^thong tin$/.test(n2))continue;if(CRM_STOP.test(n2))break;buf.push(lines[i])}
-    note=buf.join(' ').trim()}
+    for(let i=gi+1;i<lines.length&&buf.join('\n').length<600;i++){const n2=nt[i];if(!n2||/^thong tin$/.test(n2))continue;if(CRM_STOP.test(n2))break;buf.push(lines[i])}
+    note=buf.join('\n').replace(/[ \t]*((?:nhu c[aầ]u|nhu cau|mong mu[oố]n|yêu c[aầ]u|yeu cau|ghi ch[uú]|t[iì]nh tr[aạ]ng|quan tâm|kinh nghi[eệ]m|v[oố]n|ngu[oồ]n|đ[aã] đ[aầ]u t[uư])\s*:)/gi,'\n$1').replace(/\n{2,}/g,'\n').trim()}
   let name='';const skip=/^(email|dien thoai|so dien thoai|sdt|phone|kieu|khach hang|dong duoc du kien|do uu tien|tu khoa|goi cqg|nhan vien kinh doanh|doi ngu ban hang|cong tac vien|ghi chu noi bo|thong tin|cuoc gap|calls|sms|\d)/;
   for(let i=0;i<lines.length;i++){const n2=nt[i];if(!n2||skip.test(n2)||EM_RE.test(lines[i])||PH_RE.test(lines[i]))continue;
     const v=lines[i].replace(/\((?:tư vấn|tu van|cơ hội|co hoi|lead|mới|moi)\)\s*$/i,'').replace(/[|•·]+$/,'').trim();
