@@ -308,6 +308,7 @@ body{background:#f4f6f4}
 .ccard .due{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;padding:2px 4px;border-radius:7px;cursor:pointer}
 .ccard .due:hover{background:#f0f4f1}
 .cquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.cquick .potfix{display:flex;align-items:center;justify-content:center;height:40px;border:1px solid;border-radius:10px;font-size:13px;font-weight:700;padding:0 8px;text-align:center}
 .cquick select{height:40px;border:1px solid #dde6df;border-radius:10px;padding:0 8px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a958d 50%),linear-gradient(135deg,#8a958d 50%,transparent 50%);background-position:calc(100% - 14px) 17px,calc(100% - 9px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px;text-overflow:ellipsis}
 .cquick select.over{border-color:#c8102e;color:#a50d26}
 .cquick select.today{border-color:#b86a00;color:#8a5000}
@@ -1660,14 +1661,15 @@ var V2OK=false;
 /* ===== V2: giao diện mới (trang chủ, quản trị, CRM, active, tra cứu, nhập xuất, nhắc việc) ===== */
 const STEPS=['Mới nhận thông tin','Đã liên lạc','Tư vấn thị trường','Hướng dẫn thao tác giao dịch','Mở tài khoản','Nạp tiền','Đang giao dịch'];
 const STEPS_S=['Mới nhận thông tin','Đã liên lạc','Tư vấn thị trường','HD thao tác GD','Mở tài khoản','Nạp tiền','Đang giao dịch'];
-const POT4=[{k:'cx',n:'Chưa xác định',c:'#6b746e',b:'#eceeed'},{k:'nong',n:'Nóng',c:'#c8102e',b:'#fbe3e7'},{k:'rt',n:'Rất tiềm năng',c:'#1e6f3c',b:'#e3f1e7'},{k:'kha',n:'Khá tiềm năng',c:'#b86a00',b:'#fdf1dc'},{k:'thap',n:'Tiềm năng thấp',c:'#3b6c94',b:'#e5eef6'},{k:'nguoi',n:'Nguội',c:'#5a6b7a',b:'#e9eef2'},{k:'kotn',n:'Không tiềm năng',c:'#6b746e',b:'#eceeed'},{k:'ngung',n:'Ngưng tương tác',c:'#7a5c3e',b:'#f1eae2'}]
+const POT4=[{k:'dd',n:'Đã chuyển đổi',c:'#14502b',b:'#cfe6d8'},{k:'cx',n:'Chưa xác định',c:'#6b746e',b:'#eceeed'},{k:'nong',n:'Nóng',c:'#c8102e',b:'#fbe3e7'},{k:'rt',n:'Rất tiềm năng',c:'#1e6f3c',b:'#e3f1e7'},{k:'kha',n:'Khá tiềm năng',c:'#b86a00',b:'#fdf1dc'},{k:'thap',n:'Tiềm năng thấp',c:'#3b6c94',b:'#e5eef6'},{k:'nguoi',n:'Nguội',c:'#5a6b7a',b:'#e9eef2'},{k:'kotn',n:'Không tiềm năng',c:'#6b746e',b:'#eceeed'},{k:'ngung',n:'Ngưng tương tác',c:'#7a5c3e',b:'#f1eae2'}]
 const POTOLD={tn:'kha',ng:'nguoi',tm:'ngung',kh:'kotn'};
 const POTOFF=['kotn','ngung'];;
 const PO=Object.fromEntries(POT4.map(p=>[p.k,p]));
 const stepOf=c=>{const s=+c.step;if(s>=1&&s<=7)return s;if(c.group==='cqg'||c.group==='nano')return 7;const a=String(c.account||'');if(/Đang giao dịch/i.test(a))return 7;if(/nạp/i.test(a))return 6;if(/Đã mở/i.test(a))return 5;if(c.group==='nong')return 4;if(c.group==='cham')return 3;return (c.log||[]).length?2:1};
-const potOf=c=>{if(PO[c.pot4])return c.pot4;if(POTOLD[c.pot4])return POTOLD[c.pot4];
+const potOf=c=>{if(c.group==='cqg'||c.group==='nano'||hasAcct(c))return'dd';
+  if(PO[c.pot4])return c.pot4;if(POTOLD[c.pot4])return POTOLD[c.pot4];
   if(c.group==='dung')return'ngung';if(c.group==='nguoi')return'nguoi';if(/Ít tiềm năng/i.test(c.potential||''))return'kotn';
-  if(c.group==='cqg'||c.group==='nano'||hasAcct(c))return'rt';if((c.log||[]).length)return'kha';return'cx'};
+  if((c.log||[]).length)return'kha';return'cx'};
 const isAct=c=>c.group==='cqg'||c.group==='nano'||!!hasAcct(c);
 const careOf=c=>!!c.next&&c.next<=TODAY&&!POTOFF.includes(potOf(c));
 function groupFor(c,step,pot){if(c.group==='cqg'||c.group==='nano')return c.group;if(POTOFF.includes(pot))return'dung';if(pot==='nguoi'||pot==='thap')return'nguoi';return step>=4?'nong':'cham'}
@@ -1775,7 +1777,7 @@ function ccard(c){const s=stepOf(c),dc=c.next?(c.next<TODAY?'over':c.next===TODA
   return`<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}</b><button type="button" class="due" data-cx="hen" title="Bấm để đặt hẹn chăm">${dtx}${ro()?'':' ✎'}</button></div>${sub?`<p class="sub">${esc(sub)}</p>`:''}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>
   <div><div class="sbar">${STEPS.map((_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div><div class="stxt" style="margin-top:6px">${s>=3&&s<=5?'Đang chăm · ':''}${s}/7 ${esc(STEPS_S[s-1])}${s<7?' · tiếp: '+esc(STEPS_S[s]):''}</div></div>
   ${ro()?'':`<div class="cquick"><select data-cq="hen" aria-label="Hẹn chăm" class="${dc}"><option value="">${dtx.replace(' ✎','')}</option><option value="today">⏰ Cần chăm hôm nay</option><option value="1">Hẹn ngày mai</option><option value="3">Hẹn 3 ngày nữa</option><option value="7">Hẹn 1 tuần nữa</option><option value="14">Hẹn 2 tuần nữa</option><option value="pick">Chọn ngày khác…</option>${c.next?'<option value="none">Bỏ hẹn</option>':''}</select>
-  <select data-cq="pot" aria-label="Mức tiềm năng" style="border-color:${PO[p].c};color:${PO[p].c};background:${PO[p].b}">${POT4.map(o=>`<option value="${o.k}"${o.k===p?' selected':''}>${o.n}</option>`).join('')}</select></div>`}
+  ${p==='dd'?`<span class="potfix" style="border-color:${PO.dd.c};color:${PO.dd.c};background:${PO.dd.b}">✓ Đã chuyển đổi</span>`:`<select data-cq="pot" aria-label="Mức tiềm năng" style="border-color:${PO[p].c};color:${PO[p].c};background:${PO[p].b}">${POT4.filter(o=>o.k!=='dd').map(o=>`<option value="${o.k}"${o.k===p?' selected':''}>${o.n}</option>`).join('')}</select>`}</div>`}
   <div class="cact">${ph.length>=8?`<a href="tel:${esc(ph)}">Gọi</a>`:`<button type="button" data-cx="open">Hồ sơ</button>`}<button type="button" data-cx="open">Sổ chi tiết</button>${ro()?'':'<button type="button" class="ok" data-cx="cham">Đã chăm</button>'}</div></article>`}
 function renderCrm(){if(R!=='crm')return;const el=$('#crmV');const B=crmBase(),act=items.filter(isAct).length;
   const stepCnt=k=>B.filter(c=>stepOf(c)===k).length;
