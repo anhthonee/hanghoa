@@ -693,9 +693,12 @@ const GROUPS=[
  {k:'nguoi',n:'Nguội',c:'var(--cold)',h:'Tương tác từ từ'},
  {k:'cqg',n:'Active CQG',c:'var(--cqg)',h:'Đã giao dịch trên app Sở'},
  {k:'nano',n:'Active Nano',c:'var(--nano)',h:'Đã giao dịch Nano'},
+ {k:'ca2',n:'Active CQG + Nano',c:'var(--cqg)',h:'Giao dịch cả CQG và Nano'},
  {k:'dung',n:'Tạm dừng',c:'var(--stop)',h:'Đã rút / dừng chăm'}
 ];
 const G=Object.fromEntries(GROUPS.map(g=>[g.k,g]));
+const isCqg=c=>!!c&&(c.group==='cqg'||c.group==='ca2');
+const isNano=c=>!!c&&(c.group==='nano'||c.group==='ca2');
 let SOURCES=['Page cà phê','Room Zalo','Lead công ty','Trang cá nhân','Quan hệ quen biết','Người giới thiệu','Page bạc','Khác'];
 const GDEF=GROUPS.map(g=>g.n);
 const POT=['Tiềm năng nhất','Tiềm năng','50/50','Chưa kết luận','Ít tiềm năng'];
@@ -782,7 +785,7 @@ function dueCls(d){if(!d)return'';return d<TODAY?'over':d===TODAY?'today':''}
 function dueTxt(d){if(!d)return'Chưa hẹn';if(d<TODAY)return'Quá hẹn '+vn(d);if(d===TODAY)return'Hẹn hôm nay';return'Hẹn '+vn(d)}
 
 function renderStats(){
-  const n=items.length,act=items.filter(c=>c.group==='cqg'||c.group==='nano').length;
+  const n=items.length,act=items.filter(c=>isCqg(c)||isNano(c)).length;
   const over=items.filter(c=>c.next&&c.next<TODAY&&c.group!=='dung').length;
   const td=items.filter(c=>c.next===TODAY).length;
   const hot=items.filter(c=>c.group==='nong').length;
@@ -810,7 +813,7 @@ function renderTabs(){
 }
 function renderList(){
   const q=$('#q').value.trim().toLowerCase(),src=$('#src').value,so=$('#sort').value;
-  const FX={all:()=>true,due:c=>c.next&&c.next<=TODAY&&c.group!=='dung',active:c=>c.group==='cqg'||c.group==='nano',today:c=>c.next===TODAY,over:c=>c.next&&c.next<TODAY&&c.group!=='dung',warn:c=>{if(!hasAcct(c))return false;const k=calc(c);return k.lv&&k.lv[0]!=='ok'},acct:c=>hasAcct(c)};
+  const FX={all:()=>true,due:c=>c.next&&c.next<=TODAY&&c.group!=='dung',active:c=>isCqg(c)||isNano(c),today:c=>c.next===TODAY,over:c=>c.next&&c.next<TODAY&&c.group!=='dung',warn:c=>{if(!hasAcct(c))return false;const k=calc(c);return k.lv&&k.lv[0]!=='ok'},acct:c=>hasAcct(c)};
   let L=mode==='src'?items.filter(srcFilter()):items.filter(FX[cur]||(c=>c.group===cur));
   const FN={active:'Đã active (CQG + Nano)',today:'Hẹn hôm nay',over:'Quá hẹn',warn:'TK cảnh báo ký quỹ',acct:'Khách có tài khoản / NAV'};
   $('#filt').hidden=mode==='src'||!FN[cur];if(FN[cur])$('#filt').innerHTML=`Đang lọc: <b>${FN[cur]}</b> <button class="mini" id="clrF" type="button">Bỏ lọc ✕</button>`;
@@ -996,7 +999,7 @@ function save(c){
 }
 function remove(id){gone.add(id);items=items.filter(x=>x.id!==id);if(col)Promise.resolve(col.doc(id).delete()).catch(()=>{});closeD();render()}
 
-function openD(id){openId=id;closing=null;{const c0=items.find(x=>x.id===id);dtab=c0&&(c0.group==='cqg'||c0.group==='nano'||hasAcct(c0))?'tk':'ho'};$('#drawer').hidden=false;$('#saved').textContent='';renderDetail();document.body.style.overflow='hidden';if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+function openD(id){openId=id;closing=null;{const c0=items.find(x=>x.id===id);dtab=c0&&(isCqg(c0)||isNano(c0)||hasAcct(c0))?'tk':'ho'};$('#drawer').hidden=false;$('#saved').textContent='';renderDetail();document.body.style.overflow='hidden';if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
 function closeD(){openId=null;$('#drawer').hidden=true;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 
 $('#stats').addEventListener('click',e=>{const b=e.target.closest('.stat');if(!b)return;cur=b.dataset.k;mode='stage';renderStats();renderTabs();renderList();$('#khMain').scrollIntoView({behavior:'smooth'})});
@@ -1248,7 +1251,7 @@ function docDel(uid,p,coll,id){return SBC.from('docs').delete().eq('user_id',uid
 async function loadCtx(uid,p){const rows=await docsOf(uid,p,['customers','ledger','settings']);const o={items:[],ledger:[],set:{...DEF}};rows.forEach(r=>{if(r.coll==='customers')o.items.push({...r.data,id:r.id});else if(r.coll==='ledger')o.ledger.push({...r.data,id:r.id});else if(r.coll==='settings'&&r.id==='main')o.set={...DEF,...r.data}});return o}
 function statOf(o,from,to){const ev=dsEventsOf(o.ledger,o.items).filter(e=>e.date>=from&&e.date<=to);let nop=0,rut=0,nav=0;
   o.items.forEach(c=>{(c.cash||[]).forEach(x=>{if(x.date>=from&&x.date<=to){if(x.kind==='nap')nop+=+x.amt||0;else if(x.kind==='rut')rut+=+x.amt||0}});const n=(c.navs||[]).filter(x=>x.date<=to).sort((a,b)=>a.date.localeCompare(b.date)).pop();if(n)nav+=+n.nav||0});
-  return{ds:ev.reduce((a,e)=>a+e.amt,0),nop,rut,nav,cqg:o.items.filter(c=>c.group==='cqg').length,nano:o.items.filter(c=>c.group==='nano').length,kh:o.items.length}}
+  return{ds:ev.reduce((a,e)=>a+e.amt,0),nop,rut,nav,cqg:o.items.filter(c=>isCqg(c)).length,nano:o.items.filter(c=>isNano(c)).length,kh:o.items.length}}
 
 /* ===== Hộp nhập file dùng chung ===== */
 function modal(title,html,actions){const M=$('#imp');M.hidden=false;$('#impBox').innerHTML=`<h2 style="margin:0 0 6px">${esc(title)}</h2><div id="impBody">${html}</div><div class="impAct" id="impAct"></div>`;
@@ -1561,8 +1564,8 @@ function cgSig(){const groups=[...new Set(CG.sigs.map(s=>s.grp))];const codes=[.
    <div class="ngtools"><button class="btn" type="submit">Bắn tín hiệu</button><button class="btn ghost" type="button" id="cgSigImp">Tải file lãi lỗ theo nhóm tín hiệu</button></div></form>
   <h3 style="margin-top:18px">Hiệu quả theo nhóm</h3>${statCards(CG.sigs)||'<p class="hint">Chưa có lệnh đóng.</p>'}
   <h3 style="margin-top:18px">Đang mở (${open.length})</h3>${sigTable(open,ctl)}<h3 style="margin-top:18px">Lịch sử (${done.length})</h3>${sigTable(done,ctl)}`}
-function cgLinkForm(){const opts=items.slice().sort((a,b)=>((b.group==='cqg'||b.group==='nano')-(a.group==='cqg'||a.group==='nano'))||String(a.name).localeCompare(b.name));
-  modal('Liên kết khách với tài khoản trên web',`<label>Khách trong sổ<select class="f" id="lkC">${opts.map(c=>`<option value="${esc(c.id)}">${esc(c.name||'(chưa đặt tên)')}${c.group==='cqg'||c.group==='nano'?' · active':''}</option>`).join('')}</select></label><label>Email tài khoản khách đã đăng ký<input class="f" type="email" id="lkE" placeholder="khach@gmail.com"></label><p class="hint" id="lkH">Khách cần đăng ký trên web và được duyệt với vai trò Khách trước.</p>`,
+function cgLinkForm(){const opts=items.slice().sort((a,b)=>((isCqg(b)||isNano(b))-(isCqg(a)||isNano(a)))||String(a.name).localeCompare(b.name));
+  modal('Liên kết khách với tài khoản trên web',`<label>Khách trong sổ<select class="f" id="lkC">${opts.map(c=>`<option value="${esc(c.id)}">${esc(c.name||'(chưa đặt tên)')}${isCqg(c)||isNano(c)?' · active':''}</option>`).join('')}</select></label><label>Email tài khoản khách đã đăng ký<input class="f" type="email" id="lkE" placeholder="khach@gmail.com"></label><p class="hint" id="lkH">Khách cần đăng ký trên web và được duyệt với vai trò Khách trước.</p>`,
    [['Gửi liên kết',async()=>{const cid=$('#lkC').value,em=$('#lkE').value.trim();if(!em){$('#lkH').textContent='Nhập email của khách.';return}const c=items.find(x=>x.id===cid);const{data,error}=await SBC.rpc('client_link_request',{p_email:em,p_cid:cid,p_cname:c?c.name:''});
      if(error||data==='not_found'){$('#lkH').innerHTML='<span class="neg">Chưa có tài khoản Khách đã duyệt nào dùng email này. Vào Duyệt tài khoản, bấm "Duyệt là khách" cho họ trước.</span>';return}if(data==='not_staff'){$('#lkH').textContent='Tài khoản của bạn chưa ở vai trò nhân viên.';return}closeModal();cgLoad()}]])}
 async function imgGallery(broker,cid,title,canUp){const path=broker+'/'+cid;const body=modal('Ảnh lệnh · '+(title||''),'<p class="hint">Đang tải…</p>',canUp?[['Tải ảnh lên',async()=>{const f=await pickFile('image/*');if(!f)return;const nm=path+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');const{error}=await SBC.storage.from('lenh').upload(nm,f,{upsert:false,contentType:f.type});if(error){body.innerHTML='<p class="neg">Chưa tải lên được: '+esc(error.message)+'</p>';return}imgGallery(broker,cid,title,canUp)}]]:[]);
@@ -1689,14 +1692,14 @@ const POT4=[{k:'dd',n:'Đã chuyển đổi',c:'#14502b',b:'#cfe6d8'},{k:'cx',n:
 const POTOLD={tn:'kha',ng:'nguoi',tm:'ngung',kh:'kotn'};
 const POTOFF=['kotn','ngung'];;
 const PO=Object.fromEntries(POT4.map(p=>[p.k,p]));
-const stepOf=c=>{const s=+c.step;if(s>=1&&s<=7)return s;if(c.group==='cqg'||c.group==='nano')return 7;const a=String(c.account||'');if(/Đang giao dịch/i.test(a))return 7;if(/nạp/i.test(a))return 6;if(/Đã mở/i.test(a))return 5;if(c.group==='nong')return 4;if(c.group==='cham')return 3;return (c.log||[]).length?2:1};
-const potOf=c=>{if(c.group==='cqg'||c.group==='nano'||hasAcct(c))return'dd';
+const stepOf=c=>{const s=+c.step;if(s>=1&&s<=7)return s;if(isCqg(c)||isNano(c))return 7;const a=String(c.account||'');if(/Đang giao dịch/i.test(a))return 7;if(/nạp/i.test(a))return 6;if(/Đã mở/i.test(a))return 5;if(c.group==='nong')return 4;if(c.group==='cham')return 3;return (c.log||[]).length?2:1};
+const potOf=c=>{if(isCqg(c)||isNano(c)||hasAcct(c))return'dd';
   if(PO[c.pot4])return c.pot4;if(POTOLD[c.pot4])return POTOLD[c.pot4];
   if(c.group==='dung')return'ngung';if(c.group==='nguoi')return'nguoi';if(/Ít tiềm năng/i.test(c.potential||''))return'kotn';
   if((c.log||[]).length)return'kha';return'cx'};
-const isAct=c=>c.group==='cqg'||c.group==='nano'||!!hasAcct(c);
+const isAct=c=>isCqg(c)||isNano(c)||!!hasAcct(c);
 const careOf=c=>!!c.next&&c.next<=TODAY&&!POTOFF.includes(potOf(c));
-function groupFor(c,step,pot){if(c.group==='cqg'||c.group==='nano')return c.group;if(POTOFF.includes(pot))return'dung';if(pot==='nguoi'||pot==='thap')return'nguoi';return step>=4?'nong':'cham'}
+function groupFor(c,step,pot){if(isCqg(c)||isNano(c))return c.group;if(POTOFF.includes(pot))return'dung';if(pot==='nguoi'||pot==='thap')return'nguoi';return step>=4?'nong':'cham'}
 const potB=k=>{const p=PO[k]||PO.tn;return`<span class="potb" style="background:${p.b};color:${p.c}"><i style="background:${p.c}"></i>${p.n}</span>`};
 const isoAdd=(d,n)=>{const x=new Date((d||TODAY)+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)};
 const dowVN=d=>['CN','T2','T3','T4','T5','T6','T7'][new Date(d+'T12:00:00').getDay()];
@@ -1853,14 +1856,14 @@ function chamForm(id){const c=items.find(x=>x.id===id);if(!c)return;let st=stepO
 /* ---------- khách đang active ---------- */
 function sessionsInMonth(ym){const[y,m]=ym.split('-').map(Number);const hol=listOf(SET.holidays);let n=0;for(let d=1;d<=new Date(y,m,0).getDate();d++){const k=y+'-'+pad(m)+'-'+pad(d);const w=new Date(y,m-1,d).getDay();if(w&&w<6&&!hol.includes(k))n++}return n}
 function actRow(c){const k=calc(c),nr=k.nr,nav=(k.lastNav&&!k.rows.length)?k.lastNav.nav:(hasAcct(c)?k.eq:NaN),net=k.dep-k.wd,pl=isFinite(nav)?nav-net:NaN;const days=nr.filter(r=>!r.first||r.flow===0);const tb=nr.length?nr.reduce((a,r)=>a+r.pnl,0)/nr.length:NaN;
-  const since=[...(c.cash||[])].map(x=>x.date).sort()[0]||c.added||'';const app=c.group==='nano'||/nano/i.test(c.account||'')?'Nano':'CQG';return{c,k,nav,net,pl,tb,n:nr.length,last:nr[nr.length-1],since,app}}
+  const since=[...(c.cash||[])].map(x=>x.date).sort()[0]||c.added||'';const app=isCqg(c)&&isNano(c)?'CQG + Nano':(isNano(c)||/nano/i.test(c.account||'')?'Nano':'CQG');return{c,k,nav,net,pl,tb,n:nr.length,last:nr[nr.length-1],since,app}}
 function renderAct(){if(R!=='act')return;const A=items.filter(isAct).map(actRow);const ym=SESSION.slice(0,7);
   const nav=A.reduce((a,r)=>a+(isFinite(r.nav)?r.nav:0),0),dep=A.reduce((a,r)=>a+r.k.dep,0),wd=A.reduce((a,r)=>a+r.k.wd,0),net=dep-wd,pl=A.reduce((a,r)=>a+(isFinite(r.pl)?r.pl:0),0);
   const byDay=pnlByDay(),days=Object.keys(byDay).sort(),plM=days.filter(d=>d.startsWith(ym)).reduce((a,d)=>a+byDay[d],0);
   const tb=days.length?days.reduce((a,d)=>a+byDay[d],0)/days.length:NaN,sm=sessionsInMonth(ym),pm=tb*sm,py=pm*12,base=net>0?net:NaN;
   const warn=A.filter(r=>r.k.lv&&r.k.lv[0]!=='ok').length;
-  const T=[['all','Tất cả',A.length],['CQG','CQG',A.filter(r=>r.app==='CQG').length],['Nano','Nano',A.filter(r=>r.app==='Nano').length],['warn','Cảnh báo ký quỹ',warn]];
-  const L=A.filter(r=>actTab==='all'||(actTab==='warn'?r.k.lv&&r.k.lv[0]!=='ok':r.app===actTab)).sort((a,b)=>(b.nav||0)-(a.nav||0));
+  const T=[['all','Tất cả',A.length],['CQG','CQG',A.filter(r=>r.app.includes('CQG')).length],['Nano','Nano',A.filter(r=>r.app.includes('Nano')).length],['warn','Cảnh báo ký quỹ',warn]];
+  const L=A.filter(r=>actTab==='all'||(actTab==='warn'?r.k.lv&&r.k.lv[0]!=='ok':r.app.includes(actTab))).sort((a,b)=>(b.nav||0)-(a.nav||0));
   const cls=n=>n>0?'pos':n<0?'neg':'';
   $('#actV').innerHTML=`<div class="wrap"><div class="crumb"><a href="#" data-go="hub">Trang chủ</a><span>/</span><a href="#" data-go="crm">Khách hàng</a><span>/</span><b style="color:var(--ink)">Đang active</b></div>
   <div class="ttl"><div><h1>Khách đang active</h1>${fbar('act',(()=>{const d=A.map(r=>r.last&&r.last.date).filter(Boolean).sort().pop();return d?'NAV mới nhất '+vn(d):''})())}</div>${ro()?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="hbtn" type="button" data-aa="nap">+ Nạp tiền</button><button class="hbtn" type="button" data-aa="rut">− Rút tiền</button><button class="btn" type="button" data-aa="nav" style="background:#111312">Ghi NAV cuối ngày</button></div>`}</div>
@@ -2187,7 +2190,7 @@ function renderLuong(){const el=$('#luongV');if(!el)return;
    <div class="ast"><div class="l">TRUNG BÌNH / THÁNG</div><div class="v">${isFinite(avg)?money(avg):'—'}</div><div class="s">theo số tháng đã nhập</div></div>
    <div class="ast"><div class="l">THÁNG CAO NHẤT</div><div class="v">${best?money(best.n):'—'}</div><div class="s">${best?'tháng '+best.k.slice(5):''}</div></div>
    <div class="ast"><div class="l">THÁNG GẦN NHẤT</div><div class="v">${l1?money(l1.n):'—'}</div><div class="s ${isFinite(gr)?(gr>=0?'pos':'neg'):''}">${isFinite(gr)?(gr>=0?'+':'−')+pct(Math.abs(gr))+' so tháng trước':l1?'tháng '+l1.k.slice(5):''}</div></div></div>
-  <details class="mfold" id="qcWrap" open><summary>Quy chế &amp; ước tính lương tháng ${+cur.slice(5)}/${cur.slice(0,4)}</summary>${salaryCard(cur)}${qcTable(salary(cur),items.filter(c=>c.group==='cqg').length)}</details>
+  <details class="mfold" id="qcWrap" open><summary>Quy chế &amp; ước tính lương tháng ${+cur.slice(5)}/${cur.slice(0,4)}</summary>${salaryCard(cur)}${qcTable(salary(cur),items.filter(c=>isCqg(c)).length)}</details>
   ${hhBox(payDs(cur))}
   <div class="abox scroll"><table class="atbl stack" style="min-width:820px"><thead><tr><th>THÁNG</th><th>DOANH SỐ (SỔ)</th>${PF.map(([k,n])=>`<th>${n.toUpperCase()}</th>`).join('')}<th>GHI CHÚ</th><th></th></tr></thead><tbody>
   ${ks.map(k=>{const r=payRow(k),has=!!PAY.m[k];return`<tr data-pm="${k}"><td><b>Tháng ${k.slice(5)}</b><small>${esc(k)}</small></td><td>${money(payDs(k))}</td>
@@ -2198,7 +2201,7 @@ function renderLuong(){const el=$('#luongV');if(!el)return;
   <p class="hint"><span id="paySaved"></span> Thực nhận để trống thì web tự tính = lương cứng + hoa hồng + thưởng − khấu trừ. Cách tính theo quy chế: <button type="button" class="lk" data-goqt="kpi">xem ở mục KPI →</button></p></div>`}
 var QC=null;
 function salaryCard(M){const mo=+M.slice(5),y=M.slice(0,4);
-  const S=salary(M);const cq=items.filter(c=>c.group==='cqg').length;return `
+  const S=salary(M);const cq=items.filter(c=>isCqg(c)).length;return `
   <h3>Lương & hoa hồng tháng ${mo}/${y} (ước tính)</h3>
   <div class="row" style="margin-bottom:10px">
     <label>Chức danh<select class="f" id="roleSel">${[['hocviec','Nhân viên học việc'],['nvkd','NVKD chính thức'],['tpkd','Trưởng phòng KD'],['gdkd','Giám đốc KD']].map(([v,l])=>`<option value="${v}"${S.role===v?' selected':''}>${l}</option>`).join('')}</select></label>
