@@ -45,6 +45,7 @@ Hàm phía máy chủ (security definer): `is_approved`, `is_admin`, `is_staff`,
 - Việc hằng ngày: `docs` coll `daily`, id `todo-YYYY-MM-DD`; mẫu lặp lại id `todo-tpl`.
 - Đọc ảnh (doanh số, lịch sử giao dịch, NAV, CRM, tin nhắn): Tesseract.js chạy trên máy người dùng (`ocrImgs`), luôn có bảng xem trước để sửa trước khi lưu.
 - Nhắc việc: chuông (`openBell`), thông báo trình duyệt qua `sw.js` khi web đang mở, file lịch `.ics`.
+- Điều hành, Lead, Kèm 1:1 (trong Quản trị, chỉ hiện khi chức danh là Trưởng phòng hoặc Giám đốc KD): khối `QUẢN TRỊ` trước khối `V2`, hàm bắt đầu bằng `qt`, vẽ bằng `renderDh`, `renderLead`, `renderKem`, mở bằng `go('qt',{qt:'dh'|'lead'|'kem'})`. Dữ liệu đọc từ Google Sheet của phòng qua `google-sheet/Code.gs` (cách cài ghi ở đầu file) hoặc file Excel tải lên. Lưu ở `docs`: coll `qt` (id `cfg`, `leads`, `script`, `daily`, `over`), `kem` (phiếu kèm), `viec` (việc giao); số ngày nằm ở `reports/<tháng>` trường `d`. Không ghi link sheet, mã khoá hay kịch bản nội bộ vào repo.
 - Cổng khách phía khách: `startPortal`, `renderPortal`.
 - Nhập file: `importCustomers`, `importLedger`, `importBC` (mẫu BC tuần PKD), `importDaily` (Mục tiêu CV đầu ngày), `importSignals`.
 - Xuất file: `exportXlsx` (SheetJS), `exportPptx` (pptxgenjs), tải từ cdn.jsdelivr.net.
