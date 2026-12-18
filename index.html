@@ -302,7 +302,8 @@ body{background:#f4f6f4}
  .titem{padding:10px 12px;margin-bottom:8px}
  .tmi{width:74px;height:32px;font-size:12px}
  .titem .tt{font-size:15px}
- .titem .tx button{min-width:30px;height:30px;font-size:14px}
+ .titem .tx button{min-width:32px;height:32px;font-size:15px}
+ .tx .exp{min-width:38px;background:#f3f5f3;border-radius:9px}
  .titem textarea{min-height:70px;font-size:14px}
  .hhin input,.hhin select{height:38px}
  h3{font-size:15px}
@@ -2659,6 +2660,7 @@ $('#qtCa').addEventListener('click',e=>{const t=e.target;const d=t.closest('[dat
   if(t.id==='wkAdd'){const W=wkEdit();if(!W.rows.length)W.rows.push({t:'',n:'',g:''});W.rows.push({t:'',n:'',g:''});wkSave();rerWeek();return}
   const wx=t.closest('[data-wx]');if(wx){const W=wkEdit();W.rows.splice(+wx.dataset.wx,1);wkSave();rerWeek();return}
   const it=t.closest('[data-tid]');if(!it)return;const k=t.dataset.tk;
+  if(!k&&t.closest('.tr')&&!t.closest('input,button,select,textarea,.dh')){const id=it.dataset.tid;if(TD.open.has(id))TD.open.delete(id);else TD.open.add(id);it.classList.toggle('open');return}
   if(k==='exp'){const id=it.dataset.tid;if(TD.open.has(id))TD.open.delete(id);else TD.open.add(id);it.classList.toggle('open');const bt=it.querySelector('[data-tk=exp]');if(bt)bt.setAttribute('aria-expanded',TD.open.has(id));return}
   if(!['rep','del','pri','fail'].includes(k))return;
   const D=tdEdit();const x=tdFind(it);if(!x)return;
@@ -2685,7 +2687,7 @@ $('#qtCa').addEventListener('input',e=>{const t=e.target;if(ro())return;
   if(it.dataset.tid!==x.id)it.dataset.tid=x.id;x[k]=t.value;const s=$('#tdSaved');if(s)s.textContent='Đang lưu…';tdSave();if(x.rep&&(k==='t'||k==='goal'))tplSave()});
 $('#qtCa').addEventListener('toggle',e=>{if(e.target.id==='wkRep')TD.wkOpen=e.target.open},true);
 $('#qtCa').addEventListener('submit',e=>{if(e.target.id!=='tdAdd')return;e.preventDefault();if(ro())return;const fd=new FormData(e.target);const t=String(fd.get('t')||'').trim();if(!t)return;
-  const D=tdEdit();D.items.push({id:sid(),t,from:fd.get('from')||'',to:fd.get('to')||'',goal:'',res:'',done:false,rep:false,ord:D.items.length});tdResort();tdSave();rerTodo();setTimeout(()=>$('#tdAdd input')?.focus(),20)});
+  const D=tdEdit();const nid=sid();D.items.push({id:nid,t,from:fd.get('from')||'',to:fd.get('to')||'',goal:'',res:'',done:false,rep:false,ord:D.items.length});TD.open.add(nid);tdResort();tdSave();rerTodo();setTimeout(()=>$('#tdAdd input')?.focus(),20)});
 $('#crmV').addEventListener('click',e=>{const t=e.target;const gt=t.closest('[data-gate]');if(gt){CR.gate=gt.dataset.gate;renderCrm();return}
   const ct=t.closest('[data-ct]');if(ct){CR.tab=ct.dataset.ct;renderCrm();return}const cs=t.closest('[data-cs]');if(cs){CR.sub=+cs.dataset.cs;renderCrm();return}
   const sr=t.closest('[data-csrc]');if(sr){CR.src=sr.dataset.csrc;renderCrm();return}if(t.closest('[data-potopen]')){CR.potOpen=!CR.potOpen;renderCrm();return}
