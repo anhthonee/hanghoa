@@ -312,6 +312,12 @@ body{background:#f4f6f4}
 .tbl.qcb td:last-child,.tbl.qcb th:last-child{width:38%}
 .meopt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;font-size:14px;color:var(--ink);cursor:pointer}
 .meopt input{width:20px;height:20px;accent-color:#1e6f3c;flex:none}
+.dsg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.dsc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
+.dsh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.dsh span{font-weight:700;color:#1e6f3c;white-space:nowrap}
+.dsr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:4px 0;border-top:1px solid #f0f3f1}
+.dsr b{margin-left:auto;color:var(--ink);white-space:nowrap}
 .scard.op{cursor:pointer;transition:box-shadow .12s,border-color .12s}
 .scard.op:hover{border-color:#1e6f3c;box-shadow:0 6px 18px rgba(0,0,0,.08)}
 .lklb{margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
@@ -1191,14 +1197,14 @@ function renderMine(){
   <p class="hint">Lệnh nhập trong tab Tài khoản của khách tự cộng doanh số (HCT thu mỗi chiều × số lot). Chỉ ghi tay ở đây những phần chưa nhập lệnh, để không tính hai lần.</p>
 
 
+  <h3>Doanh số ngày (${ledgerList.length} khoản)</h3>
+  ${ledgerList.length?`<div class="dsg">${Object.values(ledgerList.reduce((a,l)=>{const k=l.kind==='base'?'__base':(l.cname||'Chưa gắn khách');(a[k]=a[k]||{n:k==='__base'?'Lũy kế đầu kỳ':k,r:[],t:0});a[k].r.push(l);a[k].t+=l.amt;return a},{})).sort((a,b)=>b.t-a.t).map(g=>`<div class="dsc"><div class="dsh"><b>${esc(g.n)}</b><span>${money(g.t)} đ</span></div>${g.r.map(l=>`<div class="dsr"><span>${vn(l.date)}${l.note?' · '+esc(l.note):''}</span><b>${money(l.amt)}</b>${ro()?'':`<button class="mini lnk" data-edled="${esc(l.id)}">sửa</button><button class="mini lnk" data-delled="${esc(l.id)}">xoá</button>`}</div>`).join('')}</div>`).join('')}</div>`:'<p class="hint">Chưa có khoản nào.</p>'}
   <h3>Theo phiên trong tháng</h3>
   <div class="scroll"><table class="tbl stack"><thead><tr><th>Phiên</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${days.reverse().map(([k,dsd,base,pn])=>`<tr data-dsday="${k}" style="cursor:pointer" title="Bấm để xem và sửa"><td>${vn(k)}${isTradeDay(k)?'':'<span class="wp">nghỉ</span>'}${base?`<span class="wp">+ lũy kế đầu kỳ ${money(base)}</span>`:''}</td><td class="n">${dsd?money(dsd):'<span class="dz">0</span>'}</td><td class="n ${pcls(pn||0)}">${pn?sgn(pn):''}</td></tr>`).join('')}</tbody></table></div>
 
   <h3>Theo tháng</h3>
   <table class="tbl stack"><thead><tr><th>Tháng</th><th>Doanh số</th><th>Lãi/lỗ ròng KH</th></tr></thead><tbody>${Object.entries(months).sort().reverse().map(([m,o])=>`<tr><td>${m.slice(5)}/${m.slice(0,4)}</td><td class="n">${money(o.ds)}</td><td class="n ${pcls(o.pnl)}">${sgn(o.pnl)}</td></tr>`).join('')}</tbody></table>
 
-  <h3>Các khoản doanh số đã ghi tay (${ledgerList.length})</h3>
-  ${ledgerList.length?`<table class="tbl stack"><tbody>${ledgerList.map(l=>`<tr><td>${vn(l.date)}<span class="wp">${l.kind==='base'?'Lũy kế đầu kỳ':esc(l.cname||'')}</span></td><td>${esc(l.note||'')}</td><td class="n">${money(l.amt)}</td><td style="white-space:nowrap"><button class="mini lnk" data-edled="${esc(l.id)}">sửa</button> <button class="mini lnk" data-delled="${esc(l.id)}">xoá</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Chưa có.</p>'}
 
   <p class="hint tcln">Ước tính lương &amp; hoa hồng tháng này đã chuyển sang mục <button type="button" class="lk" data-goqt="luong">Lương →</button></p>
 
@@ -1879,6 +1885,9 @@ function renderSep(){const el=$('#sepV');if(!el)return;if(!SEP.ppl)sepPeople();
     const last=(SENT||[])[0];if(SENT===null)sentLoad();
     b=`<div class="sepc"><div class="mut">Doanh số tháng ${+m}/${y}</div><div class="sepbig">${money(mm.total)} <span>/ KPI ${T?money(T):'chưa đặt'}</span></div><div class="sepbar"><i style="width:${T?Math.min(100,mm.total/T*100):0}%"></i></div><div class="mut">${T?pct(mm.total/T)+' · ':''}${gap>0?`cần ${money(per)} mỗi phiên · còn ${left.length} phiên`:'đã đạt KPI'}</div></div>
     <div class="sepg"><div><span>Active</span><b>${st.cqg} CQG · ${st.nano} Nano</b></div><div><span>NAV nộp / rút</span><b>${money(st.nop)} / ${money(st.rut)}</b></div><div><span>Khách mới tháng</span><b>${nk}</b></div><div><span>Cần chăm hôm nay</span><b class="${cc?'neg':''}">${cc}</b></div></div>
+    ${(()=>{const ev=dsEvents(),g=(f)=>{const o={};ev.forEach(e=>{const k=f(e.date);o[k]=(o[k]||0)+e.amt});return Object.entries(o).sort((x,y)=>y[0].localeCompare(x[0]))};
+      const T=(ti,rows,fm)=>`<div class="sepc"><div class="mut" style="margin-bottom:6px">${ti}</div>${rows.length?rows.map(([k,v])=>`<div class="dsr"><span>${fm(k)}</span><b>${money(v)}</b></div>`).join(''):'<p class="mut" style="margin:4px 0 0">Chưa có.</p>'}</div>`;
+      return T('Doanh số theo phiên',g(d=>d).slice(0,8),k=>vn(k)+' · '+dowVN(k))+T('Theo tuần',g(d=>ymdOf(new Date(mondayOf(d)+'T12:00:00'))).slice(0,5),k=>'Tuần '+vn(k).slice(0,5)+' – '+vn(isoAdd(k,6)).slice(0,5))+T('Theo tháng',g(d=>d.slice(0,7)).slice(0,6),k=>'Tháng '+k.slice(5)+'/'+k.slice(0,4))})()}
     <div class="sepc"><div class="mut" style="margin-bottom:8px">Phễu khách theo giai đoạn · ${items.length} khách</div>${F.map((n,i)=>`<button type="button" class="sepf" data-sepst="${i+1}"><span>${STEPS_S[i]}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></button>`).join('')}</div>
     <div class="sepc"><div class="mut">Báo cáo gần nhất</div>${last?`<button type="button" class="seprow" data-sept="bc"><span><b>${RK[last.k]||'Báo cáo'} ${last.k==='ngay'?vn(last.from):vn(last.from)+' – '+vn(last.to)}</b><small>Gửi ${vn(String(last.at).slice(0,10))} · doanh số ${money(last.ds)}</small></span><span>›</span></button>`:`<p class="mut" style="margin:4px 0 0">${SENT===null?'Đang tải…':'Chưa gửi báo cáo nào.'}</p>`}</div>`}
   else if(SEP.t==='kh'){const S=[...new Set(items.map(c=>c.source||'Chưa rõ nguồn'))].sort();let L=items.filter(c=>(!SEP.st||stepOf(c)===+SEP.st)&&(!SEP.src||(c.source||'Chưa rõ nguồn')===SEP.src));
