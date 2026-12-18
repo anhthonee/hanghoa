@@ -1683,10 +1683,10 @@ async function linkInbox(){if(!SBC||isOther())return;const{data}=await SBC.from(
 /* ===== Ghi doanh số nhanh ở trang chủ ===== */
 let LEDOPEN=false;
 function renderHomeLed(){const el=$('#homeLed');if(!el)return;if(document.body.classList.contains('ro')){el.hidden=true;return}const rec=[...ledger].filter(l=>l.kind!=='base').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
-  el.innerHTML=`<details class="mfold" id="ledFold"${LEDOPEN?' open':''}><summary>Ghi doanh số</summary><form id="hLed"><div class="row"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>${lotF()}<label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ ngô"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit">Ghi vào sổ</button><button class="btn ghost" type="button" id="hLedImp">Nhập doanh số từ file</button></div></form>${rec.length?`<div class="rec">Gần đây: ${rec.map(l=>`<button type="button" class="lk" data-edled="${esc(l.id)}" title="Bấm để sửa" style="text-decoration:none;color:inherit;font-weight:400">${vn(l.date).slice(0,5)} ${esc(l.cname||'')} <b>${money(l.amt)}</b> ✎</button>`).join(' · ')}</div>`:''}</details>`;const lf=$('#ledFold');if(lf)lf.addEventListener('toggle',()=>{LEDOPEN=lf.open});foldX()}
+  el.innerHTML=`<details class="mfold" id="ledFold"${LEDOPEN?' open':''}><summary>Ghi doanh số</summary><form id="hLed"><div class="row"><label>Ngày (phiên)<input class="f" type="date" name="date" value="${SESSION}"></label>${lotF()}<label>Ghi chú<input class="f" name="note" placeholder="VD 2 HĐ ngô"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="submit">Ghi vào sổ</button><button class="btn ghost" type="button" id="hLedImp">Nhập doanh số từ file</button><button class="btn ghost" type="button" id="hLedCo">Nhập từ bảng công ty</button></div></form>${rec.length?`<div class="rec">Gần đây: ${rec.map(l=>`<button type="button" class="lk" data-edled="${esc(l.id)}" title="Bấm để sửa" style="text-decoration:none;color:inherit;font-weight:400">${vn(l.date).slice(0,5)} ${esc(l.cname||'')} <b>${money(l.amt)}</b> ✎</button>`).join(' · ')}</div>`:''}</details>`;const lf=$('#ledFold');if(lf)lf.addEventListener('toggle',()=>{LEDOPEN=lf.open});foldX()}
 $('#homeLed').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);const amt=numV(fd.get('amt'));if(!isFinite(amt))return;const cid=fd.get('cid');const c=items.find(x=>x.id===cid);
   const l={id:'l'+Date.now().toString(36),date:fd.get('date')||SESSION,amt,kind:'ds',cid:cid||'',cname:c?c.name:'',note:String(fd.get('note')||'')};ledger.push(l);if(ledCol)Promise.resolve(ledCol.doc(l.id).set(l)).catch(()=>{});renderStats();renderHomeLed();setNote('Đã ghi '+money(amt)+' đ doanh số.')});
-$('#homeLed').addEventListener('click',e=>{if(e.target.id==='hLedImp')importLedger()});
+$('#homeLed').addEventListener('click',e=>{if(e.target.id==='hLedImp')importLedger();if(e.target.id==='hLedCo')coDs()});
 $('#impBtn').addEventListener('click',openImport);
 /* sự kiện Kế hoạch ngày */
 $('#ngay').addEventListener('click',e=>{const t=e.target;const w=t.closest('[data-ngw]');if(w){const k=+w.dataset.ngw;ngWeek=k?shiftD(ngWeek,k):mondayOf(TODAY);ngLoad();return}
@@ -2339,6 +2339,34 @@ function parseDsText(t){const syms=Object.keys(SP).filter(k=>/^[A-Z0-9]{2,6}$/.t
    const c=items.find(x=>x.name&&x.name.length>2&&normN(L).includes(normN(x.name)));const rest=L.replace(dm?dm[0]:'@@','').replace(/\d{1,2}:\d{2}(:\d{2})?/g,'');const nums=(rest.match(/\d[\d.,]*/g)||[]).map(s=>numV(s)).filter(isFinite);
    const big=nums.filter(n=>n>=10000).sort((a,b)=>b-a)[0];const lot=nums.find(n=>n>=1&&n<=500)||0;if(!sym&&!big)return;if(!sym&&!c)return;
    const amt=big&&big<1e9?big:(sym&&lot?hctSide(sym)*lot*2:0);out.push({date:dm?parseDate(dm[0]):SESSION,cid:c?c.id:'',sym:sym||'',lot,amt})});return out}
+function coDs(){let F=null,R=null;
+  const names=[SET.myName,...listOf(SET.meAlias)].filter(Boolean);
+  const body=modal('Nhập từ bảng doanh số công ty',`<p class="hint">Ảnh chụp bảng doanh số môi giới có xác nhận của công ty. Web tìm dòng mang tên bạn rồi lấy cột lũy kế tháng.</p>
+   ${names.length?`<p class="hint">Đang tìm tên: <b>${names.map(esc).join(', ')}</b>. Khai tên ở mục Cá nhân nếu chưa đúng.</p>`:'<p class="neg">Bạn chưa khai họ tên. Vào Cá nhân · Sửa chức vụ, KPI để điền trước.</p>'}
+   <div class="drop">Bấm để chọn ảnh, kéo thả, hoặc dán ảnh (Ctrl+V)</div><div class="thumbs" style="margin-top:8px"></div>
+   <div id="coP"></div>
+   <div id="coF" hidden><label>Ngày ghi nhận<input class="f" type="date" id="coD" value="${TODAY}"></label>
+    <label>Doanh số lũy kế tháng (đ)<input class="f" id="coV" inputmode="numeric"></label></div>
+   <p class="hint" id="coSt"></p>`,[]);
+  const st=t=>{const e=body.querySelector('#coSt');if(e)e.textContent=t};
+  const show=()=>{body.querySelector('#coF').hidden=false;body.querySelector('#coV').value=R?money(R.v):'';
+    let a=$('#impBox .impAct.co');if(!a){a=document.createElement('div');a.className='impAct co';$('#impBox').appendChild(a)}
+    a.innerHTML=`<button class="btn" type="button" id="coLk">Ghi thành lũy kế tháng</button><button class="btn ghost" type="button" id="coKh">Ghi thành một khoản</button>`};
+  body.addEventListener('click',e=>{});
+  document.addEventListener('click',function h(e){const id=e.target.id;if(id!=='coLk'&&id!=='coKh')return;
+    const d=$('#coD')?$('#coD').value||TODAY:TODAY,v=numV($('#coV')?$('#coV').value:'');
+    if(!isFinite(v)||v<=0){st('Nhập số doanh số đã.');return}
+    const m=d.slice(0,7),cur=dsEvents().filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amt,0);
+    const amt=id==='coLk'?v-cur:v;
+    if(id==='coLk'&&Math.abs(amt)<1){st('Sổ đang khớp với bảng công ty, không cần ghi thêm.');return}
+    const l={id:'l'+Date.now().toString(36),date:d,amt,kind:id==='coLk'?'base':'ds',cid:'',cname:'',note:id==='coLk'?'Bù theo bảng doanh số công ty':'Theo bảng doanh số công ty'};
+    ledger.push(l);if(ledCol)Promise.resolve(ledCol.doc(l.id).set(l)).catch(()=>{});
+    closeModal();renderStats&&renderStats();renderMine&&renderMine();renderHomeLed&&renderHomeLed();
+    toast(id==='coLk'?'Đã khớp doanh số tháng '+m.slice(5)+' thành '+money(v)+' đ.':'Đã ghi '+money(v)+' đ.')},true);
+  imgPicker(body,async f=>{try{const tx=await ocrImgs(f,st);const L=tx.join('\n').split('\n');
+    let hit=null;L.forEach(ln=>{const n=normN(ln);if(names.some(x=>n.includes(normN(x)))){const m=(ln.match(/[\d][\d.,]{5,}/g)||[]).map(x=>numV(x)).filter(x=>isFinite(x)&&x>=1e5);if(m.length)hit={line:ln.trim(),v:Math.max(...m)}}});
+    R=hit;body.querySelector('#coP').innerHTML=hit?`<p style="font-size:14px"><b>Tìm thấy:</b> ${esc(hit.line.slice(0,80))}</p>`:'<p class="neg">Không thấy dòng nào mang tên bạn. Nhập tay số bên dưới cũng được.</p>';
+    show();st(hit?'Kiểm tra lại số rồi chọn cách ghi.':'Nhập số rồi chọn cách ghi.')}catch(e){st('Không đọc được ảnh.');show()}})}
 function dsImg(){let P=[];const AC=items.filter(c=>isAct(c));const body=modal('Nhập doanh số từ ảnh chụp',`<p class="hint">Ảnh màn hình app (lệnh đã khớp, bảng xếp hạng, sao kê phí). Web đọc chữ trong ảnh, đoán khách, mã, số lot và doanh số. Sửa lại rồi lưu.</p><div class="drop">Bấm để chọn ảnh, kéo thả, hoặc dán ảnh (Ctrl+V)</div><div class="thumbs" style="margin-top:8px"></div><p class="ocrst" id="dsSt"></p><div id="dsRows"></div>`);
   const st=t=>{const s=body.querySelector('#dsSt');if(s)s.textContent=t};
   const draw=()=>{const B=body.querySelector('#dsRows');B.innerHTML=P.length?`<div class="scroll"><table class="dsT"><thead><tr><th>Ngày</th><th>Khách</th><th>Mã</th><th>Lot</th><th>Doanh số (đ)</th><th></th></tr></thead><tbody>${P.map((r,i)=>`<tr data-dr="${i}"><td><input type="date" data-f="date" value="${esc(r.date)}"></td><td><select data-f="cid"><option value="">—</option>${AC.concat(items.filter(c=>!isAct(c)&&c.id===r.cid)).map(c=>`<option value="${esc(c.id)}"${c.id===r.cid?' selected':''}>${esc(c.name)}</option>`).join('')}</select></td><td><input data-f="sym" value="${esc(r.sym)}" style="width:80px"></td><td><input data-f="lot" inputmode="numeric" value="${r.lot||''}" style="width:60px"></td><td><input data-f="amt" inputmode="numeric" value="${r.amt?money(r.amt):''}"></td><td><button type="button" class="mini" data-x="${i}">✕</button></td></tr>`).join('')}</tbody></table></div><p style="margin:8px 0 0"><button type="button" class="mini" id="dsAdd">+ Thêm dòng</button></p>`:'';
