@@ -860,6 +860,10 @@ function render(){renderStats();renderTabs();renderList();if(openId)renderDetail
 
 function renderDetail(){
   const c=items.find(x=>x.id===openId);if(!c){closeD();return}
+  if(c.lim){const log=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')));const s=stepOf(c);
+    $('#detail').innerHTML=`<h2 id="dName">${esc(c.name||'Khách')}</h2><p class="hint">Bạn đang xem sổ của người khác: chỉ hiện giai đoạn, nguồn khách và nhật ký tương tác. Hồ sơ chi tiết không chia sẻ.</p>
+    <div class="kv"><div><span>Giai đoạn</span><b>${s}/7 · ${esc((typeof STEPS!=='undefined'?STEPS[s-1]:'')||'')}</b></div><div><span>Nguồn khách</span><b>${esc(c.source||'Chưa rõ nguồn')}</b></div>${c.next?`<div><span>Hẹn chăm</span><b>${vn(c.next)}</b></div>`:''}</div>
+    <h3>Nhật ký tương tác (${log.length})</h3>${log.length?`<div class="log">${log.map(e=>`<div class="ev"><div class="d">${[vn(e.date),e.ch].filter(Boolean).map(esc).join(' · ')}</div><div class="t">${esc(e.text)}</div></div>`).join('')}</div>`:'<p class="sub">Chưa có lần tương tác nào.</p>'}`;return}
   const g=G[c.group]||G.cham;
   const log=[...(c.log||[])].sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at));
   $('#detail').innerHTML=`
