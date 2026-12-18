@@ -1,4 +1,17 @@
-// Service worker tối giản: cho phép hiện thông báo nhắc việc và cài web như app trên điện thoại.
+// Service worker: notifications for installed app and scheduled CRM reminders.
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():self.clients.openWindow('./')))});
+self.addEventListener('push',e=>{
+ let p={};try{p=e.data?.json()||{}}catch{}
+ e.waitUntil(self.registration.showNotification('Đến giờ chăm khách',{body:'Bạn có lịch chăm khách đến hạn. Mở sổ khách hàng để xem.',tag:'crm-due',icon:'./apple-touch-icon.png',data:{crm:true}}));
+});
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();
+ const crm=e.notification.data?.crm;
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async l=>{
+  const url=new URL(crm?'./#/crm':'./',self.registration.scope).href;
+  const c=l.find(x=>x.url.startsWith(self.registration.scope));
+  if(c){if(crm&&!c.url.endsWith('#/crm')){try{await c.navigate(url)}catch{}}return c.focus();}
+  return self.clients.openWindow(url);
+ }));
+});
