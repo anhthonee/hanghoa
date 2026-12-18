@@ -482,7 +482,7 @@ tr.sub td{padding-top:0!important;border-top:0!important}
 .bars .bt{position:relative;height:16px;background:var(--bg3);border-radius:6px;overflow:hidden}.bars .bt i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.bars .ka{background:#cfe3d5}.bars .kb{background:var(--leaf);top:4px!important;bottom:4px!important}.bars .bv{text-align:right;color:var(--mut)}
 #imp{position:fixed;inset:0;z-index:40;background:rgba(17,19,18,.45);display:flex;align-items:center;justify-content:center;padding:16px}#imp[hidden]{display:none}
 #impBox{background:var(--bg);border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:20px;display:grid;gap:10px}.impAct{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.ctxbar{background:var(--ink);color:#fff;padding:8px 0;font-size:14px}.ctxbar a{color:#fff;font-weight:700}
+.ctxbar{background:#c8102e;color:#fff;padding:8px 0;font-size:15px;position:sticky;top:0;z-index:900}.ctxbar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.ctxbar a{color:#fff;font-weight:700}body.lv [data-goqt=viec],body.lv [data-goqt=luong],body.lv [data-goqt=ca],body.lv [data-goqt=pb],body.lv [data-goqt=dh],body.lv [data-goqt=lead],body.lv [data-goqt=kem]{display:none!important}.ctxnav{display:flex;gap:6px;flex-wrap:wrap}.ctxnav button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #fff8;background:transparent;color:#fff;font-weight:700;font-size:14px}.ctxbar .ctxback{background:#fff;color:#c8102e;border-radius:10px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
 .robanner.lkb span{flex:1 1 260px}.robanner.lkb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hled{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;background:var(--bg)}.hled h3{margin:0 0 8px}.hled .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .hled .rec{margin-top:8px;font-size:13px;color:var(--mut)}
@@ -1805,7 +1805,7 @@ async function supaInit(){
       if(me.kind==='client'){A.hidden=true;portalEvents();startPortal(sb,s.user);return}
       const{data:sh}=await sb.from('shared').select('key,data');(sh||[]).forEach(r=>{if(r.key==='fee'&&r.data)Object.assign(FEE,r.data);if(r.key==='ctv'&&r.data)CTV=r.data;if(r.key==='luong'&&r.data){KB.luong=r.data.html||'';if(r.data.qc)QC=r.data.qc}});
       if(me.is_admin){ADMIN=true;setupAdmin(sb,s.user.id)}
-      A.hidden=true;$('#ubar').hidden=false;$('#uEmail').textContent=s.user.email||'';SBC=sb;ME=s.user.id;MYMAIL=s.user.email||'';OWNER=CTX.u||ME;$('#qlBtn').hidden=false;$('#congBtn').hidden=isOther();if(isOther()){$('#ctxBar').hidden=false;$('#ctxTxt').innerHTML='Đang mở sổ của <b>'+esc(CTX.ten||'nhân viên')+'</b> · mọi thay đổi ghi vào sổ này · <a href="'+location.pathname+'">← Về sổ của tôi</a>'}else linkInbox().catch(()=>{});resolve(supaDB(sb,OWNER,CTX.p))};
+      A.hidden=true;$('#ubar').hidden=false;$('#uEmail').textContent=s.user.email||'';SBC=sb;ME=s.user.id;MYMAIL=s.user.email||'';OWNER=CTX.u||ME;$('#qlBtn').hidden=false;$('#congBtn').hidden=isOther();if(isOther()){$('#ctxBar').hidden=false;if(linkView()){document.body.classList.add('ro','lv');$('#roBanner')&&($('#roBanner').hidden=true)}$('#ctxTxt').innerHTML='<span>Đang xem sổ của <b>'+esc(CTX.ten||'nhân viên')+'</b>'+(linkView()?' · chỉ xem, không sửa được':' · mọi thay đổi ghi vào sổ này')+'</span>'+(linkView()?'<span class="ctxnav"><button type="button" data-lvgo="mine">KPI</button><button type="button" data-lvgo="crm">Khách hàng</button><button type="button" data-lvgo="ngay">Báo cáo đã gửi</button></span>':'')+'<a class="ctxback" href="'+location.pathname+'?v=ql">← Về trang quản trị của tôi</a>'}else linkInbox().catch(()=>{});resolve(supaDB(sb,OWNER,CTX.p))};
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){A.hidden=false;setAm('reset');$('#pwL').hidden=false;F.email.closest('label').hidden=true;return}if(s&&ev!=='PASSWORD_RECOVERY')enter(s)});
     sb.auth.getSession().then(({data})=>{if(data.session)enter(data.session);else A.hidden=false});
     F.addEventListener('submit',async e=>{e.preventDefault();M.className='msg';M.textContent='Đang xử lý…';const email=F.email.value.trim(),pw=F.pw.value;const back=location.origin+location.pathname;let r;
@@ -1846,7 +1846,8 @@ const ro=()=>document.body.classList.contains('ro');
 /* ---------- điều hướng ---------- */
 let R='hub',qtTab='viec',tcTab='phi',actTab='all',phiG='',CR={gate:'step',tab:'care',sub:3,pot:'',hen:'',src:'all',q:''};
 const RT={hub:'Trang chủ',qt:'Quản trị',crm:'Khách hàng',act:'Khách đang active',cong:'Cổng khách',tc:'Tra cứu',io:'Nhập / Xuất dữ liệu',mine:'Sổ của tôi · KPI và lương',ngay:'Kế hoạch tuần'};
-function go(r,o){o=o||{};if(o.qt)qtTab=o.qt;if(o.tc)tcTab=o.tc;if(r==='mine'){qtTab='kpi';r='qt'}R=r;setView('_');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(b){e.preventDefault();go(b.dataset.lvgo,{stay:1});scrollTo(0,0)}});
+function go(r,o){o=o||{};if(linkView()&&ME&&['qt','hub','tc'].includes(r)&&R&&R!==r&&!o.stay){location.href=location.pathname+(r==='qt'?'?v=ql':r==='tc'?'?v=kt':'');return}if(o.qt)qtTab=o.qt;if(o.tc)tcTab=o.tc;if(r==='mine'){qtTab='kpi';r='qt'}R=r;setView('_');
   ['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);
   const legacy={qt:qtTab==='pb'?'ql':qtTab==='kpi'?'mine':'',tc:tcTab,ngay:'ngay',cong:'cong'}[r];
   if(legacy)setView(legacy);
@@ -2736,7 +2737,7 @@ go('hub');
   if(!window.claude){db=LDB=await supaInit();if(!db)return;$('#localBox').hidden=false}
   else{try{db=await window.claude.use('db')}catch(e){}}
   if(!db){renderList();setNote('Chưa kết nối được nơi lưu: chỉnh sửa lúc này chỉ nằm trên trang và sẽ mất khi tải lại. Hãy đăng nhập Claude rồi mở lại.');return}
-  DBH=db;col=db.collection('customers');store='db';setTimeout(()=>{const h=(location.hash.match(/^#\/(\w+)/)||[])[1];const m={mine:'mine',ngay:'ngay',ql:'qt',skh:'crm',phi:'tc',kt:'tc',cong:'cong'};if(h&&RT[h])go(h);else if(CTX.v&&m[CTX.v])go(m[CTX.v],CTX.v==='ql'?{qt:'pb'}:CTX.v==='kt'?{tc:'kt'}:{});else go('hub');tdLoad()},0);
+  DBH=db;col=db.collection('customers');store='db';setTimeout(()=>{const h=(location.hash.match(/^#\/(\w+)/)||[])[1];const m={mine:'mine',ngay:'ngay',ql:'qt',skh:'crm',phi:'tc',kt:'tc',cong:'cong'};if(h&&RT[h])go(h,{stay:1});else if(CTX.v&&m[CTX.v])go(m[CTX.v],CTX.v==='ql'?{qt:'pb',stay:1}:CTX.v==='kt'?{tc:'kt',stay:1}:{stay:1});else if(linkView())go('mine',{stay:1});else go('hub');tdLoad()},0);
   try{ledCol=db.collection('ledger');ledCol.onSnapshot(s=>{ledger=s.docs.map(d=>({...d.data(),id:d.id}));renderStats();if(view==='mine')renderMine()},()=>{})}catch(e){}
   if(!LDB)try{const u=await window.claude?.use('user');const ok=u?await u.canEdit():true;if(ok===false){document.body.classList.add('ro');$('#roBanner').hidden=false}}catch(e){}
   try{setDoc=db.doc('settings/main');setDoc.onSnapshot(s=>{if(s.exists){SET={...DEF,...s.data()};applyFeeOv();applyNames();renderSet();render()}},()=>{})}catch(e){}
