@@ -312,6 +312,11 @@ body{background:#f4f6f4}
 .tbl.qcb td:last-child,.tbl.qcb th:last-child{width:38%}
 .meopt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;font-size:14px;color:var(--ink);cursor:pointer}
 .meopt input{width:20px;height:20px;accent-color:#1e6f3c;flex:none}
+.sepg button{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;cursor:pointer;font:inherit}
+.sepg button:hover{border-color:#1e6f3c}
+.sepg button span{display:block;font-size:12px;color:var(--mut)}
+.sepg button b{display:block;font-size:17px;color:var(--ink);margin-top:3px}
+.sepfx{display:inline-flex;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;font-weight:700;color:#1e6f3c;background:#e3f1e7;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
 .dsg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .dsc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px}
 .dsh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
@@ -742,7 +747,9 @@ const GROUPS=[
 ];
 const G=Object.fromEntries(GROUPS.map(g=>[g.k,g]));
 const isCqg=c=>!!c&&(c.group==='cqg'||c.group==='ca2');
-const isNano=c=>!!c&&(c.group==='nano'||c.group==='ca2');
+const isNano=c=>!!c&&(c.group==='nano'||c.group==='ca2'||(!isCqg(c)&&/nano/i.test(c.account||'')));
+const isCqgA=c=>isAct(c)&&(isCqg(c)||!isNano(c));
+const isNanoA=c=>isAct(c)&&isNano(c);
 let SOURCES=['Page cà phê','Room Zalo','Lead công ty','Trang cá nhân','Quan hệ quen biết','Người giới thiệu','Page bạc','Khác'];
 const GDEF=GROUPS.map(g=>g.n);
 const POT=['Tiềm năng nhất','Tiềm năng','50/50','Chưa kết luận','Ít tiềm năng'];
@@ -1353,7 +1360,7 @@ function docDel(uid,p,coll,id){return SBC.from('docs').delete().eq('user_id',uid
 async function loadCtx(uid,p){const rows=await docsOf(uid,p,['customers','ledger','settings']);const o={items:[],ledger:[],set:{...DEF}};rows.forEach(r=>{if(r.coll==='customers')o.items.push({...r.data,id:r.id});else if(r.coll==='ledger')o.ledger.push({...r.data,id:r.id});else if(r.coll==='settings'&&r.id==='main')o.set={...DEF,...r.data}});return o}
 function statOf(o,from,to){const ev=dsEventsOf(o.ledger,o.items).filter(e=>e.date>=from&&e.date<=to);let nop=0,rut=0,nav=0;
   o.items.forEach(c=>{(c.cash||[]).forEach(x=>{if(x.date>=from&&x.date<=to){if(x.kind==='nap')nop+=+x.amt||0;else if(x.kind==='rut')rut+=+x.amt||0}});const n=(c.navs||[]).filter(x=>x.date<=to).sort((a,b)=>a.date.localeCompare(b.date)).pop();if(n)nav+=+n.nav||0});
-  return{ds:ev.reduce((a,e)=>a+e.amt,0),nop,rut,nav,cqg:o.items.filter(c=>isCqg(c)).length,nano:o.items.filter(c=>isNano(c)).length,kh:o.items.length}}
+  return{ds:ev.reduce((a,e)=>a+e.amt,0),nop,rut,nav,cqg:o.items.filter(isCqgA).length,nano:o.items.filter(isNanoA).length,kh:o.items.length}}
 
 /* ===== Hộp nhập file dùng chung ===== */
 function modal(title,html,actions){const M=$('#imp');M.hidden=false;$('#impBox').innerHTML=`<h2 style="margin:0 0 6px">${esc(title)}</h2><div id="impBody">${html}</div><div class="impAct" id="impAct"></div>`;
@@ -1872,7 +1879,7 @@ let R='hub',qtTab='viec',tcTab='phi',actTab='all',phiG='',CR={gate:'step',tab:'c
 const RT={hub:'Trang chủ',qt:'Quản trị',crm:'Khách hàng',act:'Khách đang active',cong:'Cổng khách',tc:'Tra cứu',io:'Nhập / Xuất dữ liệu',mine:'Sổ của tôi · KPI và lương',ngay:'Kế hoạch tuần'};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(b){e.preventDefault();go(b.dataset.lvgo,{stay:1});scrollTo(0,0)}});
 /* ===== Màn hình sếp xem nhân viên (tách khỏi giao diện quản lý của sếp; dữ liệu đã lọc ở team_docs) ===== */
-let SEP={t:'tq',op:'',st:'',src:'',ppl:null};
+let SEP={t:'tq',op:'',st:'',src:'',f:'',ppl:null};
 async function sepPeople(){if(SEP.ppl)return;SEP.ppl=[];try{const{data}=await SBC.from('team_links').select('staff_id,staff_email,kind,status').eq('manager_id',ME).eq('status','active');const st=await SBC.from('docs').select('data').eq('user_id',ME).eq('coll','staff');const nm={};(st.data||[]).forEach(r=>{if(r.data&&r.data.uid)nm[r.data.uid]=r.data.name});
   SEP.ppl=(data||[]).filter(l=>l.kind!=='ngang').map(l=>({u:l.staff_id,n:nm[l.staff_id]||(l.staff_email||'').split('@')[0]}))}catch(e){}renderSep()}
 function sepGo(t){SEP.t=t;renderSep();scrollTo(0,0)}
@@ -1884,13 +1891,13 @@ function renderSep(){const el=$('#sepV');if(!el)return;if(!SEP.ppl)sepPeople();
     const nk=items.filter(c=>(c.added||'').slice(0,7)===SESSION.slice(0,7)).length,cc=items.filter(careOf).length,F=STEPS_S.map((s,i)=>items.filter(c=>stepOf(c)===i+1).length),mx=Math.max(1,...F);
     const last=(SENT||[])[0];if(SENT===null)sentLoad();
     b=`<div class="sepc"><div class="mut">Doanh số tháng ${+m}/${y}</div><div class="sepbig">${money(mm.total)} <span>/ KPI ${T?money(T):'chưa đặt'}</span></div><div class="sepbar"><i style="width:${T?Math.min(100,mm.total/T*100):0}%"></i></div><div class="mut">${T?pct(mm.total/T)+' · ':''}${gap>0?`cần ${money(per)} mỗi phiên · còn ${left.length} phiên`:'đã đạt KPI'}</div></div>
-    <div class="sepg"><div><span>Active</span><b>${st.cqg} CQG · ${st.nano} Nano</b></div><div><span>NAV nộp / rút</span><b>${money(st.nop)} / ${money(st.rut)}</b></div><div><span>Khách mới tháng</span><b>${nk}</b></div><div><span>Cần chăm hôm nay</span><b class="${cc?'neg':''}">${cc}</b></div></div>
+    <div class="sepg"><button type="button" data-sepf="act"><span>Active</span><b>${st.cqg} CQG · ${st.nano} Nano</b></button><button type="button" data-sepf="act"><span>NAV nộp / rút</span><b>${money(st.nop)} / ${money(st.rut)}</b></button><button type="button" data-sepf="new"><span>Khách mới tháng</span><b>${nk}</b></button><button type="button" data-sepf="care"><span>Cần chăm hôm nay</span><b class="${cc?'neg':''}">${cc}</b></button></div>
     ${(()=>{const ev=dsEvents(),g=(f)=>{const o={};ev.forEach(e=>{const k=f(e.date);o[k]=(o[k]||0)+e.amt});return Object.entries(o).sort((x,y)=>y[0].localeCompare(x[0]))};
       const T=(ti,rows,fm)=>`<div class="sepc"><div class="mut" style="margin-bottom:6px">${ti}</div>${rows.length?rows.map(([k,v])=>`<div class="dsr"><span>${fm(k)}</span><b>${money(v)}</b></div>`).join(''):'<p class="mut" style="margin:4px 0 0">Chưa có.</p>'}</div>`;
       return T('Doanh số theo phiên',g(d=>d).slice(0,8),k=>vn(k)+' · '+dowVN(k))+T('Theo tuần',g(d=>ymdOf(new Date(mondayOf(d)+'T12:00:00'))).slice(0,5),k=>'Tuần '+vn(k).slice(0,5)+' – '+vn(isoAdd(k,6)).slice(0,5))+T('Theo tháng',g(d=>d.slice(0,7)).slice(0,6),k=>'Tháng '+k.slice(5)+'/'+k.slice(0,4))})()}
     <div class="sepc"><div class="mut" style="margin-bottom:8px">Phễu khách theo giai đoạn · ${items.length} khách</div>${F.map((n,i)=>`<button type="button" class="sepf" data-sepst="${i+1}"><span>${STEPS_S[i]}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></button>`).join('')}</div>
     <div class="sepc"><div class="mut">Báo cáo gần nhất</div>${last?`<button type="button" class="seprow" data-sept="bc"><span><b>${RK[last.k]||'Báo cáo'} ${last.k==='ngay'?vn(last.from):vn(last.from)+' – '+vn(last.to)}</b><small>Gửi ${vn(String(last.at).slice(0,10))} · doanh số ${money(last.ds)}</small></span><span>›</span></button>`:`<p class="mut" style="margin:4px 0 0">${SENT===null?'Đang tải…':'Chưa gửi báo cáo nào.'}</p>`}</div>`}
-  else if(SEP.t==='kh'){const S=[...new Set(items.map(c=>c.source||'Chưa rõ nguồn'))].sort();let L=items.filter(c=>(!SEP.st||stepOf(c)===+SEP.st)&&(!SEP.src||(c.source||'Chưa rõ nguồn')===SEP.src));
+  else if(SEP.t==='kh'){const S=[...new Set(items.map(c=>c.source||'Chưa rõ nguồn'))].sort();let L=items.filter(c=>(!SEP.f||(SEP.f==='act'?isAct(c):SEP.f==='new'?(c.added||'').slice(0,7)===SESSION.slice(0,7):careOf(c)))&&(!SEP.st||stepOf(c)===+SEP.st)&&(!SEP.src||(c.source||'Chưa rõ nguồn')===SEP.src));
     L=L.sort((a,b)=>(a.next||'9').localeCompare(b.next||'9'));
     b=`<div class="sepc"><div class="sepg2"><label>Giai đoạn<select id="sepSt"><option value="">Tất cả · ${items.length}</option>${STEPS_S.map((s,i)=>`<option value="${i+1}"${+SEP.st===i+1?' selected':''}>${s} · ${items.filter(c=>stepOf(c)===i+1).length}</option>`).join('')}</select></label><label>Nguồn<select id="sepSrc"><option value="">Tất cả</option>${S.map(s=>`<option${s===SEP.src?' selected':''}>${esc(s)}</option>`).join('')}</select></label></div>
      ${L.length?L.map(c=>{const s=stepOf(c),dc=!c.next?'':c.next<TODAY?'neg':c.next===TODAY?'warn':'',dt=!c.next?'Chưa xác định':c.next<TODAY?'Quá hẹn '+vn(c.next).slice(0,5):c.next===TODAY?'Hôm nay':vn(c.next).slice(0,5);const lg=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')));const o=SEP.op===c.id;
@@ -1901,8 +1908,8 @@ function renderSep(){const el=$('#sepV');if(!el)return;if(!SEP.ppl)sepPeople();
    ${P.length>1?`<label class="mut" style="display:block;margin-top:10px">Nhân viên<select id="sepWho">${P.map(p=>`<option value="${esc(p.u)}"${p.u===CTX.u?' selected':''}>${esc(p.n)}</option>`).join('')}</select></label>`:''}</div>
    <div class="septabs" role="tablist">${tab('tq','Tổng quan')}${tab('kh','Khách hàng')}${tab('bc','Báo cáo')}</div>${b}
    <a class="sepback" href="${location.pathname}?v=ql">← Về trang quản trị của tôi</a></div>`}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sepV [data-sept],#sepV [data-sepk],#sepV [data-sepr],#sepV [data-sepst]');if(!t)return;const d=t.dataset;
-  if(d.sept)sepGo(d.sept);else if(d.sepst){SEP.st=d.sepst;SEP.src='';sepGo('kh')}else{const k=d.sepk||('r'+d.sepr);SEP.op=SEP.op===k?'':k;renderSep()}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sepV [data-sept],#sepV [data-sepk],#sepV [data-sepr],#sepV [data-sepst],#sepV [data-sepf]');if(!t)return;const d=t.dataset;
+  if(d.sepf){SEP.f=SEP.f===d.sepf?'':d.sepf;SEP.st='';SEP.src='';sepGo('kh')}else if(d.sept)sepGo(d.sept);else if(d.sepst){SEP.st=d.sepst;SEP.f='';SEP.src='';sepGo('kh')}else{const k=d.sepk||('r'+d.sepr);SEP.op=SEP.op===k?'':k;renderSep()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sepSt'){SEP.st=t.value;renderSep()}else if(t.id==='sepSrc'){SEP.src=t.value;renderSep()}else if(t.id==='sepWho'){const p=(SEP.ppl||[]).find(x=>x.u===t.value);location.href=ctxUrl(t.value,'',p?p.n:'')}});
 function go(r,o){o=o||{};if(linkView()&&ME&&['qt','hub','tc'].includes(r)&&R&&R!==r&&!o.stay){location.href=location.pathname+(r==='qt'?'?v=ql':r==='tc'?'?v=kt':'');return}if(linkView()&&ME){R='sep';setView('_');['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);$('#legacyOn').hidden=true;$('#sepV').hidden=false;if(['kh','crm','act'].includes(r))SEP.t='kh';else if(r==='ngay')SEP.t='bc';renderSep();renderHead();window.scrollTo(0,0);return}
   if(o.qt==='ca')o.qt='viec';
@@ -2121,7 +2128,7 @@ function chamForm(id){const c=items.find(x=>x.id===id);if(!c)return;let st=stepO
 /* ---------- khách đang active ---------- */
 function sessionsInMonth(ym){const[y,m]=ym.split('-').map(Number);const hol=listOf(SET.holidays);let n=0;for(let d=1;d<=new Date(y,m,0).getDate();d++){const k=y+'-'+pad(m)+'-'+pad(d);const w=new Date(y,m-1,d).getDay();if(w&&w<6&&!hol.includes(k))n++}return n}
 function actRow(c){const k=calc(c),nr=k.nr,nav=(k.lastNav&&!k.rows.length)?k.lastNav.nav:(hasAcct(c)?k.eq:NaN),net=k.dep-k.wd,pl=isFinite(nav)?nav-net:NaN;const days=nr.filter(r=>!r.first||r.flow===0);const tb=nr.length?nr.reduce((a,r)=>a+r.pnl,0)/nr.length:NaN;
-  const since=[...(c.cash||[])].map(x=>x.date).sort()[0]||c.added||'';const app=isCqg(c)&&isNano(c)?'CQG + Nano':(isNano(c)||/nano/i.test(c.account||'')?'Nano':'CQG');return{c,k,nav,net,pl,tb,n:nr.length,last:nr[nr.length-1],since,app}}
+  const since=[...(c.cash||[])].map(x=>x.date).sort()[0]||c.added||'';const app=isCqg(c)&&isNano(c)?'CQG + Nano':(isNano(c)?'Nano':'CQG');return{c,k,nav,net,pl,tb,n:nr.length,last:nr[nr.length-1],since,app}}
 function renderAct(){if(R!=='act')return;const A=items.filter(isAct).map(actRow);const ym=SESSION.slice(0,7);
   const nav=A.reduce((a,r)=>a+(isFinite(r.nav)?r.nav:0),0),dep=A.reduce((a,r)=>a+r.k.dep,0),wd=A.reduce((a,r)=>a+r.k.wd,0),net=dep-wd,pl=A.reduce((a,r)=>a+(isFinite(r.pl)?r.pl:0),0);
   const byDay=pnlByDay(),days=Object.keys(byDay).sort(),plM=days.filter(d=>d.startsWith(ym)).reduce((a,d)=>a+byDay[d],0);
