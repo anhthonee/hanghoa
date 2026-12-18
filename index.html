@@ -773,6 +773,7 @@ const TEP=['A – Chưa đầu tư','B1 – Chứng khoán','B2 – Forex / Cryp
 const ACC=['Chưa mở TK','Đã mở TK','Đã nạp tiền','Đang giao dịch','Đã rút'];
 const CAP=['Dưới 50 triệu','50–100 triệu','100–300 triệu','300–500 triệu','Trên 500 triệu'];
 const CH=['Gọi điện','Zalo','Gặp mặt','Messenger','Room','Khác'];
+function contactResultHTML(){return '<label>Kết quả liên hệ<select class="f" name="result"><option value="unknown">Chưa ghi kết quả</option><option value="connected">Đã kết nối / khách phản hồi</option><option value="no_answer">Chưa kết nối / không phản hồi</option></select></label>'}
 // [mã, tên, nhóm, sở, KQ ban đầu (nguyên tệ), tiền tệ, đơn vị giá, lãi/lỗ 1 đơn vị giá/lot (nguyên tệ)] — bảng KQ MXV áp dụng từ phiên 15/12/2026
 const SPEC=[["ZLE","Dầu Đậu Tương","Nông sản","CBOT",2310,"USD","cent/lb",600],["MZL","Dầu Đậu Tương Micro","Nông sản","CBOT",231,"USD","cent/lb",60],["ZSE","Đậu Tương","Nông sản","CBOT",2830,"USD","cent/bu",50],["XB","Đậu Tương Mini","Nông sản","CBOT",566,"USD","cent/bu",10],["MZS","Đậu Tương Micro","Nông sản","CBOT",307,"USD","cent/bu",5],["ZRE","Gạo Thô","Nông sản","CBOT",1733,"USD","USD/cwt",2000],["ZME","Khô Đậu Tương","Nông sản","CBOT",1705,"USD","USD/tấn thiếu",100],["MZM","Khô Đậu Tương Micro","Nông sản","CBOT",171,"USD","USD/tấn thiếu",10],["ZWA","Lúa Mỳ","Nông sản","CBOT",2255,"USD","cent/bu",50],["XW","Lúa Mỳ Mini","Nông sản","CBOT",451,"USD","cent/bu",10],["MZW","Lúa Mỳ Micro","Nông sản","CBOT",226,"USD","cent/bu",5],["KWE","Lúa mỳ Kansas","Nông sản","CBOT",2200,"USD","cent/bu",50],["ZCE","Ngô","Nông sản","CBOT",1210,"USD","cent/bu",50],["XC","Ngô Mini","Nông sản","CBOT",242,"USD","cent/bu",10],["MZC","Ngô Micro","Nông sản","CBOT",121,"USD","cent/bu",5],["SIE","Bạc","Kim loại","COMEX",19464,"USD","USD/oz",5000],["MQI","Bạc Mini","Kim loại","COMEX",9771,"USD","USD/oz",2500],["SIL","Bạc Micro","Kim loại","COMEX",3893,"USD","USD/oz",1000],["PLE","Bạch kim","Kim loại","NYMEX",5668,"USD","USD/oz",50],["CPE","Đồng","Kim loại","COMEX",12650,"USD","USD/lb",25000],["MQC","Đồng Mini","Kim loại","COMEX",6325,"USD","USD/lb",12500],["MHG","Đồng Micro","Kim loại","COMEX",1265,"USD","USD/lb",2500],["FEF","Quặng sắt","Kim loại","SGX",836,"USD","USD/tấn",100],["ALI","Nhôm COMEX","Kim loại","COMEX",5500,"USD","USD/tấn",25],["LDKZ/CAD","Đồng LME","Kim loại","LME",23600,"USD","USD/tấn",25],["LALZ/AHD","Nhôm LME","Kim loại","LME",4700,"USD","USD/tấn",25],["LEDZ/PBD","Chì LME","Kim loại","LME",3000,"USD","USD/tấn",25],["LTIZ/SND","Thiếc LME","Kim loại","LME",31470,"USD","USD/tấn",5],["LZHD/ZDS","Kẽm LME","Kim loại","LME",7925,"USD","USD/tấn",25],["LNIZ/NID","Niken LME","Kim loại","LME",10020,"USD","USD/tấn",6],["SSR","Thép thanh vằn LME","Kim loại","LME",360,"USD","USD/tấn",10],["SSC","Thép phế liệu LME","Kim loại","LME",260,"USD","USD/tấn",10],["SI5CO","Bạc Nano ACM","Kim loại","ACM",300,"USD","USD/oz",100],["PL1NY","Bạch kim Nano ACM","Kim loại","ACM",522,"USD","USD/oz",5],["CP2CO","Đồng Nano ACM","Kim loại","ACM",307,"USD","USD/lb",1000],["CTE","Bông Sợi","Nguyên liệu CN","ICE US",2063,"USD","cent/lb",500],["CCE","Ca cao","Nguyên liệu CN","ICE US",5885,"USD","USD/tấn",10],["TRU","Cao su RSS3","Nguyên liệu CN","OSE",128500,"JPY","JPY/kg",5000],["ZFT","Cao su TSR 20","Nguyên liệu CN","SGX",1012,"USD","cent/kg",50],["KCE","Cà phê Arabica","Nguyên liệu CN","ICE US",12387,"USD","cent/lb",375],["LRC","Cà phê Robusta","Nguyên liệu CN","ICE EU",3410,"USD","USD/tấn",10],["MPO","Dầu cọ thô","Nguyên liệu CN","BMDX",8000,"MYR","MYR/tấn",25],["SBE","Đường 11","Nguyên liệu CN","ICE US",1306,"USD","cent/lb",1120],["QW","Đường Trắng","Nguyên liệu CN","ICE EU",2053,"USD","USD/tấn",50]];
 const SP=Object.fromEntries(SPEC.map(x=>[x[0],x]));
@@ -943,7 +944,7 @@ ${SVCS.length||c.svc?`<label>Gói dịch vụ<select class="f" data-f="svc">${op
   <form class="add" id="addLog">
     <div class="row">
       <label>Ngày<input class="f" type="date" name="date" value="${TODAY}" required></label>
-      <label>Kênh<select class="f" name="ch">${CH.map(x=>`<option>${x}</option>`).join('')}</select></label>
+      <label>Kênh<select class="f" name="ch">${CH.map(x=>`<option>${x}</option>`).join('')}</select></label>${contactResultHTML()}
       <label>Hẹn lần tới<input class="f" type="date" name="next"></label><label>Giờ hẹn<input class="f" type="time" name="nextTime"></label>
     </div>
     ${reminderField()}
@@ -1056,7 +1057,10 @@ function acctHTML(c){{let nd=false;['cash','navs','pos','trades'].forEach(k=>{if
 }
 
 let tm=null;
-function patch(id,ch){const c=items.find(x=>x.id===id);if(!c)return;Object.assign(c,ch);save(c);}
+function patch(id,ch){const c=items.find(x=>x.id===id);if(!c)return;
+ if(Object.prototype.hasOwnProperty.call(ch,'crmStage')){const a=stageOf(c),b=stageOf({...c,...ch});if(a.id!==b.id){const order=stageList().map(x=>x.id);ch.crmStageHistory=[...(c.crmStageHistory||[]),{date:TODAY,at:new Date().toISOString(),from:a.id,fromName:a.name,to:b.id,toName:b.name,toBucket:b.bucket,forward:order.indexOf(b.id)>order.indexOf(a.id)}]}}
+ if(('next'in ch||'nextTime'in ch)&&((ch.next??c.next??'')!==(c.next||'')||(ch.nextTime??c.nextTime??'')!==(c.nextTime||''))){const next=ch.next??c.next??'';ch.crmAppointments=[...(c.crmAppointments||[]),{date:TODAY,at:new Date().toISOString(),next,nextTime:next?(ch.nextTime??c.nextTime??''):''}]}
+ Object.assign(c,ch);save(c);}
 function save(c){
   $('#saved').textContent='Đang lưu…';
   const p=col?col.doc(c.id).set(JSON.parse(JSON.stringify(c))):Promise.resolve();
@@ -1142,7 +1146,7 @@ det.addEventListener('submit',e=>{e.preventDefault();const f=e.target,fd=new For
   if(f.id==='addNav'){const nav=numV(fd.get('nav'));if(!isFinite(nav))return;const date=fd.get('date')||SESSION;patch(openId,{navs:[...(c.navs||[]).filter(x=>x.date!==date),{id:sid(),date,nav,note:String(fd.get('note')||'')}]});renderDetail();return}
   if(f.id==='addCash'){const amt=numV(fd.get('amt'));if(!(amt>0))return;patch(openId,{cash:[...(c.cash||[]),{id:sid(),kind:fd.get('kind'),amt,date:fd.get('date')||TODAY}]});renderDetail();return}
   if(f.id!=='addLog')return;
-  const ev={date:fd.get('date')||TODAY,ch:fd.get('ch'),text:String(fd.get('text')||'').trim(),at:new Date().toISOString()};if(!ev.text)return;
+  const ev={date:fd.get('date')||TODAY,ch:fd.get('ch'),result:fd.get('result')||'unknown',stageId:stageOf(c).id,stageName:stageOf(c).name,text:String(fd.get('text')||'').trim(),at:new Date().toISOString()};if(!ev.text)return;
   const ch={log:[...(c.log||[]),ev]};if(fd.get('next'))Object.assign(ch,appointmentPatch(fd.get('next'),fd.get('nextTime'),fd.get('nextReminder')));patch(openId,ch);renderDetail()});
 if(location.hash==='#so-cua-toi')setTimeout(()=>setView('mine'));
 window.addEventListener('hashchange',()=>{if(location.hash==='#so-cua-toi'){setView('mine');return}const h=location.hash.slice(1);if(h&&items.some(x=>x.id===h))openD(h);else if(!h&&openId)closeD()});
@@ -1426,33 +1430,148 @@ function ngSave(){clearTimeout(ngT);ngT=setTimeout(()=>{ngT=null;if(DBH&&ngData)
 const linkView=()=>isOther()&&!CTX.p;
 const RK={ngay:'Báo cáo ngày',tuan:'Báo cáo tuần',thang:'Báo cáo tháng'};
 function repRange(k,d){if(k==='ngay')return[d,d];if(k==='tuan'){const m=mondayOf(d);return[m,shiftD(m,6)]}const ym=d.slice(0,7),w=weeksOf(ym);return[ym+'-01',w[w.length-1].to]}
-async function repBuild(k,d){const[from,to]=repRange(k,d);const st=statOf({items,ledger},from,to);
-  const care=[];items.forEach(c=>(c.log||[]).forEach(e=>{if(e.date>=from&&e.date<=to)care.push([e.date,c.name||'',e.text||''])}));care.sort((a,b)=>a[0].localeCompare(b[0]));
-  const nk=items.filter(c=>(c.added||'')>=from&&(c.added||'')<=to).length;
-  let plan=[];if(k!=='thang'){const mons=[...new Set([mondayOf(from),mondayOf(to)])];for(const m of mons){let D=null;try{if(SBC){const r=await docsOf(ME,'',['daily']);const x=r.find(x=>x.id===m);D=x&&x.data}else if(m===ngWeek)D=ngData}catch(e){}
-    if(!D)continue;DAYS.forEach((dn,i)=>{const day=shiftD(m,i);if(day<from||day>to)return;const R=D.rows.filter(r=>(r.c[i]||[])[0]||(r.c[i]||[])[1]).map(r=>[r.t||r.g||'',r.h||'',(r.c[i]||[])[0]||'',(r.c[i]||[])[1]||'']);if(R.length||(D.note||[])[i])plan.push({day,rows:R,note:(D.note||[])[i]||''})})}}
-  return{k,from,to,ds:st.ds,nop:st.nop,rut:st.rut,nav:st.nav,cqg:st.cqg,nano:st.nano,kh:st.kh,nk,care:care.slice(-60),plan,target:+SET.target||0,name:SET.myName||MYMAIL||''}}
-function repHTML(r){const T=(h,b)=>`<div class="scroll"><table class="tbl stack"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`;
-  return`<div class="kv"><div><span>Doanh số trong kỳ</span><b>${money(r.ds)}</b></div><div><span>Khách mới</span><b>${r.nk}</b></div><div><span>Active</span><b>${r.cqg} CQG · ${r.nano} Nano</b></div><div><span>NAV nộp / rút</span><b>${money(r.nop)} / ${money(r.rut)}</b></div>${r.k==='thang'&&r.target?`<div><span>KPI tháng</span><b>${pct(r.ds/r.target)} của ${money(r.target)}</b></div>`:''}</div>
-  ${(r.plan||[]).map(p=>`<h4 class="qch">Kế hoạch ${vn(p.day)}</h4>${p.rows.length?T(['Việc','Khung giờ','Mục tiêu','Thực hiện'],p.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')):''}${p.note?`<p class="hint">Tự đánh giá: ${esc(p.note)}</p>`:''}`).join('')}
-  ${r.care&&r.care.length?`<h4 class="qch">Chăm khách (${r.care.length})</h4>`+T(['Ngày','Khách','Nội dung'],r.care.map(x=>`<tr><td>${vn(x[0]).slice(0,5)}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')):''}
-  ${r.msg?`<h4 class="qch">Ghi chú gửi quản lý</h4><p style="white-space:pre-line">${esc(r.msg)}</p>`:''}`}
-async function sendRep(){let k='ngay',d=TODAY,R=null;
-  const body=modal('Gửi báo cáo cho quản lý',`<p class="hint">Quản lý chỉ xem được báo cáo bạn gửi ở đây, cùng KPI và sổ khách. Kế hoạch ngày, việc và lương không chia sẻ.</p>
-   <div class="row"><label>Loại<select class="f" id="srK">${Object.entries(RK).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select></label><label>Ngày trong kỳ<input class="f" type="date" id="srD" value="${TODAY}"></label></div>
-   <div id="srP"><p class="hint">Đang tổng hợp…</p></div><label>Ghi chú gửi quản lý<textarea class="f" id="srM" rows="3" placeholder="Khó khăn, cần hỗ trợ gì…"></textarea></label>`,
-   [['Gửi báo cáo',async()=>{if(!R)return;const b=$('#impAct button');b.disabled=true;R.msg=$('#srM').value.trim();R.at=new Date().toISOString();try{await Promise.resolve(DBH.doc('sent/'+R.k+'-'+R.from).set(R));closeModal();toast('Đã gửi '+RK[R.k].toLowerCase()+' '+(R.k==='ngay'?vn(R.from):vn(R.from)+' – '+vn(R.to)))}catch(e){b.disabled=false;toast('Chưa gửi được, thử lại')}}]]);
-  const draw=async()=>{k=$('#srK').value;d=$('#srD').value||TODAY;R=null;$('#srP').innerHTML='<p class="hint">Đang tổng hợp…</p>';const r=await repBuild(k,d);R=r;$('#srP').innerHTML=`<p><b>${RK[k]} ${k==='ngay'?vn(r.from):vn(r.from)+' – '+vn(r.to)}</b></p>`+repHTML(r)};
-  body.querySelector('#srK').onchange=draw;body.querySelector('#srD').onchange=draw;draw()}
+/* ---------- báo cáo công việc độc lập với kế hoạch cá nhân ---------- */
+const CONTENT_FIELDS=[['filmed','Video đã quay'],['posted','Video đã đăng'],['articles','Bài viết đã đăng']];
+const CONTENT_DEFAULT=[['coffee','Kênh cà phê','Page cà phê'],['silver','Kênh bạc','Page bạc'],['commodity','Kênh hàng hoá','Page hàng hoá']];
+function contentChannels(){return (Array.isArray(SET.contentChannels)&&SET.contentChannels.length?SET.contentChannels:CONTENT_DEFAULT.map(([id,name,srcName])=>({id,name,srcName}))).map(c=>({...c}))}
+function channelSource(c){const L=sourceList(),v=L.find(s=>s.id===c.srcId)||L.find(s=>[s.name,...(s.aliases||[])].some(a=>normN(a)===normN(c.srcName)));return v?.name||c.srcName||''}
+function sourceNewCount(source,from,to){return source?items.filter(c=>reportIn(c.added,from,to)&&normN(sourceOf(c))===normN(source)).length:0}
+const reportIn=(d,from,to)=>!!d&&String(d)>=from&&String(d)<=to;
+const reportNum=v=>Math.max(0,Math.min(1000000,Math.floor(Number(v)||0)));
+function contentTotals(channels,days,from,to,sourceRows){
+ const rows=channels.map(c=>({id:c.id,name:c.name,source:channelSource(c),filmed:0,posted:0,articles:0,leads:0,active:true}));
+ for(const d of days){if(!reportIn(d.date,from,to))continue;for(const x of (Array.isArray(d.channels)?d.channels:[])){let r=rows.find(c=>c.id===x.id);if(!r){r={id:x.id,name:x.name||'Kênh cũ',source:'',filmed:0,posted:0,articles:0,leads:0,active:false};rows.push(r)}for(const [k] of CONTENT_FIELDS)r[k]+=reportNum(x[k])}}
+ const used=new Set();for(const r of rows){const key=normN(r.source);if(key&&!used.has(key)){r.leads=sourceRows.filter(x=>normN(x.name)===key).reduce((s,x)=>s+x.new,0);used.add(key)}}
+ return rows;
+}
+function reportMetrics(customers,from,to){
+ const w={new:0,touched:0,touches:0,connected:0,noAnswer:0,connectedCalls:0,noAnswerCalls:0,unknown:0,appointments:0,changed:0,advanced:0,opened:0,activated:0,consulted:0,guided:0,stages:[],sources:[],channels:[],daily:[]};
+ const sources=new Map(),channels=new Map(),stages=new Map(),days=new Map();
+ const day=d=>{if(!days.has(d))days.set(d,{date:d,new:0,touches:0,customers:new Set(),filmed:0,posted:0,articles:0});return days.get(d)};
+ for(const c of customers){
+  const src=sourceOf(c)||'Chưa rõ nguồn';if(!sources.has(src))sources.set(src,{name:src,new:0,touched:0,touches:0,advanced:0});const S=sources.get(src);
+  if(reportIn(c.added,from,to)){w.new++;S.new++;day(c.added).new++}
+  const logs=(c.log||[]).filter(e=>reportIn(e.date,from,to));
+  if(logs.length){w.touched++;w.touches+=logs.length;S.touched++;S.touches+=logs.length;
+   const ok=logs.filter(e=>e.result==='connected').length,no=logs.filter(e=>e.result==='no_answer').length;
+   if(ok)w.connected++;else if(no)w.noAnswer++;
+   w.connectedCalls+=ok;w.noAnswerCalls+=no;w.unknown+=logs.length-ok-no;
+   for(const e of logs){const d=day(e.date);d.touches++;d.customers.add(c.id);const label=e.ch||'Chưa ghi kênh';channels.set(label,(channels.get(label)||0)+1)}
+  }
+  if((c.crmAppointments||[]).some(e=>e.next&&reportIn(e.date,from,to)))w.appointments++;
+  const moves=(c.crmStageHistory||[]).filter(e=>reportIn(e.date,from,to));
+  if(moves.length){w.changed++;if(moves.some(e=>e.forward)){w.advanced++;S.advanced++}
+    if(moves.some(e=>/mo tai khoan/.test(normN(e.toName))))w.opened++;
+    if(moves.some(e=>e.toBucket==='active'))w.activated++;
+    if(moves.some(e=>/tu van/.test(normN(e.toName))))w.consulted++;
+    if(moves.some(e=>/thao tac|huong dan/.test(normN(e.toName))))w.guided++;
+    for(const e of moves){const key=e.toName||'Giai đoạn khác';if(!stages.has(key))stages.set(key,new Set());stages.get(key).add(c.id)}
+  }
+ }
+ w.sources=[...sources.values()].filter(x=>x.new||x.touched||x.advanced).sort((a,b)=>b.new-a.new||b.touched-a.touched);
+ w.channels=[...channels].map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n);
+ w.stages=[...stages].map(([name,ids])=>({name,n:ids.size}));
+ w.daily=[...days.values()].map(x=>({date:x.date,new:x.new,touches:x.touches,touched:x.customers.size,filmed:0,posted:0,articles:0})).sort((a,b)=>a.date.localeCompare(b.date));
+ return w;
+}
+async function readContentRange(from,to){if(!SBC||!ME||isOther())return [];const {data,error}=await SBC.from('docs').select('id,data').eq('user_id',ME).eq('coll','daily').gte('id','content-'+from).lte('id','content-'+to);if(error)throw error;return(data||[]).filter(r=>/^content-\d{4}-\d{2}-\d{2}$/.test(r.id)).map(r=>({date:r.id.slice(8),channels:r.data?.channels||[]}))}
+function combineReportDays(w,rows,from,to){const M=new Map(w.daily.map(x=>[x.date,{...x}]));for(let d=from;d<=to;d=shiftD(d,1)){if(!M.has(d))M.set(d,{date:d,new:0,touches:0,touched:0,filmed:0,posted:0,articles:0})}for(const d of rows){if(!M.has(d.date))continue;const x=M.get(d.date);for(const c of d.channels||[])for(const[k]of CONTENT_FIELDS)x[k]+=reportNum(c[k])}return[...M.values()].sort((a,b)=>a.date.localeCompare(b.date))}
+function contentsum(rows,k){return (rows||[]).reduce((s,x)=>s+(Number(x[k])||0),0)}
+function reportContentForm(day=TODAY,onDone=null){
+ if(ro()||isOther()||!SBC||!ME||!setDoc)return;
+ let channels=contentChannels(),active=channels[0]?.id,selected=day,ready=false,loading=0,saving=false,configDirty=false;const cache=new Map(),dirty=new Set();
+ const body=modal('Xây kênh nội dung',`<label>Ngày ghi nhận<input id="cntDate" class="f" type="date" value="${esc(selected)}" max="${TODAY}"></label><div id="cntEditor" style="margin-top:10px"></div><p class="hint">Số khách thu được lấy tự động từ khách mới trong Sổ khách hàng theo nguồn đã liên kết.</p>`,[['Lưu số liệu',async()=>{if(!ready||saving)return;
+   const names=channels.map(x=>normN(x.name)),sources=channels.map(x=>normN(channelSource(x))).filter(Boolean);
+   if(names.some(x=>!x)||new Set(names).size!==names.length){toast('Tên kênh không được trống hoặc trùng.');return}if(new Set(sources).size!==sources.length){toast('Một nguồn khách chỉ liên kết với một kênh.');return}
+   saving=true;const b=$('#impAct button');b.disabled=true;
+   try{if(configDirty){const ns={...SET,contentChannels:channels};await setDoc.set(ns);SET=ns;configDirty=false}
+     for(const d of [...dirty]){await docPut(ME,'','daily','content-'+d,{channels:cache.get(d)});dirty.delete(d)}
+     closeModal();toast('Đã lưu số liệu xây kênh');if(onDone)onDone();else if(R==='qt')renderQt();
+   }catch(e){toast('Chưa lưu được toàn bộ số liệu, thử lại');b.disabled=false}finally{saving=false}
+ }]]);
+ const editor=body.querySelector('#cntEditor'),date=body.querySelector('#cntDate');
+ const entry=()=>{const a=cache.get(selected);if(!a)return null;return a.find(x=>x.id===active)};
+ function draw(){if(!ready||!body.isConnected)return;const c=channels.find(x=>x.id===active)||channels[0];active=c.id;const x=entry()||{};
+   editor.innerHTML=`<div class="crm-funnel-sources" role="tablist" aria-label="Kênh nội dung">${channels.map(q=>`<button type="button" data-cnt-channel="${esc(q.id)}" aria-pressed="${q.id===active}"><span>${esc(q.name)}</span><b>${sourceNewCount(channelSource(q),selected,selected)}</b></button>`).join('')}<button type="button" data-cnt-add>+ Kênh</button></div>
+   <div class="grid" style="margin-top:10px"><label>Tên kênh<input class="f" data-cnt-name value="${esc(c.name)}"></label><label>Nguồn khách liên kết<select class="f" data-cnt-source>${sourceOptions(channelSource(c),false,true)}</select></label></div>
+   <div class="kv" style="margin-top:8px"><div><span>Khách thu được</span><b data-cnt-leads>${sourceNewCount(channelSource(c),selected,selected)}</b></div></div>
+   <div class="grid" style="margin-top:8px">${CONTENT_FIELDS.map(([k,label])=>`<label>${label}<input class="f" type="number" inputmode="numeric" min="0" max="1000000" step="1" data-cnt-metric="${k}" value="${reportNum(x[k])}"></label>`).join('')}</div>`;
+ }
+ async function load(d){selected=d;const token=++loading;ready=false;editor.innerHTML='<p class="hint">Đang tải số liệu…</p>';if(!cache.has(d)){try{const a=await readContentRange(d,d);cache.set(d,a[0]?.channels||[])}catch(e){if(token===loading)editor.innerHTML='<p class="neg">Không tải được số liệu ngày này. Đổi ngày hoặc mở lại để thử.</p>';return}}if(token!==loading)return;ready=true;draw()}
+ body.addEventListener('click',e=>{const t=e.target.closest('[data-cnt-channel]');if(t&&ready){active=t.dataset.cntChannel;draw();return}if(e.target.closest('[data-cnt-add]')&&ready){const id=uid();channels.push({id,name:'Kênh mới '+(channels.length+1),srcId:'',srcName:''});active=id;configDirty=true;draw();editor.querySelector('[data-cnt-name]')?.select()}});
+ editor.addEventListener('input',e=>{const t=e.target,c=channels.find(x=>x.id===active);if(!ready||!c)return;if(t.hasAttribute('data-cnt-name')){c.name=t.value;configDirty=true;const b=[...editor.querySelectorAll('[data-cnt-channel]')].find(x=>x.dataset.cntChannel===active);if(b)b.querySelector('span').textContent=t.value;return}if(t.dataset.cntMetric){let x=entry();if(!x){x={id:c.id,name:c.name};cache.get(selected).push(x)}x.name=c.name;x[t.dataset.cntMetric]=reportNum(t.value);dirty.add(selected)}});
+ editor.addEventListener('change',e=>{const c=channels.find(x=>x.id===active);if(e.target.hasAttribute('data-cnt-source')&&c){const name=e.target.value;c.srcId=sourceList().find(x=>x.name===name)?.id||'';c.srcName=name;configDirty=true;draw()}});
+ date.onchange=()=>{if(date.value)load(date.value)};load(selected)
+}
+
+async function repBuild(k,d){
+ const[from,to]=repRange(k,d),[pf,pt]=repRange(k,shiftD(from,-1));const st=statOf({items,ledger},from,to),previous=statOf({items,ledger},pf,pt);
+ const work=reportMetrics(items,from,to),before=reportMetrics(items,pf,pt),rows=await readContentRange(pf,to),channels=contentChannels();
+ const content=contentTotals(channels,rows,from,to,work.sources),prevContent=contentTotals(channels,rows,pf,pt,before.sources);
+ work.daily=combineReportDays(work,rows,from,to);
+ const care=[];items.forEach(c=>(c.log||[]).forEach(e=>{if(reportIn(e.date,from,to))care.push([e.date,c.name||'',e.text||''])}));care.sort((a,b)=>a[0].localeCompare(b[0]));
+ return{k,from,to,ds:st.ds,nop:st.nop,rut:st.rut,nav:st.nav,cqg:st.cqg,nano:st.nano,kh:st.kh,nk:work.new,work,content,previous:{from:pf,to:pt,ds:previous.ds,work:before,content:prevContent},care:care.slice(-60),careCount:care.length,target:+SET.target||0,name:SET.myName||MYMAIL||'',reportVersion:2}
+}
+function reportWorkRows(w){return [['Khách mới',w.new],['Khách có tương tác ghi nhận',w.touched],['Lượt tương tác',w.touches],['Khách kết nối thành công',w.connected],['Khách chưa kết nối',w.noAnswer],['Lượt kết nối thành công',w.connectedCalls],['Lượt chưa kết nối',w.noAnswerCalls],['Lượt chưa ghi kết quả',w.unknown],['Khách được đặt hẹn',w.appointments],['Khách đổi giai đoạn',w.changed],['Khách tiến giai đoạn',w.advanced],['Chuyển tư vấn thị trường',w.consulted],['Chuyển hướng dẫn thao tác',w.guided],['Chuyển mở tài khoản',w.opened],['Chuyển đang giao dịch',w.activated]]}
+function reportCompareRows(r){const p=r.previous;if(!p||!r.work)return[];return [['Khách mới',p.work.new,r.work.new],['Khách có tương tác',p.work.touched,r.work.touched],['Lượt tương tác',p.work.touches,r.work.touches],['Chuyển mở tài khoản',p.work.opened,r.work.opened],['Chuyển đang giao dịch',p.work.activated,r.work.activated],...CONTENT_FIELDS.map(([id,label])=>[label,contentsum(p.content,id),contentsum(r.content,id)]),['Doanh số (đ)',Math.round(p.ds||0),Math.round(r.ds||0)]]}
+function repHTML(r){
+ const T=(h,rows)=>`<div class="scroll"><table class="tbl stack"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const K=rows=>`<div class="kv">${rows.map(([label,value])=>`<div><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>`;
+ return K([['Doanh số trong kỳ',money(r.ds)],['Khách mới',r.nk],['Active hiện tại',(r.cqg||0)+' CQG · '+(r.nano||0)+' Nano'],['NAV nộp / rút',money(r.nop)+' / '+money(r.rut)],...(r.k==='thang'&&r.target?[['KPI tháng',pct(r.ds/r.target)+' của '+money(r.target)]]:[])])+
+ (r.work?`<h4 class="qch">Hoạt động khách hàng</h4>${K(reportWorkRows(r.work).filter(([k])=>!['Khách mới','Lượt kết nối thành công','Lượt chưa kết nối'].includes(k)))}<p class="hint">Số khách không trùng trong kỳ. Kết quả, chuyển giai đoạn và hẹn mới được thống kê từ các lần ghi nhận có dữ liệu; lịch sử cũ không suy đoán.</p>
+ <details class="mfold"><summary>Chi tiết theo kênh liên hệ và giai đoạn</summary>${r.work.channels.length?T(['Kênh liên hệ','Lượt tương tác'],r.work.channels.map(x=>[x.name,x.n])):''}${r.work.stages.length?T(['Chuyển đến giai đoạn','Số khách'],r.work.stages.map(x=>[x.name,x.n])):''}</details>
+ <h4 class="qch">Hiệu quả theo nguồn khách</h4>${T(['Nguồn','Khách mới','KH tương tác','Lượt liên hệ','KH tiến giai đoạn'],r.work.sources.map(x=>[x.name,x.new,x.touched,x.touches,x.advanced]))}
+ <h4 class="qch">Xây kênh nội dung</h4>${T(['Kênh','Video quay','Video đăng','Bài viết','Khách thu được'],[...(r.content||[]).map(x=>[x.name,x.filmed,x.posted,x.articles,x.leads]),['Tổng',...['filmed','posted','articles','leads'].map(k=>contentsum(r.content,k))]])}
+ ${r.k!=='ngay'?`<details class="mfold"><summary>Hoạt động theo từng ngày</summary>${T(['Ngày','Khách mới','KH tương tác','Lượt','Quay','Đăng','Bài viết'],r.work.daily.map(x=>[vn(x.date).slice(0,5),x.new,x.touched,x.touches,x.filmed,x.posted,x.articles]))}</details><h4 class="qch">So sánh với kỳ trước</h4>${T(['Chỉ tiêu','Kỳ trước','Kỳ này'],reportCompareRows(r))}`:''}`:'')+
+ // Reports sent under the old format retain their originally shared snapshot.
+ (!r.reportVersion?(r.plan||[]).map(p=>`<h4 class="qch">Kế hoạch ${vn(p.day)}</h4>${p.rows.length?T(['Việc','Khung giờ','Mục tiêu','Thực hiện'],p.rows):''}${p.note?`<p class="hint">Tự đánh giá: ${esc(p.note)}</p>`:''}`).join(''):'')+
+ (r.care?.length?`<details class="mfold"><summary>Chi tiết chăm khách (${r.care.length}${r.careCount>r.care.length?' / '+r.careCount:''})</summary>${T(['Ngày','Khách','Nội dung'],r.care.map(x=>[vn(x[0]).slice(0,5),x[1],x[2]]))}</details>`:'')+
+ [['Công việc khác đã hoàn thành',r.completed],['Kết quả nổi bật',r.highlights],['Khó khăn / hỗ trợ',r.blockers],['Mục tiêu kỳ tiếp theo',r.nextPlan],['Ghi chú gửi quản lý',r.msg]].filter(x=>x[1]).map(([k,v])=>`<h4 class="qch">${k}</h4><p style="white-space:pre-line">${esc(v)}</p>`).join('')
+}
+function reportExportRows(r){return [['BÁO CÁO CÔNG VIỆC',r.name||''],['Kỳ',RK[r.k],r.from,r.to],[],['Chỉ tiêu','Số lượng'],['Doanh số (đ)',Math.round(r.ds||0)],['NAV nộp (đ)',r.nop||0],['NAV rút (đ)',r.rut||0],['Active CQG hiện tại',r.cqg||0],['Active Nano hiện tại',r.nano||0],...(r.work?reportWorkRows(r.work):[['Khách mới',r.nk||0]]),[],...CONTENT_FIELDS.map(([id,label])=>[label,contentsum(r.content,id)]),['Khách thu từ kênh',contentsum(r.content,'leads')],[],['Công việc khác đã hoàn thành',r.completed||''],['Kết quả nổi bật',r.highlights||''],['Khó khăn / hỗ trợ',r.blockers||''],['Mục tiêu kỳ tiếp theo',r.nextPlan||''],['Ghi chú',r.msg||'']]}
+async function exportQuickReport(r){const sheets=[['Tổng hợp',reportExportRows(r),[34,62,15,15]],['Theo nguồn',[['Nguồn','Khách mới','KH tương tác','Lượt','KH tiến giai đoạn'],...(r.work?.sources||[]).map(x=>[x.name,x.new,x.touched,x.touches,x.advanced])],[28,15,17,15,20]],['Xây kênh',[['Kênh','Nguồn','Video quay','Video đăng','Bài viết','Khách thu được'],...(r.content||[]).map(x=>[x.name,x.source,x.filmed,x.posted,x.articles,x.leads])],[25,25,15,15,15,18]]];
+ if(r.k!=='ngay'&&r.work){sheets.push(['Theo ngày',[['Ngày','KH mới','KH tương tác','Lượt','Video quay','Video đăng','Bài viết'],...r.work.daily.map(x=>[x.date,x.new,x.touched,x.touches,x.filmed,x.posted,x.articles])],[15,15,18,15,15,15,15]],['So kỳ trước',[['Chỉ tiêu','Kỳ trước','Kỳ này'],...reportCompareRows(r)],[35,18,18]])}
+ if(r.care?.length)sheets.push(['Chi tiết chăm',[['Ngày','Khách','Nội dung'],...r.care],[13,24,65]]);
+ await xlsxOut('bao-cao-'+r.k+'-'+r.from+'.xlsx',sheets)
+}
+function reportText(r){return [RK[r.k].toUpperCase()+' '+(r.from===r.to?vn(r.from):vn(r.from)+' – '+vn(r.to)),r.name||'','Doanh số: '+money(r.ds)+' đ','',...reportWorkRows(r.work).filter(([k])=>!k.startsWith('Lượt kết nối')&&!k.startsWith('Lượt chưa')).map(([k,n])=>k+': '+n),'','XÂY KÊNH NỘI DUNG',...(r.content||[]).map(x=>x.name+': '+x.filmed+' video quay · '+x.posted+' video đăng · '+x.articles+' bài viết · '+x.leads+' khách'),'',...(r.work.sources||[]).map(x=>x.name+': '+x.new+' khách mới · '+x.touched+' KH tương tác'),r.completed?'CÔNG VIỆC KHÁC ĐÃ HOÀN THÀNH\n'+r.completed:'','Kết quả nổi bật: '+(r.highlights||'—'),'Khó khăn / hỗ trợ: '+(r.blockers||'—'),'Mục tiêu kỳ tới: '+(r.nextPlan||'—'),r.msg?'Ghi chú: '+r.msg:'',...(r.care?.length?['','CHI TIẾT CHĂM KHÁCH',...r.care.map(x=>x.join(' · '))]:[])].filter(x=>x!==undefined).join('\n')}
+async function sendRep(initial={}){
+ if(ro()||isOther()||!ME)return;let k=initial.k||'ngay',d=initial.d||TODAY,current=null,version=0,sending=false;
+ const body=modal('Báo cáo công việc nhanh',`<p class="hint">Chỉ số liệu công việc và nội dung bạn chọn gửi. Kế hoạch, việc riêng và lương không được đưa vào báo cáo này.</p>
+ <div class="row"><label>Loại<select class="f" id="srK">${Object.entries(RK).map(([a,b])=>`<option value="${a}"${a===k?' selected':''}>${b}</option>`).join('')}</select></label><label>Ngày trong kỳ<input class="f" type="date" id="srD" value="${esc(d)}"></label></div>
+ <div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="srContent">Nhập số liệu xây kênh</button></div><div id="srP"><p class="hint">Đang tổng hợp…</p></div>
+ <label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="srCare" type="checkbox" ${initial.shareCare?'checked':''}> Kèm chi tiết nhật ký chăm khách</label>
+ <label>Công việc khác đã hoàn thành<textarea class="f" id="srCompleted" rows="3" placeholder="Mỗi việc một dòng, ví dụ: soạn bản tin thị trường, hỗ trợ khách, chuẩn bị tài liệu…">${esc(initial.completed||'')}</textarea></label>
+ <button type="button" id="srPickDone" class="btn ghost" style="margin:6px 0">Chọn từ các việc đã hoàn thành</button><div id="srDoneList" hidden style="border:1px solid #dce5df;border-radius:10px;padding:10px"></div>
+ <label>Kết quả nổi bật<textarea class="f" id="srHighlights" rows="2">${esc(initial.highlights||'')}</textarea></label>
+ <label>Khó khăn / đề xuất hỗ trợ<textarea class="f" id="srBlockers" rows="2">${esc(initial.blockers||'')}</textarea></label>
+ <label>Mục tiêu kỳ tiếp theo<textarea class="f" id="srNextPlan" rows="2">${esc(initial.nextPlan||'')}</textarea></label>
+ <label>Ghi chú khác<textarea class="f" id="srM" rows="2">${esc(initial.msg||'')}</textarea></label>`,
+ [['Gửi báo cáo',async()=>{const r=snapshot();if(!r||sending)return;sending=true;const b=$('#impAct button');b.disabled=true;r.at=new Date().toISOString();try{await DBH.doc('sent/'+r.k+'-'+r.from).set(r);closeModal();SENT=null;if(R==='qt')renderRpt();else if(R==='ngay')renderNgay();toast('Đã gửi '+RK[r.k].toLowerCase())}catch(e){toast('Chưa gửi được, thử lại');b.disabled=false}finally{sending=false}}],
+ ['Xuất Excel',async()=>{const r=snapshot();if(!r)return;try{await exportQuickReport(r);toast('Đã xuất báo cáo công việc')}catch(e){toast('Chưa xuất được báo cáo, thử lại')}},'ghost'],
+ ['Sao chép',async()=>{const r=snapshot();if(!r)return;try{await navigator.clipboard.writeText(reportText(r));toast('Đã sao chép báo cáo')}catch(e){toast('Chưa sao chép được, hãy xuất Excel')}},'ghost']]);
+ const q=s=>body.querySelector(s);
+ function inputs(){return{k:q('#srK').value,d:q('#srD').value||TODAY,shareCare:q('#srCare').checked,completed:q('#srCompleted').value.trim(),highlights:q('#srHighlights').value.trim(),blockers:q('#srBlockers').value.trim(),nextPlan:q('#srNextPlan').value.trim(),msg:q('#srM').value.trim()}}
+ function snapshot(){if(!current){toast('Chờ tổng hợp số liệu trước');return null}const n=inputs();return{...current,shareCare:n.shareCare,care:n.shareCare?current.care:[],completed:n.completed,highlights:n.highlights,blockers:n.blockers,nextPlan:n.nextPlan,msg:n.msg}}
+ function preview(){if(!current)return;const n=inputs();q('#srP').innerHTML=`<p><b>${RK[current.k]} ${current.k==='ngay'?vn(current.from):vn(current.from)+' – '+vn(current.to)}</b></p>`+repHTML({...current,care:n.shareCare?current.care:[]})}
+ async function draw(){const n=inputs(),token=++version;current=null;q('#srP').innerHTML='<p class="hint">Đang tổng hợp…</p>';try{const r=await repBuild(n.k,n.d);if(token!==version||!body.isConnected)return;current=r;preview()}catch(e){if(token===version&&body.isConnected)q('#srP').innerHTML='<p class="neg">Chưa tải đủ số liệu, hãy đổi ngày hoặc mở lại báo cáo.</p>'}}
+ async function pickDone(){const box=q('#srDoneList');if(!box.hidden){box.hidden=true;return}const n=inputs(),[from,to]=repRange(n.k,n.d);box.hidden=false;box.innerHTML='<p class="hint">Đang đọc các việc đã hoàn thành…</p>';try{const {data,error}=await SBC.from('docs').select('id,data').eq('user_id',ME).eq('coll','daily').gte('id','todo-'+from).lte('id','todo-'+to);if(error)throw error;const rows=(data||[]).flatMap(r=>(r.data?.items||[]).filter(x=>x.done&&x.t).map(x=>({date:r.id.slice(5),title:x.t}))).sort((a,b)=>a.date.localeCompare(b.date));if(!body.isConnected||box.hidden)return;if(!rows.length){box.innerHTML='<p class="hint">Chưa có việc đánh dấu hoàn thành trong kỳ.</p>';return}
+ box.innerHTML='<p class="hint">Chỉ những việc bạn tích và bấm thêm mới đưa vào báo cáo. Không chia sẻ ghi chú riêng.</p>'+rows.map((x,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:5px 0"><input type="checkbox" data-pick-done="${i}"><span>${esc(x.title)} <small style="color:var(--mut)">(${vn(x.date).slice(0,5)})</small></span></label>`).join('')+'<button type="button" class="btn ghost" id="srAddDone">Thêm việc đã chọn</button>';
+ box.querySelector('#srAddDone').onclick=()=>{const a=q('#srCompleted'),lines=[...box.querySelectorAll('[data-pick-done]:checked')].map(t=>rows[+t.dataset.pickDone].title);const unique=[...new Set([...a.value.split('\n').map(x=>x.trim()).filter(Boolean),...lines])];a.value=unique.join('\n');box.hidden=true};
+ }catch(e){if(body.isConnected)box.innerHTML='<p class="neg">Chưa đọc được danh sách việc. Bạn vẫn có thể nhập tay.</p>'}}
+ function changePeriod(){q('#srDoneList').hidden=true;draw()}
+ q('#srPickDone').onclick=pickDone;q('#srK').onchange=changePeriod;q('#srD').onchange=changePeriod;q('#srCare').onchange=preview;q('#srContent').onclick=()=>{const n=inputs();reportContentForm(n.d,()=>sendRep(n))};draw()
+}
+
 let SENT=null;
 async function sentLoad(){try{const r=await docsOf(OWNER,'',['sent']);SENT=r.map(x=>({...x.data,id:x.id})).sort((a,b)=>String(b.at).localeCompare(String(a.at)))}catch(e){SENT=[]}if(R==='sep')renderSep();else if(R==='qt'&&qtTab==='viec')renderRpt();else renderNgay()}
 function sentView(el){if(SENT===null){el.innerHTML='<p class="hint">Đang tải báo cáo…</p>';sentLoad();return}
   el.innerHTML=`<div class="qhead"><div><h2 class="h2b">Báo cáo đã gửi</h2><p class="sub">Chỉ những báo cáo ${esc(CTX.ten||'nhân viên')} tự bấm gửi. Kế hoạch ngày, việc và lương không chia sẻ.</p></div></div>
   ${SENT.length?SENT.map((r,i)=>`<details class="mfold"${i?'':' open'}><summary>${RK[r.k]||'Báo cáo'} ${r.k==='ngay'?vn(r.from):vn(r.from)+' – '+vn(r.to)} <span class="hint" style="margin:0 0 0 8px">gửi ${vn(String(r.at).slice(0,10))}</span></summary>${repHTML(r)}</details>`).join(''):'<p class="hint">Chưa có báo cáo nào được gửi.</p>'}`}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sendrep]')){e.preventDefault();sendRep()}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sendrep]')){e.preventDefault();sendRep()}else if(e.target.closest&&e.target.closest('[data-content-entry]')){e.preventDefault();reportContentForm(TD.day||TODAY)}});
 function renderNgay(){const el=$('#ngay');if(!el||el.hidden)return;if(linkView()){sentView(el);return}const D=ngData||blankDaily();const days=ngDay==='all'?[0,1,2,3,4]:[ngDay];const ro=document.body.classList.contains('ro');
   const inp=(p,v,cls)=>`<input class="ci${cls?' '+cls:''}" data-ng="${p}" value="${esc(v)}"${ro?' readonly':''}>`;
-  el.innerHTML=`<div class="qhead"><div><h2 class="h2b">Kế hoạch ngày</h2><p class="sub">Mục tiêu và thực hiện theo khung giờ, Thứ 2 đến Thứ 6.</p></div><span class="saved" id="ngSaved"></span></div>
+  el.innerHTML=`<div class="qhead"><div><h2 class="h2b">Kế hoạch ngày cá nhân</h2><p class="sub">Mục tiêu và thực hiện theo khung giờ, Thứ 2 đến Thứ 6. Riêng tư, không tự đưa vào báo cáo sếp.</p></div><span class="saved" id="ngSaved"></span></div>
   <div class="ngnav"><button class="mini" type="button" data-ngw="-7">◀</button><b>Tuần ${vn(ngWeek)} – ${vn(shiftD(ngWeek,4))}</b><button class="mini" type="button" data-ngw="7">▶</button>${ngWeek!==mondayOf(TODAY)?'<button class="mini" type="button" data-ngw="0">Tuần này</button>':''}</div>
   <div class="tabs" style="margin:10px 0">${DAYS.map((d,i)=>`<button class="tab" type="button" data-ngd="${i}" aria-pressed="${ngDay===i}">${d} · ${vn(shiftD(ngWeek,i)).slice(0,5)}</button>`).join('')}<button class="tab" type="button" data-ngd="all" aria-pressed="${ngDay==='all'}">Cả tuần</button></div>
   ${ro?'':`<div class="ngtools"><button class="btn ghost" type="button" id="ngAdd">+ Thêm dòng</button><button class="btn ghost" type="button" id="ngCopy">Chép kế hoạch tuần trước</button><button class="btn ghost" type="button" id="ngImp">Tải file mục tiêu CV đầu ngày</button>${isOther()?'':'<button class="btn" type="button" data-sendrep>Gửi báo cáo cho quản lý</button>'}</div>`}
@@ -1933,7 +2052,7 @@ function parseStage(v,fallback='1'){const z=normN(v);if(!z)return stageList().fi
  return L.find(x=>x.id===k)?.id||L.find(x=>x.id===fallback)?.id||L[0].id}
 function parsePot(v,fallback='cold'){const z=normN(v),L=potList();return (L.find(x=>x.id===v||normN(x.name)===z)||L.find(x=>x.color===(z?(/nong|rat tiem nang|tiem nang nhat/.test(z)?'red':/nguoi|it tiem|khong tiem|chua xac|ngung|thap/.test(z)?'gray':'yellow'):'none'))||L.find(x=>x.id===fallback)||L[0]).id}
 function parseGroup(v){const z=normN(v);return TEP.find(g=>normN(g)===z||normN(g.split(' – ')[0])===z)||''}
-function makeCustomer(d){const c={id:uid(),created:Date.now(),added:TODAY,group:'cham',name:d.name||d.phone||'',phone:d.phone||'',email:d.email||'',log:[],...appointmentPatch(d.next,d.nextTime,d.nextReminder),memo:d.memo||'',initialNeed:d.initialNeed||'',tep:d.tep||'',...sourcePatch(d.source)};Object.assign(c,stagePatch(c,d.stage||parseStage('1')),potPatch(d.pot||parsePot('')));return c}
+function makeCustomer(d){const c={id:uid(),created:Date.now(),added:TODAY,group:'cham',name:d.name||d.phone||'',phone:d.phone||'',email:d.email||'',log:[],...appointmentPatch(d.next,d.nextTime,d.nextReminder),memo:d.memo||'',initialNeed:d.initialNeed||'',tep:d.tep||'',...sourcePatch(d.source)};Object.assign(c,stagePatch(c,d.stage||parseStage('1')),potPatch(d.pot||parsePot('')));if(c.next)c.crmAppointments=[{date:TODAY,at:new Date().toISOString(),next:c.next,nextTime:c.nextTime||''}];return c}
 
 const isoAdd=(d,n)=>{const x=new Date((d||TODAY)+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)};
 const dowVN=d=>['CN','T2','T3','T4','T5','T6','T7'][new Date(d+'T12:00:00').getDay()];
@@ -2121,14 +2240,14 @@ function renderRpt(){const el=$('#rptSlot');if(!el)return;if(ro()||isOther()){el
   const seps=(LK.rows||[]).filter(l=>l.status==='active'&&l.kind==='sep'&&l.staff_id===ME);
   if(SENT===null){el.innerHTML='<section class="card2"><h3 style="margin:0">Gửi báo cáo cho người quản lý</h3><p class="hint" style="margin:6px 0 0">Đang tải…</p></section>';sentLoad();return}
   el.innerHTML=`<section class="card2"><h3 style="margin:0 0 4px">Gửi báo cáo cho người quản lý</h3>
-  <p class="hint" style="margin:0 0 10px">${seps.length?'Người nhận: '+seps.map(l=>esc(l.manager_email||'sếp')).join(', ')+'. ':'Chưa liên kết với sếp nào — vào Phòng ban · Liên kết để mời. '}Chỉ báo cáo bạn tự bấm gửi mới được chia sẻ.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:${SENT.length?'12px':'0'}"><button type="button" class="btn" data-sendrep>Gửi báo cáo</button><button type="button" class="btn ghost" data-goqt="pb">Phòng ban · Liên kết</button></div>
+  <p class="hint" style="margin:0 0 10px">${seps.length?'Người nhận: '+seps.map(l=>esc(l.manager_email||'sếp')).join(', ')+'. ':'Chưa liên kết với sếp nào — vào Phòng ban · Liên kết để mời. '}Chỉ báo cáo bạn tự bấm gửi mới được chia sẻ. Kế hoạch cá nhân không nằm trong báo cáo nhanh.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:${SENT.length?'12px':'0'}"><button type="button" class="btn" data-sendrep>Báo cáo nhanh / gửi sếp</button><button type="button" class="btn ghost" data-content-entry>Nhập số liệu xây kênh</button><button type="button" class="btn ghost" data-goqt="pb">Phòng ban · Liên kết</button></div>
   ${SENT.length?`<p class="lklb" style="margin:0 0 8px">ĐÃ GỬI</p>${SENT.slice(0,6).map(r=>`<div class="lkr"><div style="flex:1;min-width:0"><b>${esc(RK[r.k]||'Báo cáo')} ${r.k==='ngay'?vn(r.from):vn(r.from)+' – '+vn(r.to)}</b><span>gửi ${vn(String(r.at).slice(0,10))} ${String(r.at).slice(11,16)}${r.msg?' · có ghi chú':''}</span></div>
    <button type="button" class="mini" data-rptre="${esc(r.id)}">Gửi lại</button><button type="button" class="mini" data-rptdel="${esc(r.id)}">Thu hồi</button></div>`).join('')}`:''}
   <p class="hint" style="margin:10px 0 0">Gửi xong vẫn sửa được: sửa kế hoạch hay số liệu rồi bấm <b>Gửi lại</b> là sếp thấy bản mới. <b>Thu hồi</b> thì sếp không còn thấy báo cáo đó nữa.</p></section>`}
 async function rptRe(id){const r=(SENT||[]).find(x=>x.id===id);if(!r)return;
-  const nw=await repBuild(r.k,r.from);nw.msg=r.msg||'';nw.at=new Date().toISOString();
-  try{await Promise.resolve(DBH.doc('sent/'+id).set(nw));SENT=null;renderRpt();toast('Đã gửi lại báo cáo.')}catch(e){toast('Chưa gửi lại được, thử lại giúp em.')}}
+  try{const nw=await repBuild(r.k,r.from);for(const k of ['msg','completed','highlights','blockers','nextPlan'])nw[k]=r[k]||'';nw.shareCare=r.shareCare??!!r.care?.length;if(!nw.shareCare)nw.care=[];nw.at=new Date().toISOString();
+    await Promise.resolve(DBH.doc('sent/'+id).set(nw));SENT=null;renderRpt();toast('Đã gửi lại báo cáo.')}catch(e){toast('Chưa gửi lại được, thử lại giúp em.')}}
 function rptDel(id){modal('Thu hồi báo cáo?','<p>Thu hồi xong sếp không còn thấy báo cáo này. Bạn gửi lại lúc nào cũng được.</p>',
   [['Thu hồi',async()=>{try{await docDel(OWNER,'','sent',id)}catch(e){}closeModal();SENT=null;renderRpt();toast('Đã thu hồi báo cáo.')}]])}
 function rerWeek(){const b=$('#wkBox');if(b){const o=$('#wkRep');TD.wkOpen=o?o.open:TD.wkOpen;b.innerHTML=renderWeek()}}
@@ -2188,12 +2307,12 @@ function henForm(id){if(ro())return;const c=items.find(x=>x.id===id);if(!c)retur
  const f=body.querySelector('form');const put=(d,t,r)=>{const ch=appointmentPatch(d,t,r);patch(id,ch);closeModal();render();toast(d?'Đã đặt hẹn '+vn(d)+(ch.nextTime?' · '+ch.nextTime:''):'Đã bỏ hẹn')};
  f.onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(f));put(data.next,data.nextTime,data.nextReminder)};body.addEventListener('click',e=>{const b=e.target.closest('[data-hn]');if(b){f.querySelector('[name=next]').value=b.dataset.hn;syncAppointmentReminder(f);f.querySelector('[name=nextTime]').focus()}if(e.target.closest('[data-hen-clear]'))put('','')})}
 function chamForm(id){if(ro())return;const c=items.find(x=>x.id===id);if(!c)return;
- const body=modal('Đã chăm: '+(c.name||''),`<form class="cf" id="cfF"><label>Nội dung trao đổi<textarea name="text" rows="4" required></textarea></label><label>Kênh<select name="ch">${CH.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label><label>Giai đoạn<select name="stage">${stageOptions(stageOf(c).id)}</select></label><label>Tiềm năng<select name="pot">${potOptions(potOf(c).id)}</select></label><div><div style="font-size:13px;color:var(--mut);margin-bottom:6px">Hẹn chăm lại</div><div class="opts" id="cfNx">${[[1,'Mai'],[3,'3 ngày'],[7,'1 tuần'],['x','Chọn ngày'],['0','Không hẹn']].map(([k,n])=>`<button type="button" data-cfn="${k}" aria-pressed="${k===3}">${n}</button>`).join('')}</div></div><div data-cf-appointment style="display:grid;gap:10px"><label>Ngày hẹn<input type="date" name="next" value="${isoAdd(TODAY,3)}"></label><label>Giờ hẹn (tuỳ chọn)<input type="time" name="nextTime"></label>${reminderField()}</div></form>`,[['Lưu',()=>body.querySelector('form').requestSubmit()]]);
+ const body=modal('Đã chăm: '+(c.name||''),`<form class="cf" id="cfF"><label>Nội dung trao đổi<textarea name="text" rows="4" required></textarea></label><label>Kênh<select name="ch">${CH.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>${contactResultHTML()}<label>Giai đoạn<select name="stage">${stageOptions(stageOf(c).id)}</select></label><label>Tiềm năng<select name="pot">${potOptions(potOf(c).id)}</select></label><div><div style="font-size:13px;color:var(--mut);margin-bottom:6px">Hẹn chăm lại</div><div class="opts" id="cfNx">${[[1,'Mai'],[3,'3 ngày'],[7,'1 tuần'],['x','Chọn ngày'],['0','Không hẹn']].map(([k,n])=>`<button type="button" data-cfn="${k}" aria-pressed="${k===3}">${n}</button>`).join('')}</div></div><div data-cf-appointment style="display:grid;gap:10px"><label>Ngày hẹn<input type="date" name="next" value="${isoAdd(TODAY,3)}"></label><label>Giờ hẹn (tuỳ chọn)<input type="time" name="nextTime"></label>${reminderField()}</div></form>`,[['Lưu',()=>body.querySelector('form').requestSubmit()]]);
  const f=body.querySelector('form'),date=f.elements.next,time=f.elements.nextTime,fields=f.querySelector('[data-cf-appointment]');
  const selectMode=k=>{f.querySelectorAll('[data-cfn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cfn===k)));const off=k==='0';fields.style.display=off?'none':'grid';date.disabled=time.disabled=off;if(off){date.value='';time.value=''}else if(k!=='x'){date.value=isoAdd(TODAY,+k)}else if(!date.value){date.value=TODAY}syncAppointmentReminder(f)};
  f.addEventListener('click',e=>{const b=e.target.closest('[data-cfn]');if(b){selectMode(b.dataset.cfn);if(b.dataset.cfn==='x')date.focus()}});
  date.addEventListener('change',()=>{f.querySelectorAll('[data-cfn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cfn==='x')))});
- f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.text.trim())return;const ev={date:TODAY,ch:d.ch,text:d.text.trim(),at:new Date().toISOString()};patch(id,{...stagePatch(c,d.stage),...potPatch(d.pot),...appointmentPatch(d.next,d.nextTime,d.nextReminder),log:[...(c.log||[]),ev]});closeModal();render();toast('Đã lưu lần chăm '+c.name)};body.querySelector('textarea').focus()}
+ f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.text.trim())return;const ev={date:TODAY,ch:d.ch,result:d.result||'unknown',stageId:d.stage,stageName:stageList().find(x=>x.id===d.stage)?.name||'',text:d.text.trim(),at:new Date().toISOString()};patch(id,{...stagePatch(c,d.stage),...potPatch(d.pot),...appointmentPatch(d.next,d.nextTime,d.nextReminder),log:[...(c.log||[]),ev]});closeModal();render();toast('Đã lưu lần chăm '+c.name)};body.querySelector('textarea').focus()}
 
 /* ---------- khách đang active ---------- */
 function sessionsInMonth(ym){const[y,m]=ym.split('-').map(Number);const hol=listOf(SET.holidays);let n=0;for(let d=1;d<=new Date(y,m,0).getDate();d++){const k=y+'-'+pad(m)+'-'+pad(d);const w=new Date(y,m-1,d).getDay();if(w&&w<6&&!hol.includes(k))n++}return n}
