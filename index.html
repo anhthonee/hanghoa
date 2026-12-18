@@ -698,6 +698,7 @@ h3{font-size:14px;font-weight:600;color:var(--sky);margin:28px 0 10px}
 <div id="auth" hidden role="dialog" aria-modal="true" aria-label="Đăng nhập"><form class="box" id="authForm">
   <div class="abrand"><img id="authLogo" alt="" width="64" height="64"><h2>THỰC CHIẾN HÀNG HOÁ</h2></div>
   <div class="sw"><button type="button" class="mbtn" data-am="in" aria-pressed="true">Đăng nhập</button><button type="button" class="mbtn" data-am="up" aria-pressed="false">Đăng ký</button><button type="button" class="mbtn" data-am="forgot" aria-pressed="false">Quên mật khẩu</button></div>
+  <label id="nmL" hidden>Họ và tên<input class="f" type="text" name="nm" autocomplete="name" placeholder="VD Nguyễn Thị Anh Thơ"></label>
   <label>Email<input class="f" type="email" name="email" autocomplete="email" required></label>
   <label id="pwL">Mật khẩu<input class="f" type="password" name="pw" autocomplete="current-password" minlength="6"></label>
   <button class="btn" type="submit" id="authBtn">Đăng nhập</button>
@@ -1319,7 +1320,7 @@ function supaDB(sb,uid,P){P=P||'';const subs=[];const viaRpc=()=>!!ME&&uid!==ME;
       if(viaRpc()){const all=await teamDocs(sb,uid);const r=all.find(x=>x.coll===P+n&&x.id===id);cb({exists:!!r,data:()=>r&&r.data});return}
       const{data}=await sb.from('docs').select('data').eq('user_id',uid).eq('coll',P+n).eq('id',id).maybeSingle();cb({exists:!!data,data:()=>data&&data.data})};subs.push(go);go();return()=>{}}}}}}
 /* ===== Ngữ cảnh sổ: sổ của tôi hoặc sổ nhân viên ===== */
-let SBC=null,ME=null,OWNER=null,MYMAIL='',DBH=null;
+let SBC=null,ME=null,OWNER=null,MYMAIL='',DBH=null,AUNAME='';
 const CTX=(()=>{const q=new URLSearchParams(location.search);const[u,p]=(q.get('so')||'').split('|');return{u:u||'',p:p||'',ten:q.get('ten')||'',v:q.get('v')||''}})();
 const ctxUrl=(u,p,ten,v)=>{const q=new URLSearchParams();if(u||p)q.set('so',(u||'')+'|'+(p||''));if(ten)q.set('ten',ten);if(v)q.set('v',v);const s=q.toString();return location.pathname+(s?'?'+s:'')};
 const isOther=()=>!!(CTX.p||(CTX.u&&CTX.u!==ME));
@@ -1811,7 +1812,7 @@ async function supaInit(){
   try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')}catch(e){setNote('Không tải được thư viện đăng nhập. Kiểm tra mạng rồi tải lại trang.');return null}
   const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
   let am='in';const A=$('#auth'),F=$('#authForm'),M=$('#authMsg');
-  const setAm=m=>{am=m;F.querySelectorAll('[data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===m));$('#pwL').hidden=m==='forgot';F.pw.required=m!=='forgot';F.pw.autocomplete=m==='up'?'new-password':'current-password';$('#authBtn').textContent={in:'Đăng nhập',up:'Tạo tài khoản',forgot:'Gửi link đặt lại mật khẩu',reset:'Lưu mật khẩu mới'}[m];M.textContent=''};
+  const setAm=m=>{am=m;F.querySelectorAll('[data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===m));$('#pwL').hidden=m==='forgot';$('#nmL').hidden=m!=='up';F.nm.required=m==='up';F.pw.required=m!=='forgot';F.pw.autocomplete=m==='up'?'new-password':'current-password';$('#authBtn').textContent={in:'Đăng nhập',up:'Tạo tài khoản',forgot:'Gửi link đặt lại mật khẩu',reset:'Lưu mật khẩu mới'}[m];M.textContent=''};
   F.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(b)setAm(b.dataset.am)});
   $('#logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
   return new Promise(resolve=>{
@@ -1821,12 +1822,13 @@ async function supaInit(){
       if(me.kind==='client'){A.hidden=true;portalEvents();startPortal(sb,s.user);return}
       const{data:sh}=await sb.from('shared').select('key,data');(sh||[]).forEach(r=>{if(r.key==='fee'&&r.data)Object.assign(FEE,r.data);if(r.key==='ctv'&&r.data)CTV=r.data;if(r.key==='luong'&&r.data){KB.luong=r.data.html||'';if(r.data.qc)QC=r.data.qc}});
       if(me.is_admin){ADMIN=true;setupAdmin(sb,s.user.id)}
+      AUNAME=((s.user.user_metadata||{}).full_name||'').trim();
       A.hidden=true;$('#ubar').hidden=false;$('#uEmail').textContent=s.user.email||'';SBC=sb;ME=s.user.id;MYMAIL=s.user.email||'';OWNER=CTX.u||ME;$('#qlBtn').hidden=false;$('#congBtn').hidden=isOther();if(isOther()){$('#ctxBar').hidden=false;if(linkView()){document.body.classList.add('ro','lv');$('#roBanner')&&($('#roBanner').hidden=true)}$('#ctxTxt').innerHTML='<span>Đang xem sổ của <b>'+esc(CTX.ten||'nhân viên')+'</b>'+(linkView()?' · chỉ xem, không sửa được':' · mọi thay đổi ghi vào sổ này')+'</span>'+'<a class="ctxback" href="'+location.pathname+'?v=ql">← Về trang quản trị của tôi</a>'}else linkInbox().catch(()=>{});resolve(supaDB(sb,OWNER,CTX.p))};
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){A.hidden=false;setAm('reset');$('#pwL').hidden=false;F.email.closest('label').hidden=true;return}if(s&&ev!=='PASSWORD_RECOVERY')enter(s)});
     sb.auth.getSession().then(({data})=>{if(data.session)enter(data.session);else A.hidden=false});
     F.addEventListener('submit',async e=>{e.preventDefault();M.className='msg';M.textContent='Đang xử lý…';const email=F.email.value.trim(),pw=F.pw.value;const back=location.origin+location.pathname;let r;
       if(am==='in')r=await sb.auth.signInWithPassword({email,password:pw});
-      else if(am==='up'){r=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back}});if(!r.error&&!r.data.session){M.textContent='Đã gửi mail xác nhận tới '+email+'. Mở mail, bấm link xác nhận rồi quay lại đăng nhập.';return}}
+      else if(am==='up'){const nm=F.nm.value.trim();if(!nm){M.className='msg neg';M.textContent='Nhập họ và tên đã.';return}r=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{full_name:nm}}});if(!r.error&&!r.data.session){M.textContent='Đã gửi mail xác nhận tới '+email+'. Mở mail, bấm link xác nhận rồi quay lại đăng nhập.';return}}
       else if(am==='forgot'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(!r.error){M.textContent='Đã gửi link đặt lại mật khẩu, kiểm tra mail.';return}}
       else if(am==='reset'){r=await sb.auth.updateUser({password:pw});if(!r.error){M.textContent='Đã đổi mật khẩu.';const{data}=await sb.auth.getSession();F.email.closest('label').hidden=false;enter(data.session);return}}
       if(r&&r.error){M.className='msg neg';const t=r.error.message||'';M.textContent=/Invalid login/i.test(t)?'Sai email hoặc mật khẩu.':/not confirmed/i.test(t)?'Email chưa được xác nhận, kiểm tra hộp thư.':/already registered/i.test(t)?'Email này đã có tài khoản, hãy đăng nhập.':/least 6/i.test(t)?'Mật khẩu cần ít nhất 6 ký tự.':/fetch|network/i.test(t)?'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.':/rate limit/i.test(t)?'Gửi mail quá nhiều lần, đợi vài phút rồi thử lại.':'Lỗi: '+t}});
@@ -2002,13 +2004,14 @@ async function lkAdd(kind){const K=LKIND[kind];
 function roleForm(first){const R0=SET.role||'hocviec';
   modal(first?'Bạn đang ở đâu trong bộ máy?':'Chức vụ và KPI',
   `${first?'<p class="hint" style="margin:0 0 10px">Khai một lần để sếp mở ra thấy đúng vị trí của bạn. KPI để trống cũng được, điền sau.</p>':''}
+   <label>Họ và tên<input class="f" id="rfN" value="${esc(SET.myName||AUNAME||'')}" placeholder="VD Nguyễn Thị Anh Thơ"></label>
    <label>Chức vụ<select class="f" id="rfR">${Object.entries(ROLE_L).map(([k,v])=>`<option value="${k}"${k===R0?' selected':''}>${esc(v)}</option>`).join('')}</select></label>
    <label>Đơn vị · khối / phòng<input class="f" id="rfU" value="${esc(SET.unit||'')}" placeholder="VD Khối 2 · Phòng KD 08"></label>
    <label>Trực thuộc ai<input class="f" id="rfP" value="${esc(SET.parent||'')}" placeholder="Tên quản lý trực tiếp"></label>
    <label>KPI doanh số tháng (để trống nếu chưa có)<input class="f" id="rfT" inputmode="numeric" value="${+SET.target?money(SET.target):''}" placeholder="12.000.000"></label>
    <p class="hint">Cộng tác viên thì ghi tên người hoặc phòng giới thiệu mình vào ô Trực thuộc.</p>`,
   [['Lưu',async()=>{const t=numV($('#rfT').value);
-    SET={...SET,role:$('#rfR').value,unit:$('#rfU').value.trim(),parent:$('#rfP').value.trim(),target:isFinite(t)&&t>0?t:(+SET.target||0),roleSet:1};
+    SET={...SET,myName:$('#rfN').value.trim()||SET.myName||'',role:$('#rfR').value,unit:$('#rfU').value.trim(),parent:$('#rfP').value.trim(),target:isFinite(t)&&t>0?t:(+SET.target||0),roleSet:1};
     if(setDoc)await Promise.resolve(setDoc.set({...SET})).catch(()=>{});closeModal();renderSet&&renderSet();renderQt();renderHub()}]])}
 function renderQt(){if(R!=='qt'||qtTab!=='viec')return;const el=$('#qtCa');
   if(!SET.roleSet&&!isOther()&&!ro()&&!renderQt.asked){renderQt.asked=1;setTimeout(()=>roleForm(true),250)}
@@ -2831,7 +2834,7 @@ go('hub');
   DBH=db;col=db.collection('customers');store='db';setTimeout(()=>{const h=(location.hash.match(/^#\/(\w+)/)||[])[1];const m={mine:'mine',ngay:'ngay',ql:'qt',skh:'crm',phi:'tc',kt:'tc',cong:'cong'};if(h&&RT[h])go(h,{stay:1});else if(CTX.v&&m[CTX.v])go(m[CTX.v],CTX.v==='ql'?{qt:'pb',stay:1}:CTX.v==='kt'?{tc:'kt',stay:1}:{stay:1});else if(linkView())go('sep',{stay:1});else go('hub');tdLoad()},0);
   try{ledCol=db.collection('ledger');ledCol.onSnapshot(s=>{ledger=s.docs.map(d=>({...d.data(),id:d.id}));renderStats();if(view==='mine')renderMine()},()=>{})}catch(e){}
   if(!LDB)try{const u=await window.claude?.use('user');const ok=u?await u.canEdit():true;if(ok===false){document.body.classList.add('ro');$('#roBanner').hidden=false}}catch(e){}
-  try{setDoc=db.doc('settings/main');setDoc.onSnapshot(s=>{if(s.exists){SET={...DEF,...s.data()};applyFeeOv();applyNames();renderSet();render()}},()=>{})}catch(e){}
+  try{setDoc=db.doc('settings/main');setDoc.onSnapshot(s=>{if(s.exists){SET={...DEF,...s.data()};if(!SET.myName&&AUNAME){SET={...SET,myName:AUNAME};Promise.resolve(setDoc.set({...SET})).catch(()=>{})}applyFeeOv();applyNames();renderSet();render()}},()=>{})}catch(e){}
   const t=setTimeout(()=>setNote('Mạng chậm, sổ vẫn đang tải…'),10000);
   col.onSnapshot(s=>{clearTimeout(t);
     const remote=s.docs.map(d=>({...d.data(),id:d.id}));
