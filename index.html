@@ -309,6 +309,8 @@ body{background:#f4f6f4}
 .tbl.qcb{width:100%;table-layout:fixed}
 .tbl.qcb td,.tbl.qcb th{word-break:break-word;overflow-wrap:anywhere}
 .tbl.qcb td:last-child,.tbl.qcb th:last-child{width:38%}
+.meopt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;font-size:14px;color:var(--ink);cursor:pointer}
+.meopt input{width:20px;height:20px;accent-color:#1e6f3c;flex:none}
 .lklb{margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
 .lkr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .lkr b{display:block;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -744,7 +746,7 @@ const FEE={};
 const HOURS=[['CBOT','Ngô, Lúa mì, Đậu tương, Khô đậu, Dầu đậu, Gạo','08:00–20:45 · 21:30–02:20'],['ICE EU','Cà phê Robusta','16:00–00:30'],['ICE EU','Đường trắng','15:45–01:00'],['ICE US','Cà phê Arabica','16:15–01:30'],['ICE US','Ca cao','16:45–01:30'],['ICE US','Đường 11','15:30–01:00'],['ICE US','Bông','09:00–02:20'],['COMEX · NYMEX · ACM','Bạc, Đồng, Bạch kim, Nhôm (cả Nano)','06:00–05:00 hôm sau'],['SGX','Quặng sắt','07:25–20:00 · 20:15–05:15'],['SGX','Cao su TSR20','07:55–18:00'],['OSE','Cao su RSS3','08:00–14:45 · 16:00–18:00'],['MYX','Dầu cọ','09:30–11:30 · 13:30–17:00 · 20:00–22:30']];
 // ngày phiên = ngày của (giờ hiện tại − 6 tiếng): phiên đêm tính cho ngày bắt đầu
 const SESSION=(()=>{const d=new Date(Date.now()-6*3600e3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
-const DEF={role:'hocviec',fixedPay:0,deduct:0,teamRev:0,kpiMin:12000000,focus:'LRC, KCE, SIE, MQI, SIL, SI5CO',stages:GDEF.join(' | '),sources:SOURCES.join(', '),myName:'',teamName:'',company:'CÔNG TY CP GIAO DỊCH HÀNG HOÁ TPHCM',svcs:'',feeTag:'Phí giao dịch minh bạch theo từng mã hợp đồng.',holidays:'2026-12-25, 2027-01-01',navDay:'',usd:26080,jpy:163,myr:6190,warn:80,red:60,burn:50,dsNano:100000,dsMicro:180000,dsMini:380000,dsStd:460000,target:12000000};
+const DEF={role:'hocviec',meAlias:'',fixedPay:0,deduct:0,teamRev:0,kpiMin:12000000,focus:'LRC, KCE, SIE, MQI, SIL, SI5CO',stages:GDEF.join(' | '),sources:SOURCES.join(', '),myName:'',teamName:'',company:'CÔNG TY CP GIAO DỊCH HÀNG HOÁ TPHCM',svcs:'',feeTag:'Phí giao dịch minh bạch theo từng mã hợp đồng.',holidays:'2026-12-25, 2027-01-01',navDay:'',usd:26080,jpy:163,myr:6190,warn:80,red:60,burn:50,dsNano:100000,dsMicro:180000,dsMini:380000,dsStd:460000,target:12000000};
 let SET={...DEF};
 const tier=s=>{const x=SP[s];if(!x)return'Tiêu chuẩn';if(x[3]==='ACM')return'Nano';if(/micro/i.test(x[1]))return'Micro';if(/mini/i.test(x[1]))return'Mini';return'Tiêu chuẩn'};
 const dsRate=t=>+({Nano:SET.dsNano,Micro:SET.dsMicro,Mini:SET.dsMini}[t]??SET.dsStd)||0;
@@ -1438,7 +1440,10 @@ function qlLk(ws){const M=REPm(),S=staffAll();const rows=S.map((s,i)=>{const p=M
 function qlPull(){const M=REPm(),w=weeksOf(qlYm)[qlW-1];let n=0;staffAll().forEach(s=>{const o=STD[s.id];if(!o)return;const st=statOf(o,w.from,w.to);const b='w.'+qlW+'.r.'+s.id;setP(M,b+'.act.ds',st.ds);setP(M,b+'.nop',st.nop);setP(M,b+'.rut',st.rut);setP(M,b+'.nav',st.nav);n++});repSave();renderQl();setNote('Đã lấy số từ sổ của '+n+' người cho tuần '+qlW+'.')}
 
 /* ===== Nhập file BC tuần (mẫu PKD) ===== */
-function staffMatch(name,created){const S=staffAll();let s=S.find(x=>sameName(x.name,name));if(s){if(s.kind==='link'&&s.email&&normN(s.name)===normN(s.email.split('@')[0])){s.name=cellS(name).replace(/\s+/g,' ');docPut(OWNER,qlP(),'staff',s.id,s).catch(()=>{})}return s.id}let c=created.find(x=>sameName(x.name,name));if(c)return c.id;c={id:'m'+Date.now().toString(36)+created.length,kind:'manual',name:cellS(name).replace(/\s+/g,' '),pos:'',order:STAFF.length+created.length+1,_new:true};created.push(c);return c.id}
+function isMeName(n){const t=normN(cellS(n));if(!t)return false;
+  if(SET.myName&&normN(SET.myName)===t)return true;
+  return listOf(SET.meAlias).some(x=>normN(x)===t)}
+function staffMatch(name,created){if(isMeName(name))return 'self';const S=staffAll();let s=S.find(x=>sameName(x.name,name));if(s){if(s.kind==='link'&&s.email&&normN(s.name)===normN(s.email.split('@')[0])){s.name=cellS(name).replace(/\s+/g,' ');docPut(OWNER,qlP(),'staff',s.id,s).catch(()=>{})}return s.id}let c=created.find(x=>sameName(x.name,name));if(c)return c.id;c={id:'m'+Date.now().toString(36)+created.length,kind:'manual',name:cellS(name).replace(/\s+/g,' '),pos:'',order:STAFF.length+created.length+1,_new:true};created.push(c);return c.id}
 const isNo=v=>/^\d+$/.test(cellS(v));
 function dataRows(rows,start){const out=[];let seen=false;for(let r=start+1;r<rows.length;r++){const R=rows[r];const a=cellS(R[0]),nm=cellS(R[1]);if(/^(TỔNG|PHẦN)/i.test(a))break;if(isNo(a)&&nm){out.push(R);seen=true}else if(seen&&!a&&!nm)break}return out}
 function parseBCWeek(rows,M,n,created){const find=(re)=>rows.findIndex(R=>re.test(cellS(R[0])));let got=0;
@@ -1448,12 +1453,31 @@ function parseBCWeek(rows,M,n,created){const find=(re)=>rows.findIndex(R=>re.tes
   const i3=find(/^PHẦN III/i);if(i3>=0){for(let r=i3+1;r<rows.length;r++){const R=rows[r];const nm=cellS(R[1]);if(!nm||/^Nhân sự$/i.test(nm))continue;const tt=cellS(R[2]),nn=cellS(R[6]),gp=cellS(R[12]);
     if(/ĐÁNH GIÁ CHUNG/i.test(nm)){setP(M,'w.'+n+'.chung',{tt,nn,kh:gp});continue}if(!isNo(R[0]))continue;const sid=staffMatch(nm,created),b='w.'+n+'.r.'+sid;setP(M,b+'.tt',tt);setP(M,b+'.nn',nn);setP(M,b+'.gp',gp)}}return got}
 function parseBCMonthPlan(rows,M,created){const i=rows.findIndex(R=>/PHẦN II:\s*KẾ HOẠCH THÁNG/i.test(cellS(R[0])));if(i<0)return 0;let got=0;dataRows(rows,i).forEach(R=>{const sid=staffMatch(R[1],created);M.plan[sid]={tk:cellN(R[2]),a1:cellN(R[3]),a2:cellN(R[4]),a3:cellN(R[5]),ds:cellN(R[6])};got++});return got}
+function bcRemap(M,from){if(!from||from==='self')return;
+  Object.values(M.w||{}).forEach(w=>{if(w&&w.r&&w.r[from]){w.r.self={...(w.r.self||{}),...w.r[from]};delete w.r[from]}});
+  if(M.plan&&M.plan[from]){M.plan.self={...(M.plan.self||{}),...M.plan[from]};delete M.plan[from]}}
 async function importBC(){const f=await pickFile('.xlsx,.xls');if(!f)return;let wb;try{wb=await readBook(f)}catch(e){modal('Không đọc được file','<p class="neg">File không đúng định dạng hoặc không tải được thư viện đọc file.</p>');return}
   const X=window.XLSX;const M=JSON.parse(JSON.stringify(REPm()));const created=[];const log=[];
   wb.SheetNames.forEach(sn=>{const m=sn.match(/^\s*Tuần\s*(\d)/i);const rows=rowsOf(X,wb.Sheets[sn]);if(m){const k=parseBCWeek(rows,M,+m[1],created);if(k)log.push(sn+': '+k+' nhân sự')}else if(/Lũy kế/i.test(sn)){const k=parseBCMonthPlan(rows,M,created);if(k)log.push('Kế hoạch tháng: '+k+' nhân sự')}});
   if(!log.length){modal('Không nhận ra mẫu báo cáo','<p class="neg">Không tìm thấy trang "Tuần 1…5" theo mẫu BC tuần (Phần I, II, III).</p>');return}
-  modal('Nhập báo cáo tuần vào '+ymLabel(qlYm),`<p class="hint">${esc(f.name)}</p><ul>${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${created.length?`<p>Nhân sự chưa có trong phòng, sẽ thêm thành <b>sổ nhập tay</b>: ${created.map(c=>esc(c.name)).join(', ')}.</p>`:''}<p class="hint">Số đang có của các tuần trong file sẽ được thay bằng số trong file. Kiểm tra lại tháng đang chọn trước khi lưu.</p>`,
-    [['Lưu vào báo cáo',async()=>{for(const c of created){delete c._new;STAFF.push(c);STD[c.id]={items:[],ledger:[],set:{...DEF}};await docPut(OWNER,qlP(),'staff',c.id,c).catch(()=>{})}REP[qlYm]=M;repSave();closeModal();qlTab='tuan';renderQl()}]])}
+  const ask=created.length&&!isOther();
+  modal('Nhập báo cáo tuần vào '+ymLabel(qlYm),`<p class="hint">${esc(f.name)}</p><ul>${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   ${ask?`<p style="margin:10px 0 6px;font-size:14px;font-weight:700;color:var(--ink)">Dòng nào là bạn?</p>
+   <p class="hint" style="margin:0 0 8px">Chọn đúng dòng của mình thì doanh số vào thẳng sổ của bạn, không tạo thêm người trùng tên. Web nhớ luôn cho lần sau.</p>
+   <div style="display:grid;gap:6px">${created.map((c,i)=>`<label class="meopt"><input type="radio" name="meRow" value="${i}"><span>${esc(c.name)}</span></label>`).join('')}
+    <label class="meopt"><input type="radio" name="meRow" value="" checked><span>Không có tên tôi trong file</span></label></div>`
+   :created.length?`<p>Nhân sự chưa có trong phòng, sẽ thêm thành <b>sổ nhập tay</b>: ${created.map(c=>esc(c.name)).join(', ')}.</p>`:''}
+   <p class="hint" style="margin-top:10px">Số đang có của các tuần trong file sẽ được thay bằng số trong file. Kiểm tra lại tháng đang chọn trước khi lưu.</p>`,
+    [['Lưu vào báo cáo',async()=>{
+      let keep=created;
+      if(ask){const r=document.querySelector('input[name=meRow]:checked');const v=r?r.value:'';
+        if(v!==''){const c=created[+v];if(c){bcRemap(M,c.id);
+          if(!SET.myName)SET={...SET,myName:c.name};
+          const al=listOf(SET.meAlias);if(!al.some(x=>normN(x)===normN(c.name)))al.push(c.name);
+          SET={...SET,myName:SET.myName,meAlias:al.join(', ')};if(setDoc)await Promise.resolve(setDoc.set({...SET})).catch(()=>{});
+          keep=created.filter(x=>x.id!==c.id)}}}
+      for(const c of keep){delete c._new;STAFF.push(c);STD[c.id]={items:[],ledger:[],set:{...DEF}};await docPut(OWNER,qlP(),'staff',c.id,c).catch(()=>{})}
+      REP[qlYm]=M;repSave();closeModal();qlTab='tuan';renderQl()}]])}
 
 /* ===== Nhập file "Mục tiêu CV đầu ngày" ===== */
 function parseDailySheet(rows){const head=rows.findIndex(R=>R.some(c=>/^Thứ\s*2$/i.test(cellS(c))));if(head<0)return null;const H=rows[head].map(cellS);const dc=H.findIndex(c=>/^Thứ\s*2$/i.test(c));
