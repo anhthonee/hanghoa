@@ -2131,7 +2131,7 @@ function rerTodo(){if(TDG)return;const b=$('#todoBox');if(b)b.innerHTML=renderTo
 
 /* ---------- khách hàng (CRM) ---------- */
 function crmBase(){const q=normN(CR.q);let L=items;if(q)L=L.filter(c=>normN([c.name,c.phone,c.email,c.portrait,c.goal,c.memo,c.initialNeed,...(c.log||[]).map(e=>e.text)].join(' ')).includes(q));return L}
-function crmFilter(L){return L.filter(c=>crmTabMatch(c,CR.tab)&&(!CR.stage||stageOf(c).id===CR.stage)&&(!CR.src||sourceOf(c)===CR.src)&&(!CR.tep||groupLabel(c)===CR.tep)&&(!CR.pot||potOf(c).id===CR.pot)).slice().sort((a,b)=>appointmentSort(a,b)||lastContact(b).localeCompare(lastContact(a)))}
+function crmFilter(L){const order=CR.tab==='mid'&&!CR.stage?new Map(stageList().map((s,i)=>[s.id,i])):null;return L.filter(c=>crmTabMatch(c,CR.tab)&&(!CR.stage||stageOf(c).id===CR.stage)&&(!CR.src||sourceOf(c)===CR.src)&&(!CR.tep||groupLabel(c)===CR.tep)&&(!CR.pot||potOf(c).id===CR.pot)).slice().sort((a,b)=>(order?(order.get(stageOf(a).id)??Infinity)-(order.get(stageOf(b).id)??Infinity):0)||appointmentSort(a,b)||lastContact(b).localeCompare(lastContact(a)))}
 function crmTabMatch(c,t){const b=stageOf(c).bucket;return t==='care'?careOf(c):t==='mid'?b==='care'||b==='funnel':t==='active'?b==='active':t==='pause'?b==='pause':true}
 function lastNote(c){const l=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')))[0];return l?l.text:(c.portrait||c.memo||c.initialNeed||'')}
 function ccard(c){const p=potOf(c),st=stageOf(c),dc=careOf(c)?(c.next===TODAY?'today':'over'):'',ph=String(c.phone||'').replace(/\D/g,'');
