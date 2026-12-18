@@ -3,7 +3,7 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{
  let p={};try{p=e.data?.json()||{}}catch{}
- e.waitUntil(self.registration.showNotification('Đến giờ chăm khách',{body:'Bạn có lịch chăm khách đến hạn. Mở sổ khách hàng để xem.',tag:'crm-due',icon:'./apple-touch-icon.png',data:{crm:true}}));
+ e.waitUntil(self.registration.showNotification('Nhắc lịch chăm khách',{body:'Bạn có lịch chăm khách sắp tới. Mở sổ khách hàng để xem.',tag:'crm-due',icon:'./apple-touch-icon.png',data:{crm:true}}));
 });
 self.addEventListener('notificationclick',e=>{
  e.notification.close();
