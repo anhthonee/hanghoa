@@ -309,6 +309,16 @@ body{background:#f4f6f4}
 .tbl.qcb{width:100%;table-layout:fixed}
 .tbl.qcb td,.tbl.qcb th{word-break:break-word;overflow-wrap:anywhere}
 .tbl.qcb td:last-child,.tbl.qcb th:last-child{width:38%}
+.lklb{margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.lkr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.lkr b{display:block;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkr span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.lkr .mini{flex:none}
+.lkinv{border:1px solid #c8102e;background:#fdf2f4;border-radius:12px;padding:12px;margin-bottom:10px;font-size:14px;color:var(--ink)}
+.lkinv span{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.lkinv .lkb{display:flex;gap:8px;margin-top:10px}
+.mini.ok{background:#1e6f3c;color:#fff;border-color:#1e6f3c}
+.lkadd{width:100%;height:40px;border:1px dashed #b9c9bd;border-radius:11px;background:#fff;color:#1e6f3c;font-size:14px;font-weight:700;margin-bottom:4px;cursor:pointer}
 .qch{margin:16px 0 6px;font-size:14px;color:var(--leaf);font-weight:700}
 .qch:first-of-type{margin-top:4px}
 .foldx{display:block;width:100%;margin:12px 0 2px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--mut);font-weight:600;font-size:13px;cursor:pointer}
@@ -1237,11 +1247,19 @@ function localDB(){const K='sqlkd_v1';let st={};try{st=JSON.parse(localStorage.g
 let LDB=null;
 const SB_URL='https://sphbrpvfdpxzepkktzgc.supabase.co',SB_KEY='sb_publishable_pt7gWlUcNe3sKxnANMgPuQ_9d2QV0bl';
 function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
-function supaDB(sb,uid,P){P=P||'';const subs=[];const refetch=()=>subs.forEach(f=>f());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
+const TDOCS={t:0,uid:'',p:null};
+function teamDocs(sb,uid){const now=Date.now();
+  if(TDOCS.uid===uid&&TDOCS.p&&now-TDOCS.t<2500)return TDOCS.p;
+  TDOCS.uid=uid;TDOCS.t=now;TDOCS.p=sb.rpc('team_docs',{p_uid:uid}).then(({data})=>data||[]).catch(()=>[]);return TDOCS.p}
+function supaDB(sb,uid,P){P=P||'';const subs=[];const viaRpc=()=>!!ME&&uid!==ME;const refetch=()=>subs.forEach(f=>f());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
   const up=(n,id,d)=>sb.from('docs').upsert({user_id:uid,coll:P+n,id,data:JSON.parse(JSON.stringify(d)),updated_at:new Date().toISOString()}).then(({error})=>{if(error)throw error});
   const del=(n,id)=>sb.from('docs').delete().eq('user_id',uid).eq('coll',P+n).eq('id',id).then(({error})=>{if(error)throw error});
-  return{collection:n=>({doc:id=>({set:d=>up(n,id,d),delete:()=>del(n,id)}),onSnapshot:(cb,err)=>{const go=async()=>{const{data,error}=await sb.from('docs').select('id,data').eq('user_id',uid).eq('coll',P+n);if(error){err&&err(error);return}cb({docs:data.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})};subs.push(go);go();return()=>{}}}),
-    doc:path=>{const[n,id]=path.split('/');return{set:d=>up(n,id,d),onSnapshot:cb=>{const go=async()=>{const{data}=await sb.from('docs').select('data').eq('user_id',uid).eq('coll',P+n).eq('id',id).maybeSingle();cb({exists:!!data,data:()=>data&&data.data})};subs.push(go);go();return()=>{}}}}}}
+  return{collection:n=>({doc:id=>({set:d=>up(n,id,d),delete:()=>del(n,id)}),onSnapshot:(cb,err)=>{const go=async()=>{
+      if(viaRpc()){const all=await teamDocs(sb,uid);cb({docs:all.filter(r=>r.coll===P+n).map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}});return}
+      const{data,error}=await sb.from('docs').select('id,data').eq('user_id',uid).eq('coll',P+n);if(error){err&&err(error);return}cb({docs:data.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})};subs.push(go);go();return()=>{}}}),
+    doc:path=>{const[n,id]=path.split('/');return{set:d=>up(n,id,d),onSnapshot:cb=>{const go=async()=>{
+      if(viaRpc()){const all=await teamDocs(sb,uid);const r=all.find(x=>x.coll===P+n&&x.id===id);cb({exists:!!r,data:()=>r&&r.data});return}
+      const{data}=await sb.from('docs').select('data').eq('user_id',uid).eq('coll',P+n).eq('id',id).maybeSingle();cb({exists:!!data,data:()=>data&&data.data})};subs.push(go);go();return()=>{}}}}}}
 /* ===== Ngữ cảnh sổ: sổ của tôi hoặc sổ nhân viên ===== */
 let SBC=null,ME=null,OWNER=null,MYMAIL='',DBH=null;
 const CTX=(()=>{const q=new URLSearchParams(location.search);const[u,p]=(q.get('so')||'').split('|');return{u:u||'',p:p||'',ten:q.get('ten')||'',v:q.get('v')||''}})();
@@ -1260,7 +1278,9 @@ function mondayOf(k){const d=new Date(k+'T12:00:00');const wd=(d.getDay()+6)%7;d
 function shiftD(k,n){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
 const ymLabel=ym=>{const[y,m]=ym.split('-');return'tháng '+(+m)+'/'+y};
 function loadLib(name){const src={xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',pptx:'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'}[name];const g={xlsx:'XLSX',pptx:'PptxGenJS'}[name];if(window[g])return Promise.resolve(window[g]);return loadScript(src).then(()=>window[g])}
-async function docsOf(uid,p,colls){const{data,error}=await SBC.from('docs').select('coll,id,data').eq('user_id',uid).in('coll',colls.map(c=>p+c));if(error)throw error;return(data||[]).map(r=>({coll:r.coll.slice(p.length),id:r.id,data:r.data}))}
+async function docsOf(uid,p,colls){
+  if(ME&&uid!==ME){const all=await teamDocs(SBC,uid);const set=colls.map(c=>p+c);return all.filter(r=>set.includes(r.coll)).map(r=>({coll:r.coll.slice(p.length),id:r.id,data:r.data}))}
+  const{data,error}=await SBC.from('docs').select('coll,id,data').eq('user_id',uid).in('coll',colls.map(c=>p+c));if(error)throw error;return(data||[]).map(r=>({coll:r.coll.slice(p.length),id:r.id,data:r.data}))}
 function docPut(uid,p,coll,id,data){return SBC.from('docs').upsert({user_id:uid,coll:p+coll,id,data:JSON.parse(JSON.stringify(data)),updated_at:new Date().toISOString()}).then(({error})=>{if(error)throw error})}
 function docDel(uid,p,coll,id){return SBC.from('docs').delete().eq('user_id',uid).eq('coll',p+coll).eq('id',id).then(({error})=>{if(error)throw error})}
 async function loadCtx(uid,p){const rows=await docsOf(uid,p,['customers','ledger','settings']);const o={items:[],ledger:[],set:{...DEF}};rows.forEach(r=>{if(r.coll==='customers')o.items.push({...r.data,id:r.id});else if(r.coll==='ledger')o.ledger.push({...r.data,id:r.id});else if(r.coll==='settings'&&r.id==='main')o.set={...DEF,...r.data}});return o}
@@ -1790,13 +1810,55 @@ function renderTodo(){const d=TD.day,L=tdOrder(tdCur(d)),n=L.filter(x=>x.done).l
    <div class="gr"><label>MỤC TIÊU<textarea data-tk="goal" placeholder="Muốn đạt gì?">${esc(x.goal||'')}</textarea></label><label>KẾT QUẢ${x.fail&&!x.done?' · VÌ SAO CHƯA XONG':''}<textarea data-tk="res" placeholder="${x.fail&&!x.done?'Vướng ở đâu?':'Đã làm được gì?'}">${esc(x.res||'')}</textarea></label></div></div>`).join('')||'<p class="hint">Chưa có việc nào cho ngày này.</p>'}</div>
   <form class="tadd" id="tdAdd"><input name="t" placeholder="Thêm việc cho ${isToday?'hôm nay':'ngày này'}…" required><input name="from" type="time" aria-label="Giờ bắt đầu"><input name="to" type="time" aria-label="Giờ kết thúc"><button type="submit">Thêm</button></form>
   <p class="hint">Việc có giờ sớm tự xếp lên đầu. Giữ ⠿ rồi kéo để đổi thứ tự · ★ ưu tiên · ✗ không hoàn thành · ⟳ lặp lại mỗi ngày. Kế hoạch theo mẫu phòng: <button type="button" class="lk" data-go="ngay">Kế hoạch tuần →</button></p></section>`}
+
+/* ===== Liên kết sếp · nhân viên · đồng nghiệp ===== */
+const LK={rows:[],loaded:false,busy:false};
+const LKIND={sep:{n:'Sếp của tôi',s:'xem sổ của tôi · ẩn SĐT khách · chỉ đọc'},nv:{n:'Nhân viên của tôi',s:'tôi xem sổ họ · chỉ đọc'},ngang:{n:'Đồng nghiệp',s:'xem số tổng của nhau'}};
+async function lkLoad(){if(!SBC||isOther())return;LK.busy=true;renderLinks();
+  const{data}=await SBC.from('team_links').select('*');LK.rows=data||[];LK.loaded=true;LK.busy=false;renderLinks()}
+function lkOther(l){return l.manager_id===ME?(l.staff_email||'tài khoản khác'):(l.manager_email||'tài khoản khác')}
+function lkOtherId(l){return l.manager_id===ME?l.staff_id:l.manager_id}
+function lkRow(l,canView){const em=lkOther(l);const pend=l.status!=='active';const mine=l.created_by===ME;
+  return `<div class="lkr"><div style="flex:1;min-width:0"><b>${esc(em)}</b><span>${pend?(mine?'đã gửi · chờ đồng ý':'đang chờ bạn đồng ý'):'đang bật · '+esc(LKIND[l.kind]?LKIND[l.kind].s:'')}</span></div>
+   ${pend&&!mine?`<button type="button" class="mini ok" data-lkok="${esc(l.manager_id)}|${esc(l.staff_id)}">Đồng ý</button>`:''}
+   ${!pend&&canView?`<a class="mini" href="${ctxUrl(lkOtherId(l),'',em,'')}">Xem sổ</a>`:''}
+   <button type="button" class="mini" data-lkdel="${esc(l.manager_id)}|${esc(l.staff_id)}">${pend?(mine?'Thu hồi':'Từ chối'):'Huỷ'}</button></div>`}
+function renderLinks(){const el=$('#lkSlot');if(!el)return;if(isOther()||!SBC){el.innerHTML='';return}
+  const R=LK.rows;
+  const inbox=R.filter(l=>l.status==='pending'&&l.created_by!==ME);
+  const grp=k=>R.filter(l=>l.kind===k&&(k==='sep'?l.staff_id===ME:k==='nv'?l.manager_id===ME:true)&&!(l.status==='pending'&&l.created_by!==ME));
+  const box=(k,canView)=>{const L=grp(k);return `<p class="lklb">${LKIND[k].n.toUpperCase()} — ${esc(LKIND[k].s)}</p>
+    ${L.map(l=>lkRow(l,canView)).join('')||'<p class="hint" style="margin:0 0 8px">Chưa có ai.</p>'}
+    ${ro()?'':`<button type="button" class="lkadd" data-lkadd="${k}">+ ${k==='sep'?'Mời sếp':k==='nv'?'Thêm nhân viên':'Mời đồng nghiệp'}</button>`}`};
+  el.innerHTML=`<section class="card2"><h3 style="margin:0 0 4px">Liên kết</h3>
+  <p class="hint" style="margin:0 0 12px">Mời bằng email tài khoản trên web. Người kia phải bấm đồng ý. Hai bên huỷ được bất cứ lúc nào.</p>
+  ${inbox.map(l=>{const k=LKIND[l.kind]||LKIND.nv;const asMgr=l.manager_id===ME;
+    return `<div class="lkinv"><b>${esc(lkOther(l))}</b> mời bạn ${asMgr?'làm cấp trên, xem sổ của họ':'cho họ '+(l.kind==='ngang'?'xem số tổng của bạn':'xem sổ của bạn')}.
+    <span>${l.kind==='ngang'?'Hai bên chỉ thấy số tổng của nhau: doanh số, KPI, số khách. Không thấy danh sách khách.':asMgr?'Bạn sẽ xem được danh sách khách và doanh số của họ, số điện thoại khách bị che, bạn không sửa được gì.':'Họ sẽ xem được danh sách khách và doanh số của bạn. Số điện thoại và email khách bị che. Họ không sửa, không xoá được gì.'}</span>
+    <div class="lkb"><button type="button" class="mini ok" data-lkok="${esc(l.manager_id)}|${esc(l.staff_id)}">Đồng ý</button><button type="button" class="mini" data-lkdel="${esc(l.manager_id)}|${esc(l.staff_id)}">Từ chối</button></div></div>`}).join('')}
+  ${box('sep',false)}${box('nv',true)}${box('ngang',false)}
+  ${LK.busy?'<p class="hint">Đang tải…</p>':''}</section>`}
+async function lkAdd(kind){const K=LKIND[kind];
+  const body=modal('+ '+(kind==='sep'?'Mời sếp':kind==='nv'?'Thêm nhân viên':'Mời đồng nghiệp'),
+    `<label style="display:block;font-size:13px;color:var(--mut);font-weight:600">Email tài khoản của họ trên web<input class="f" id="lkMail" type="email" placeholder="ten@gmail.com" style="margin-top:6px"></label>
+     <p class="hint" id="lkMsg" style="margin:8px 0 0">${kind==='sep'?'Sếp sẽ xem được danh sách khách và doanh số của bạn, số điện thoại và email khách bị che, không sửa được gì.':kind==='nv'?'Bạn sẽ xem được sổ của họ, kể cả số điện thoại, nhưng không sửa được.':'Hai bên chỉ thấy số tổng của nhau: doanh số, KPI, số khách. Không thấy danh sách khách.'}</p>`,
+    [['Gửi lời mời',async()=>{const em=($('#lkMail').value||'').trim();const msg=$('#lkMsg');
+      if(!em){msg.textContent='Nhập email đã.';return}
+      msg.textContent='Đang gửi…';
+      const{data,error}=await SBC.rpc('request_link2',{p_email:em,p_kind:kind});
+      if(error){msg.textContent='Chưa gửi được, thử lại giúp em.';return}
+      if(data==='not_found'){msg.textContent='Chưa có tài khoản nào đã duyệt dùng email này. Họ cần đăng ký trên web và được duyệt trước.';return}
+      if(data==='self'){msg.textContent='Đây là email của chính bạn.';return}
+      if(data==='not_approved'){msg.textContent='Tài khoản của bạn chưa được duyệt.';return}
+      closeModal();await lkLoad();toast('Đã gửi lời mời tới '+em)}]]);}
 function renderQt(){if(R!=='qt'||!(qtTab==='ca'||qtTab==='viec'))return;const el=$('#qtCa');
   {let st=$('#v2stash');if(!st){st=document.createElement('div');st.id='v2stash';st.hidden=true;document.body.appendChild(st)}['#homeLed','#setBox'].forEach(q=>{const n=$(q);if(n&&el.contains(n))st.appendChild(n)})}
   const fx=document.activeElement&&el.contains(document.activeElement)?{tid:document.activeElement.closest('[data-tid]')?.dataset.tid,wr:document.activeElement.closest('[data-wr]')?.dataset.wr,k:document.activeElement.dataset.tk||document.activeElement.dataset.wk||document.activeElement.dataset.wf,s:document.activeElement.selectionStart}:null;
   if(qtTab==='viec'){el.innerHTML=`<div class="wrap"><div id="todoBox">${renderTodo()}</div><div id="wkBox" style="margin-top:16px">${renderWeek()}</div></div>`}
   else{const mm=myMonth(),left=sessionsLeft(),gap=Math.max(0,SET.target-mm.total),per=left.length?gap/left.length:gap;
    const kpi=`<section class="card2 kpi2"><div class="lbl">KPI DOANH SỐ THÁNG ${SESSION.slice(5,7)}</div><div class="big">${money(mm.total)} <small>/ ${money(SET.target)} đ</small></div><div class="pbar"><b style="width:${Math.min(100,mm.total/(SET.target||1)*100)}%"></b></div><div class="hint" style="margin:0">${gap>0?`Cần <b>${money(per)} đ</b> mỗi phiên · còn ${left.length} phiên`:'Đã vượt mục tiêu tháng'}</div><p style="margin:10px 0 0"><button type="button" class="lk" data-go="mine">Chi tiết KPI và lương →</button></p></section>`;
-   el.innerHTML=`<div class="wrap"><div class="qtgrid"><div id="ledSlot"></div><div class="side">${kpi}</div></div><div id="setSlot" style="margin-top:22px"></div></div>`;
+   el.innerHTML=`<div class="wrap"><div class="qtgrid"><div id="ledSlot"></div><div class="side">${kpi}</div></div><div id="lkSlot" style="margin-top:22px"></div><div id="setSlot" style="margin-top:22px"></div></div>`;
+   renderLinks();if(!LK.loaded)lkLoad();
    const led=$('#homeLed');if(led){$('#ledSlot').appendChild(led);led.hidden=ro();renderHomeLed()}
    const sb=$('#setBox');if(sb)$('#setSlot').appendChild(sb)}
   if(fx&&fx.k){const sel=fx.tid?`[data-tid="${CSS.escape(fx.tid)}"] [data-tk="${fx.k}"]`:fx.wr?`[data-wr="${CSS.escape(fx.wr)}"] [data-wf="${fx.k}"]`:`[data-wk="${fx.k}"]`;
@@ -2547,6 +2609,12 @@ function foldX(){document.querySelectorAll('details.mfold,details.prod,details.h
   if(d.querySelector(':scope>.foldx'))return;const b=document.createElement('button');b.type='button';b.className='foldx';b.textContent='Thu gọn ▴';d.appendChild(b)})}
 let fxT=0;try{new MutationObserver(()=>{clearTimeout(fxT);fxT=setTimeout(foldX,80)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const la=t.closest('[data-lkadd]');if(la){lkAdd(la.dataset.lkadd);return}
+  const lo=t.closest('[data-lkok]');if(lo){lo.disabled=true;const[m,st]=lo.dataset.lkok.split('|');
+    SBC.from('team_links').update({status:'active'}).eq('manager_id',m).eq('staff_id',st).then(({error})=>{if(error)toast('Chưa đồng ý được, thử lại giúp em.');lkLoad()});return}
+  const ld=t.closest('[data-lkdel]');if(ld){const[m,st]=ld.dataset.lkdel.split('|');
+    modal('Huỷ liên kết?','<p>Huỷ xong là bên kia mất quyền xem ngay. Muốn nối lại thì phải mời và đồng ý lại từ đầu.</p>',
+     [['Huỷ liên kết',async()=>{await SBC.from('team_links').delete().eq('manager_id',m).eq('staff_id',st);closeModal();lkLoad()}]]);return}
   const gk=t.closest('[data-goto-kt]');if(gk){ktItem=gk.dataset.gotoKt;go('tc',{tc:'kt'});renderKt();scrollTo(0,0);return}
   if(t.id==='payAll'||(t.closest&&t.closest('#payAll'))){PAY.all=!PAY.all;renderLuong();foldX();return}
   const fx=t.closest('.foldx');if(fx){const d=fx.closest('details');if(d){d.open=false;d.scrollIntoView({block:'nearest'})}return}
