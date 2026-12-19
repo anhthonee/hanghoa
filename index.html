@@ -166,6 +166,9 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .ccard.over .due{color:#c8102e}.ccard.today .due{color:#b86a00}
 .ccard .sub{font-size:14px;color:var(--mut);margin:0}
 .ccard .nt{margin:0;font-size:15px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#crmV .crm-origin-note{background:#f3f6f3;border:1px solid #e0e8e1;border-radius:9px;padding:9px 11px}
+#crmV .crm-note-label{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px;letter-spacing:.025em;text-transform:uppercase}
+#crmV .crm-origin-note p{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.5}#crmV .crm-recent-note .nt{overflow-wrap:anywhere}
 .potb{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .potb i{width:7px;height:7px;border-radius:50%}
 .sbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.sbar i{height:6px;border-radius:3px;background:#e6efe8}.sbar i.on{background:#1e6f3c}
@@ -936,6 +939,7 @@ ${SVCS.length||c.svc?`<label>Gói dịch vụ<select class="f" data-f="svc">${op
     <label>Ngày hẹn liên hệ<input class="f" type="date" data-f="next" value="${esc(c.next)}"></label><label>Giờ hẹn<input class="f" type="time" data-f="nextTime" value="${esc(appointmentTime(c.nextTime))}"></label>${reminderField(c.nextReminder,true,!!(c.next&&appointmentTime(c.nextTime)))}
   </div>
   <label>Nhu cầu ban đầu<textarea class="f" data-f="initialNeed" placeholder="Khách quan tâm sản phẩm gì, nhu cầu hiện tại…">${esc(c.initialNeed)}</textarea></label>
+  ${!ro()&&!isOther()?`<label>Ghi chú nội bộ CRM<textarea class="f" data-f="crmInternalNote" placeholder="Ghi chú gốc khi nhận lead từ CRM…">${esc(crmInternalNoteOf(c))}</textarea></label>`:''}
   <label>Chân dung khách<textarea class="f" data-f="portrait" placeholder="Nghề nghiệp, vùng, đã đầu tư gì, quan tâm điều gì nhất…">${esc(c.portrait)}</textarea></label>
   <div class="grid">
     <label>Nội dung trao đổi hướng tới<textarea class="f" data-f="goal">${esc(c.goal)}</textarea></label>
@@ -2370,16 +2374,40 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function rerTodo(){if(TDG)return;const b=$('#todoBox');if(b)b.innerHTML=renderTodo()}
 
 /* ---------- khách hàng (CRM) ---------- */
-function crmBase(){const q=normN(CR.q);let L=items;if(q)L=L.filter(c=>normN([c.name,c.phone,c.email,c.portrait,c.goal,c.memo,c.initialNeed,...(c.log||[]).map(e=>e.text)].join(' ')).includes(q));return L}
+function crmBase(){const q=normN(CR.q);let L=items;if(q)L=L.filter(c=>normN([c.name,c.phone,c.email,c.portrait,c.goal,c.memo,c.initialNeed,c.crmInternalNote,...(c.log||[]).map(e=>e.text)].join(' ')).includes(q));return L}
 function crmFilter(L){const order=CR.tab==='mid'&&!CR.stage?new Map(stageList().map((s,i)=>[s.id,i])):null;return L.filter(c=>crmTabMatch(c,CR.tab)&&(!CR.stage||stageOf(c).id===CR.stage)&&(!CR.src||sourceOf(c)===CR.src)&&(!CR.tep||groupLabel(c)===CR.tep)&&(!CR.pot||potOf(c).id===CR.pot)).slice().sort((a,b)=>(order?(order.get(stageOf(a).id)??Infinity)-(order.get(stageOf(b).id)??Infinity):0)||appointmentSort(a,b)||lastContact(b).localeCompare(lastContact(a)))}
 function crmTabMatch(c,t){const b=stageOf(c).bucket;return t==='funnel'?b==='funnel':t==='care'?careOf(c):t==='mid'?b==='care':t==='active'?b==='active':t==='pause'?b==='pause':true}
 function lastNote(c){const l=[...(c.log||[])].sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')))[0];return l?l.text:(c.portrait||c.memo||c.initialNeed||'')}
+
+function legacyCrmNote(c){
+ const first=[...(c.log||[])].filter(e=>String(e.text||'').trim()).sort((a,b)=>((a.date||'')+(a.at||'')).localeCompare((b.date||'')+(b.at||'')))[0];
+ if(!first||first.kind||first.ch!=='Khác'||first.result||first.stageId||first.stageName)return null;
+ const src=normN(sourceOf(c))+' '+normN(c.source),lead=/\blead cong ty\b/.test(src),structured=/(nhu cau|mong muon|yeu cau|nguon|ghi chu|kinh nghiem|quan tam)\s*:/.test(normN(first.text));
+ const at=Date.parse(first.at||''),created=Number(c.created),atStart=first.date===c.added||Number.isFinite(at)&&created>0&&Math.abs(at-created)<60000;
+ return (lead&&(atStart||structured)||atStart&&structured)?first:null;
+}
+function crmInternalNoteOf(c){
+ if(Object.prototype.hasOwnProperty.call(c,'crmInternalNote'))return String(c.crmInternalNote||'').trim();
+ return String(legacyCrmNote(c)?.text||'').trim();
+}
+function crmCardNotes(c){
+ const original=crmInternalNoteOf(c),need=String(c.initialNeed||'').trim(),initial=[original,...(need&&normN(need)!==normN(original)?[need]:[])].filter(Boolean).join('\n');
+ const oldImport=legacyCrmNote(c),logs=[...(c.log||[])].filter(e=>String(e.text||'').trim()&&e.kind!=='crm_import'&&e!==oldImport).sort((a,b)=>((b.date||'')+(b.at||'')).localeCompare((a.date||'')+(a.at||'')));
+ return {initial,recent:logs[0]?.text||'',fallback:!initial&&!logs.length?(c.portrait||c.memo||''):''};
+}
+function crmCardNotesHTML(c){
+ if(ro()||isOther())return `<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>`;
+ const n=crmCardNotes(c);
+ return (n.initial?`<div class="crm-origin-note"><span class="crm-note-label">Ghi chú nội bộ / Nhu cầu ban đầu</span><p>${esc(n.initial)}</p></div>`:'')+
+  (n.recent?`<div class="crm-recent-note"><span class="crm-note-label">Liên hệ gần nhất</span><p class="nt">${esc(n.recent)}</p></div>`:n.fallback?`<p class="nt">${esc(n.fallback)}</p>`:n.initial?'':'<p class="nt"><span style="color:var(--mut)">Chưa có ghi chú</span></p>');
+}
+
 function ccard(c){const p=potOf(c),st=stageOf(c),dc=careOf(c)?(c.next===TODAY?'today':'over'):'',ph=String(c.phone||'').replace(/\D/g,'');
  return `<article class="ccard ${dc}" data-cid="${esc(c.id)}"><div class="h"><b data-cx="open">${esc(c.name||'(chưa có tên)')}</b><button type="button" class="due" data-cx="hen">${esc(careReason(c))}</button></div>
  <div class="crm-meta"><select data-cq="stage" aria-label="Giai đoạn" class="crm-tag" ${ro()?'disabled':''}>${stageOptions(st.id)}</select>
  <label class="crm-pot" title="${esc(p.name)}"><i style="background:${CRM_COLORS[p.color]||CRM_COLORS.gray}"></i><select data-cq="pot" aria-label="Tiềm năng" ${ro()?'disabled':''}>${potOptions(p.id)}</select></label></div>
  <div class="crm-meta"><select data-cq="source" aria-label="Nguồn" ${ro()?'disabled':''}>${sourceOptions(sourceOf(c))}</select><select data-cq="tep" aria-label="Nhóm khách" ${ro()?'disabled':''}>${groupOptions(c.tep)}</select></div>
- ${c.phone?`<a class="crm-phone" href="tel:${esc(ph)}">${esc(c.phone)}</a>`:''}<p class="nt">${esc(lastNote(c))||'<span style="color:var(--mut)">Chưa có ghi chú</span>'}</p>
+ ${c.phone?`<a class="crm-phone" href="tel:${esc(ph)}">${esc(c.phone)}</a>`:''}${crmCardNotesHTML(c)}
  <div class="cact">${ph.length>=8?`<a href="tel:${esc(ph)}">Gọi</a>`:''}<button type="button" data-cx="open">Sổ chi tiết</button>${ro()?'':'<button type="button" class="ok" data-cx="cham">Đã chăm</button>'}</div></article>`}
 function funnelSources(L){const names=[...new Set([...sourceList().map(x=>x.name),...L.map(sourceOf)])];return [{key:'all',name:'Tất cả',count:L.length},...names.map(n=>({key:'s:'+n,name:n||'Chưa chọn nguồn',count:L.filter(c=>sourceOf(c)===n).length}))]}
 
@@ -2629,13 +2657,13 @@ function parseCrmText(t,kind){const lines=t.split('\n').map(x=>x.trim()).filter(
   if(kind==='crm'&&!rows.length){lines.forEach(L=>{const ps=L.match(PH_RE);if(!ps)return;const p=phN(ps[0]);if(seen.has(p))return;seen.add(p);const rest=L.replace(PH_RE,' ').replace(/\s+/g,' ').trim();let nm=(rest.match(/^[^\d|,;:]+/)||[''])[0].trim();const cut=normN(nm).search(/\b(da goi|chua goi|dang|moi|tu van|tiem nang|nguoi|khach|lead|cho|huy|khong nghe|goi lai|sms|email)\b/);if(cut>0)nm=nm.slice(0,cut);nm=nm.trim().split(' ').slice(0,4).join(' ');const em=(L.match(EM_RE)||[''])[0];rows.push({name:titleCase(nm),phone:p,email:em,note:rest})})}
   if(!rows.length){const ps=[...new Set((t.match(PH_RE)||[]).map(phN))];const ex=items.find(c=>c.name&&c.name.length>2&&normN(t).includes(normN(c.name)))||(ps.length?items.find(c=>ps.includes(phN(c.phone))):null);
     rows.push({name:ex?ex.name:(lines[0]||'').replace(PH_RE,'').slice(0,40),phone:ex?ex.phone:(ps[0]||''),note:lines.join(' | ').slice(0,800)})}
-  return rows.map(r=>{const c=findCust(r.name,r.phone,r.email);return{...r,email:r.email||'',c,step:c?stageOf(c).id:parseStage('1'),pot:c?potOf(c).id:parsePot(''),next:isoAdd(TODAY,1),src:r.src||(kind==='crm'?'Lead công ty':'Room Zalo')}})}
+  return rows.map(r=>{const c=findCust(r.name,r.phone,r.email);return{...r,email:r.email||'',importKind:kind,c,step:c?stageOf(c).id:parseStage('1'),pot:c?potOf(c).id:parsePot(''),next:isoAdd(TODAY,1),src:r.src||(kind==='crm'?'Lead công ty':'Room Zalo')}})}
 function parseSummary(t){return t.split('\n').map(l=>l.trim()).filter(l=>l.split('|').length>=3&&!/^tên\s*\|/i.test(l)).map(l=>{const a=l.split('|').map(x=>x.trim()),c=findCust(a[0],a[1]);return{name:a[0],phone:a[1]||'',src:a[2]||sourceOf(c||{}),step:parseStage(a[3],c?stageOf(c).id:'1'),pot:parsePot(a[4],c?potOf(c).id:'cold'),next:a[5]?appointmentDate(a[5]):c?.next||'',nextTime:a[5]?appointmentTime(a[5]):c?.nextTime||'',note:a.slice(6).join(' | '),c}})}
-function irowsHTML(P){return P.map((r,i)=>`<div class="irow" data-ir="${i}"><div><input data-f="name" value="${esc(r.name)}" placeholder="Tên khách"><input data-f="phone" value="${esc(r.phone)}" placeholder="SĐT" style="margin-top:6px"><input data-f="email" value="${esc(r.email||'')}" placeholder="Email" style="margin-top:6px"><span class="tag">${r.c?'Khớp: '+esc(r.c.name):'Khách mới'}</span> <label><input type="checkbox" data-f="skip"> Bỏ qua</label></div><label>Ghi vào lịch sử chăm<textarea data-f="note">${esc(r.note)}</textarea></label><label>Nguồn<select data-f="source">${sourceOptions(r.src)}</select></label><div class="c3"><select data-f="step" aria-label="Giai đoạn">${stageOptions(r.step)}</select><select data-f="pot" aria-label="Tiềm năng">${potOptions(r.pot)}</select><input type="date" data-f="next" value="${esc(r.next||'')}" aria-label="Ngày hẹn"><input type="time" data-f="nextTime" value="${esc(appointmentTime(r.nextTime))}" aria-label="Giờ hẹn"></div></div>`).join('')}
+function irowsHTML(P){return P.map((r,i)=>`<div class="irow" data-ir="${i}"><div><input data-f="name" value="${esc(r.name)}" placeholder="Tên khách"><input data-f="phone" value="${esc(r.phone)}" placeholder="SĐT" style="margin-top:6px"><input data-f="email" value="${esc(r.email||'')}" placeholder="Email" style="margin-top:6px"><span class="tag">${r.c?'Khớp: '+esc(r.c.name):'Khách mới'}</span> <label><input type="checkbox" data-f="skip"> Bỏ qua</label></div><label>${r.importKind==='crm'?'Ghi chú nội bộ CRM (giữ lại khi chăm khách)':'Ghi vào lịch sử chăm'}<textarea data-f="note">${esc(r.note)}</textarea></label><label>Nguồn<select data-f="source">${sourceOptions(r.src)}</select></label><div class="c3"><select data-f="step" aria-label="Giai đoạn">${stageOptions(r.step)}</select><select data-f="pot" aria-label="Tiềm năng">${potOptions(r.pot)}</select><input type="date" data-f="next" value="${esc(r.next||'')}" aria-label="Ngày hẹn"><input type="time" data-f="nextTime" value="${esc(appointmentTime(r.nextTime))}" aria-label="Giờ hẹn"></div></div>`).join('')}
 function saveIrows(P,box){if(ro())return[0,0];let nN=0,nU=0;box.querySelectorAll('[data-ir]').forEach(el=>{const r=P[+el.dataset.ir],v=k=>el.querySelector(`[data-f=${k}]`);if(v('skip').checked)return;const name=v('name').value.trim(),phone=v('phone').value.trim(),email=v('email').value.trim(),note=v('note').value.trim(),stage=v('step').value,pot=v('pot').value,next=v('next').value,nextTime=v('nextTime').value,source=v('source').value,c=r.c||findCust(name,phone,email);
- const ev=note?{date:TODAY,ch:/zalo/i.test(source)?'Zalo':'Khác',text:note,at:new Date().toISOString()}:null;
- if(c){const ch={...stagePatch(c,stage),...potPatch(pot),...sourcePatch(source),...appointmentPatch(next,nextTime)};if(ev&&!(c.log||[]).some(x=>x.text===note))ch.log=[...(c.log||[]),ev];if(phone&&!c.phone)ch.phone=phone;if(email&&!c.email)ch.email=email;patch(c.id,ch);nU++}
- else{if(!name&&!phone&&!email)return;const n=makeCustomer({name,phone,email,source,stage,pot,next,nextTime});if(ev)n.log=[ev];items.push(n);save(n);nN++}});render();return[nN,nU]}
+ const isCrm=r.importKind==='crm',ev=note?{date:TODAY,ch:/zalo/i.test(source)?'Zalo':'Khác',text:note,at:new Date().toISOString(),...(isCrm?{kind:'crm_import'}:{})}:null;
+ if(c){const ch={...stagePatch(c,stage),...potPatch(pot),...sourcePatch(source),...appointmentPatch(next,nextTime)};if(isCrm&&note&&!Object.prototype.hasOwnProperty.call(c,'crmInternalNote'))ch.crmInternalNote=crmInternalNoteOf(c)||note;if(ev&&!(c.log||[]).some(x=>x.text===note))ch.log=[...(c.log||[]),ev];if(phone&&!c.phone)ch.phone=phone;if(email&&!c.email)ch.email=email;patch(c.id,ch);nU++}
+ else{if(!name&&!phone&&!email)return;const n=makeCustomer({name,phone,email,source,stage,pot,next,nextTime});if(isCrm&&note)n.crmInternalNote=note;if(ev)n.log=[ev];items.push(n);save(n);nN++}});render();return[nN,nU]}
 
 function crmImport(){let typ='msg',P=[];const body=modal('Nhập vào Khách hàng',`<div class="ityp">${[['xls','File Excel · CSV','Danh sách khách, tự nhận cột'],['crm','Ảnh chụp CRM','Tên, SĐT, email, ghi chú nội bộ'],['msg','Ảnh tin nhắn','Zalo, Messenger, SMS'],['sum','Dán bản tóm tắt','Đoạn Claude đã tóm gọn']].map(([k,n,d])=>`<button type="button" data-ty="${k}" aria-pressed="${k===typ}"><b>${n}</b><span>${d}</span></button>`).join('')}</div><div id="ciBody"></div>`);
   const draw=()=>{const B=body.querySelector('#ciBody');body.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===typ));
