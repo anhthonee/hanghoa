@@ -792,7 +792,7 @@ const DEF={role:'hocviec',meAlias:'',fixedPay:0,deduct:0,teamRev:0,kpiMin:120000
 let SET={...DEF};
 const tier=s=>{const x=SP[s];if(!x)return'Tiêu chuẩn';if(x[3]==='ACM')return'Nano';if(/micro/i.test(x[1]))return'Micro';if(/mini/i.test(x[1]))return'Mini';return'Tiêu chuẩn'};
 const dsRate=t=>+({Nano:SET.dsNano,Micro:SET.dsMicro,Mini:SET.dsMini}[t]??SET.dsStd)||0;
-const hctSide=sym=>FEE[sym]?FEE[sym][1]:sym==='KHAC'?0:dsRate(tier(sym))/2;
+const hctSide=sym=>Number.isFinite(FEE[sym]?.[1])?FEE[sym][1]:sym==='KHAC'?0:dsRate(tier(sym))/2;
 const feeSide=sym=>FEE[sym]?FEE[sym][2]:NaN;
 const ymdOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const isTradeDay=k=>{const d=new Date(k+'T12:00:00');const w=d.getDay();return w>0&&w<6&&!String(SET.holidays||'').includes(k)};
@@ -1316,7 +1316,7 @@ function renderKt(){const el=$('#kt');
   if(ktItem==='ptkt'){el.innerHTML=back+'<iframe id="ktFrame" src="ptkt.html" title="Lộ trình phân tích kỹ thuật"></iframe>';return}
   if(ktItem==='kq'){const rows=SPEC.map(x=>{const fx=fxOf(x[5]);return`<tr><td>${esc(x[1])}<span class="wp">${esc(x[0])} · ${esc(x[3])}</span></td><td>${esc(x[6])}</td><td class="n">${money(x[4]*fx*1.2)}</td><td class="n">${money(x[4]*fx)}</td><td class="n">${money(x[7]*fx)}</td></tr>`}).join('');
     el.innerHTML=back+`<h2>Ký quỹ theo mã hợp đồng</h2><p class="hint">Theo bảng ký quỹ MXV áp dụng từ phiên 15/12/2026, quy đổi theo tỷ giá trong Cài đặt (USD ${money(SET.usd)}).</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Hàng hoá</th><th>Đơn vị giá</th><th>KQ cá nhân /lot</th><th>KQ doanh nghiệp /lot</th><th>Giá trị 1 đơn vị giá /lot</th></tr></thead><tbody>${rows}</tbody></table></div>`;return}
-  if(ktItem==='phi'){const rows=Object.entries(FEE).map(([k,f])=>`<tr><td>${esc(SP[k]?SP[k][1]:k)}<span class="wp">${esc(k)}</span></td><td class="n">${money(f[0])}</td><td class="n">${money(f[1])}</td><td class="n">${money(f[2])}</td><td class="n">${money(f[1]*2)}</td></tr>`).join('');
+  if(ktItem==='phi'){const rows=Object.entries(FEE).map(([k,f])=>`<tr><td>${esc(SP[k]?SP[k][1]:k)}<span class="wp">${esc(k)}</span></td><td class="n">${f[0]==null?'—':money(f[0])}</td><td class="n">${f[1]==null?'—':money(f[1])}</td><td class="n">${money(f[2])}</td><td class="n">${f[1]==null?'—':money(f[1]*2)}</td></tr>`).join('');
     el.innerHTML=back+`<h2>Phí & doanh số theo mã</h2><p class="hint">Phí 1 chiều / lot. Doanh số = phần HCT thu; một hợp đồng trọn vòng (mở + đóng) tính 2 chiều.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Hàng hoá</th><th>Trả Sở</th><th>HCT thu</th><th>Phí khách /chiều</th><th>Doanh số trọn vòng</th></tr></thead><tbody>${rows}</tbody></table></div>`;return}
   if(ktItem==='gio'){el.innerHTML=back+`<h2>Giờ giao dịch các sàn</h2><table class="tbl stack"><thead><tr><th>Sàn</th><th>Mặt hàng</th><th>Giờ (VN, mùa đông)</th></tr></thead><tbody>${HOURS.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</tbody></table><p class="hint">Theo bảng ký quỹ MXV 15/12/2026. Lịch nghỉ theo thông báo của MXV.</p>`;return}
   if(ktItem==='ctv'){el.innerHTML=back+'<h2>Cơ chế hoa hồng CTV &amp; Đối tác nhóm</h2>'+ctvView(true);return}
@@ -2720,7 +2720,7 @@ async function feeImport(){const[f]=await pickFiles('.xlsx,.xls,.csv');if(!f)ret
   if(!ch.length){modal('Không có dòng nào khớp','<p>Không tìm thấy mã hợp đồng nào trong file.</p>');return}
   modal('Cập nhật biểu phí',`<p>Đọc được <b>${ch.length}</b> mã. Mức mới áp dụng cho sổ này${SBC?' (quản trị viên cập nhật bảng chung trong mục Duyệt tài khoản)':''}.</p><div class="scroll" style="max-height:300px"><table class="tbl"><tbody>${ch.map(x=>`<tr><td>${x.k}</td><td class="n">${isFinite(x.fee)&&x.fee>0?money(x.fee)+' đ':''}</td><td class="n">${isFinite(x.kq)&&x.kq>0?money(x.kq)+' '+SP[x.k][5]:''}</td></tr>`).join('')}</tbody></table></div>`,
    [['Lưu',()=>{const ov={...(SET.feeOv||{})},kv={...(SET.kqOv||{})};ch.forEach(x=>{if(x.fee>0)ov[x.k]=x.fee;if(x.kq>0)kv[x.k]=x.kq});SET={...SET,feeOv:ov,kqOv:kv,feeAt:TODAY};applyFeeOv();if(setDoc)Promise.resolve(setDoc.set({...SET})).catch(()=>{});closeModal();renderPhi();toast('Đã cập nhật '+ch.length+' mã')}]])}
-function applyFeeOv(){Object.entries(SET.feeOv||{}).forEach(([k,v])=>{if(FEE[k])FEE[k]=[FEE[k][0],FEE[k][1],v];else FEE[k]=[0,0,v]});Object.entries(SET.kqOv||{}).forEach(([k,v])=>{if(SP[k])SP[k][4]=v})}
+function applyFeeOv(){Object.entries(SET.feeOv||{}).forEach(([k,v])=>{if(FEE[k])FEE[k]=[FEE[k][0],FEE[k][1],v];else FEE[k]=[null,null,v]});Object.entries(SET.kqOv||{}).forEach(([k,v])=>{if(SP[k])SP[k][4]=v})}
 async function actImport(){const[f]=await pickFiles('.xlsx,.xls,.csv');if(!f)return;let wb;try{wb=await readBook(f)}catch(e){modal('Không đọc được file','<p class="neg">File không đúng định dạng.</p>');return}const X=window.XLSX;const rows=rowsOf(X,wb.Sheets[wb.SheetNames[0]]);
   const hi=rows.findIndex(r=>r.some(c=>/khách|tên/i.test(cellS(c))));if(hi<0){modal('Chưa nhận ra file','<p>File cần các cột: <b>Khách · Ngày · Loại (Nạp/Rút/NAV) · Số tiền</b>.</p>');return}
   const H=rows[hi].map(c=>normN(c)),iN=H.findIndex(h=>/khach|ten/.test(h)),iD=H.findIndex(h=>/ngay/.test(h)),iL=H.findIndex(h=>/loai/.test(h)),iA=H.findIndex(h=>/so tien|nav|gia tri/.test(h));
