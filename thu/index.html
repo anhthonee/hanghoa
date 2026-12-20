@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Sổ quản lý khách hàng và KPI cho một phòng kinh doanh: thêm khách, ghi lần chăm, hẹn chăm, việc hằng ngày, ghi doanh số, theo dõi kế hoạch và KPI từng nhân sự, báo cáo tuần và tháng. Dữ liệu được lưu lại. Giao diện trắng, xanh lá, đỏ, dùng được trên điện thoại, máy tính bảng và laptop. Giống một CRM nhỏ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f9f6,#0f1512);--card:light-dark(#fff,#17201b);--bg3:light-dark(#e6f0e9,#1f2b24);--line:light-dark(#d3e2d7,#2c3a31);--ink:light-dark(#111312,#eef3ef);--mut:light-dark(#566159,#a6b3aa);--leaf:light-dark(#1e6f3c,#5cc285);--red:light-dark(#c8102e,#ff6b7f);--warm:light-dark(#9a5800,#f0a640);--onleaf:light-dark(#fff,#0f1512)}
@@ -146,7 +146,7 @@ const POTS=[['nong','Nóng','hot'],['am','Ấm','warmc'],['nguoi','Nguội','mut
 const potOf=id=>POTS.find(p=>p[0]===id)||POTS[2];
 const DEFSRC=['Page cà phê','Page bạc','Page hàng hoá','Lead công ty','Room Zalo','Người giới thiệu','Quan hệ quen biết','Khác'];
 const D={kh:[],viec:[],ds:[],nhac:[],team:[],cai:{}};
-const SUB={};let DB=null,USER=null,MYID=null,OWNER=false,loaded=false;
+const SUB={};let SESSION_OK=false,ldT=null;let DB=null,USER=null,MYID=null,OWNER=false,loaded=false;
 const ST={r:'hub',crm:'care',qt:'ca-viec',q:'',stage:'',pot:'',src:'',nvF:'',late:false,period:'thang',staff:'',sheet:null,vday:TODAY};
 try{const h=location.hash.slice(1);if(h)ST.r=h}catch(e){}
 const sk=c=>(c.nv&&String(c.nv).startsWith('m:'))?c.nv:c._u;
@@ -334,7 +334,7 @@ if(!V[ST.r])ST.r='hub';
 render();
 const setSync=t=>{$('#sync').textContent=t};
 const warn=t=>{const n=$('#note');n.hidden=!t;n.textContent=t||''};
-let SESSION_OK=false,ldT=null;
+
 async function load(){const [m,st,it]=await Promise.all([SB.from('members').select('*'),SB.from('settings').select('*'),SB.from('items').select('id,owner,col,data')]);
  if(m.error||it.error){warn('Không đọc được dữ liệu: '+((m.error||it.error).message));setSync('Lỗi kết nối');loaded=true;render();return}
  D.team=m.data.map(x=>({...x}));const me0=D.team.find(x=>x.id===MYID);OWNER=!!(me0&&me0.role==='owner'&&me0.approved);
