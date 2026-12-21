@@ -102,7 +102,7 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .themebtn svg{display:block}
 .ngt textarea.ngta{display:block;width:100%;resize:none;overflow:hidden;min-height:38px;line-height:1.35;padding:8px 10px;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px}
 .ngt td.ngtk{min-width:200px}.ngt td:not(.ngtk):not(.ngg) textarea.ngta{min-width:120px}.ngt td.ngdo textarea.ngta{min-width:110px}.ngt td.ngg{min-width:96px}
-.ngtm{display:flex;align-items:center;gap:4px}.ngtm input{border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:13px;background:var(--bg);width:96px}
+.ngtm{display:flex;align-items:center;gap:4px}.ngtp{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}.ngtm select{border:1px solid var(--line);border-radius:8px;padding:5px 2px;font:inherit;font-size:13px;background:var(--bg);-webkit-appearance:none;appearance:none;text-align:center;min-width:34px}
 .ngt td.ngh{min-width:214px}
 .ngst{font-size:13px;color:var(--leaf);font-weight:600;align-self:center}
 .nsstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
@@ -879,7 +879,7 @@ const DEF={role:'hocviec',meAlias:'',fixedPay:0,deduct:0,teamRev:0,kpiMin:120000
 let SET={...DEF};
 const tier=s=>{const x=SP[s];if(!x)return'Tiêu chuẩn';if(x[3]==='ACM')return'Nano';if(/micro/i.test(x[1]))return'Micro';if(/mini/i.test(x[1]))return'Mini';return'Tiêu chuẩn'};
 const dsRate=t=>+({Nano:SET.dsNano,Micro:SET.dsMicro,Mini:SET.dsMini}[t]??SET.dsStd)||0;
-const hctSide=sym=>Number.isFinite(FEE[sym]?.[1])?FEE[sym][1]:sym==='KHAC'?0:dsRate(tier(sym))/2;
+const hctSide=sym=>SP[sym]&&SP[sym][3]==='ACM'?NANO_FEE:Number.isFinite(FEE[sym]?.[1])?FEE[sym][1]:sym==='KHAC'?0:dsRate(tier(sym))/2;
 const NANO_FEE=80000;/* John 21/12/2026: mọi hợp đồng Nano phí 80.000 đ / chiều */
 const feeSide=sym=>FEE[sym]&&Number.isFinite(FEE[sym][2])?FEE[sym][2]:(SP[sym]&&SP[sym][3]==='ACM'?NANO_FEE:NaN);
 const ymdOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1783,7 +1783,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 function renderNgay(){const el=$('#ngay');if(!el||el.hidden)return;if(linkView()){sentView(el);return}const D=ngData||blankDaily();const days=ngDay==='all'?DAYS.map((_,i)=>i):[ngDay];const ro=document.body.classList.contains('ro');
   const inp=(p,v,cls,ph)=>`<input class="ci${cls?' '+cls:''}" data-ng="${p}" value="${esc(v)}"${ph?` placeholder="${ph}"`:''}${ro?' readonly':''}>`;
   const ta=(p,v,cls,ph)=>`<textarea class="ci ngta${cls?' '+cls:''}" rows="1" data-ng="${p}"${ph?` placeholder="${ph}"`:''}${ro?' readonly':''}>${esc(v)}</textarea>`;
-  const tm=(ri,h)=>{const a=String(h||'').split(/[–-]/),f=(a[0]||'').trim(),t=(a[1]||'').trim(),ok=v=>/^\d{1,2}:\d{2}$/.test(v)?v.padStart(5,'0'):'';return `<span class="ngtm"><input type="time" data-ngh="${ri}.0" value="${ok(f)}" aria-label="Giờ bắt đầu"${ro?' readonly':''}><span>–</span><input type="time" data-ngh="${ri}.1" value="${ok(t)}" aria-label="Giờ kết thúc"${ro?' readonly':''}></span>`};
+  const tm=(ri,h)=>{const a=String(h||'').split(/[–-]/),ok=v=>/^\d{1,2}:\d{2}$/.test(v)?v.padStart(5,'0'):'';const one=j=>{const v=ok((a[j]||'').trim()),hh=v.slice(0,2),mm=v.slice(3,5);const hs=Array.from({length:24},(_,i)=>String(i).padStart(2,'0')),ms=['00','15','30','45'];if(mm&&!ms.includes(mm))ms.push(mm);const o=(l,cur)=>l.map(x=>`<option${x===cur?' selected':''}>${x}</option>`).join('');return `<span class="ngtp"><select data-ngh="${ri}.${j}" data-hp="h" aria-label="${j?'Giờ kết thúc':'Giờ bắt đầu'}"${ro?' disabled':''}><option value="">--</option>${o(hs,hh)}</select>:<select data-ngh="${ri}.${j}" data-hp="m" aria-label="Phút"${ro?' disabled':''}>${o(ms,mm||'00')}</select></span>`};return `<span class="ngtm">${one(0)}<span>–</span>${one(1)}</span>`};
   const ym=shiftD(ngWeek,3).slice(0,7),W=weeksOf(ym),wn=Math.max(1,W.findIndex(w=>ngWeek<=w.to)+1);
   const thisWeek=ngWeek===mondayOf(TODAY),td=thisWeek?(new Date().getDay()+6)%7:-1;
   const G=D.goal||{},A=(typeof HUNG_TARGET==='object'&&HUNG_TARGET)||{};
@@ -2103,7 +2103,7 @@ $('#ngay').addEventListener('click',e=>{const t=e.target;const w=t.closest('[dat
   if(t.id==='ngImp'){importDaily();return}
   if(t.id==='ngCopy'){const prev=shiftD(ngWeek,-7);const once=DBH.doc('daily/'+prev);let done=false;once.onSnapshot(s=>{if(done)return;done=true;const P=s.exists?s.data():null;if(!P){setNote('Tuần trước chưa có kế hoạch để chép.');return}ngData={rows:P.rows.map(r=>({g:r.g,t:r.t,h:r.h,c:DAYS.map((_,i)=>[(r.c[i]||[])[0]||'',''])})),note:DAYS.map(()=>'')};ngSave();renderNgay()});return}
   const del=t.closest('[data-ngdel]');if(del){ngEdit().rows.splice(+del.dataset.ngdel,1);ngSave();renderNgay()}});
-$('#ngay').addEventListener('change',e=>{const hh=e.target.dataset.ngh;if(hh){const[ri,j]=hh.split('.').map(Number);const D=ngEdit(),r=D.rows[ri];if(!r)return;const a=String(r.h||'').split(/[–-]/).map(x=>x.trim());while(a.length<2)a.push('');a[j]=e.target.value;r.h=a[0]||a[1]?a[0]+'–'+a[1]:'';const s=$('#ngSaved');if(s)s.textContent='Đang lưu…';ngSave();return}const k=e.target.dataset.ngok;if(!k)return;const[ri,i]=k.split('.').map(Number);const D=ngEdit(),r=D.rows[ri];if(!r)return;if(!r.c)r.c=[];if(!Array.isArray(r.c[i]))r.c[i]=['',''];r.c[i][2]=e.target.checked;if(r.c[i][1]==='✓')r.c[i][1]='';ngSave();renderNgay()});
+$('#ngay').addEventListener('change',e=>{const hh=e.target.dataset.ngh;if(hh){const[ri,j]=hh.split('.').map(Number);const D=ngEdit(),r=D.rows[ri];if(!r)return;const a=String(r.h||'').split(/[–-]/).map(x=>x.trim());while(a.length<2)a.push('');const sel=[...e.target.parentNode.querySelectorAll('select')],hv=sel[0].value;a[j]=hv?hv+':'+(sel[1].value||'00'):'';r.h=a[0]||a[1]?a[0]+'–'+a[1]:'';const s=$('#ngSaved');if(s)s.textContent='Đang lưu…';ngSave();return}const k=e.target.dataset.ngok;if(!k)return;const[ri,i]=k.split('.').map(Number);const D=ngEdit(),r=D.rows[ri];if(!r)return;if(!r.c)r.c=[];if(!Array.isArray(r.c[i]))r.c[i]=['',''];r.c[i][2]=e.target.checked;if(r.c[i][1]==='✓')r.c[i][1]='';ngSave();renderNgay()});
 $('#ngay').addEventListener('input',e=>{if(e.target.dataset.ngok||e.target.dataset.ngh)return;const p=e.target.dataset.ng;if(!p)return;if(e.target.classList.contains('ngta'))ngAuto(e.target.parentNode);setP(ngEdit(),p,e.target.value);const s=$('#ngSaved');if(s)s.textContent='Đang lưu…';ngSave()});
 /* sự kiện Sổ nhân viên */
 $('#ql').addEventListener('click',e=>{const t=e.target;const q=t.closest('[data-qt]');if(q){qlTab=q.dataset.qt;renderQl();return}const w=t.closest('[data-qw]');if(w){qlW=+w.dataset.qw;renderQl();return}
