@@ -113,6 +113,7 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .btn.sm{padding:4px 10px;font-size:13px;min-height:30px}
 @media(max-width:800px){.nsstats{grid-template-columns:1fr 1fr}}
 .ngtl td{vertical-align:top;white-space:pre-wrap}.ngtl tr.ok td:last-child{color:#1e6f3c;font-weight:800}.ngtl tr.ok{background:#f1faf3}.ngtl th{white-space:nowrap}
+.mtp{margin-bottom:12px}.mtp h3{margin:0 0 8px;font-size:15px}
 .ql-sec .qhead>div:first-child{display:none}.ql-sec .qhead{justify-content:flex-end;margin-top:-8px}
 .bcpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .bct th,.bct td{white-space:nowrap}.bct tr.tot td{background:var(--bg2)}
@@ -1315,6 +1316,7 @@ function renderMine(){
   const ledgerList=[...ledger.filter(l=>!['company_day','company_month'].includes(l.kind))].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const TGT=+SET.target||0,pT=TGT?mm.total/TGT:NaN,KV=[12e6,30e6,50e6,100e6,200e6];
   $('#mine').innerHTML=`
+  <section class="card2 mtp"><h3>Chỉ tiêu tháng ${SESSION.slice(5,7)} trưởng phòng giao</h3>${typeof HUNG_TARGET!=='undefined'&&HUNG_TARGET?hungProgress('Doanh số',mm.total,+HUNG_TARGET.ds||0,true)+hungProgress('TK mở',accountMetrics(items,TODAY.slice(0,7)+'-01',TODAY).opened,+HUNG_TARGET.tk||0):'<p class="hint">Chưa có chỉ tiêu được trưởng phòng giao. KPI tự đặt của bạn ở ngay dưới.</p>'}</section>
   <div class="mhero"><div class="mbig">Đã đạt <b>${money(mm.total)} đ</b> <span>· ${pct(pT)}</span></div>
   <p class="sub" style="margin:4px 0 0">Tháng ${mo}/${y} · ${gap>0?`cần <b>${money(per)} đ</b> mỗi phiên · còn ${left.length} phiên`:'đã vượt KPI mục tiêu'}${MIN&&MIN!==TGT?` · tối thiểu ${money(MIN)} (${pct(MIN?mm.total/MIN:NaN)})`:''}</p></div>
   <details class="kpid"><summary><span class="kl">KPI ${money(TGT)} đ</span><span class="kbar"><b style="width:${Math.min(100,(pT||0)*100)}%"></b>${MIN&&MIN<TGT?`<i style="left:${MIN/TGT*100}%" title="KPI tối thiểu"></i>`:''}</span><span class="kp">${pct(pT)}</span><span class="ke">Đổi ▾</span></summary>
@@ -2387,7 +2389,7 @@ async function xlsxOut(name,sheets){await loadLib('xlsx');const X=window.XLSX;co
 const ro=()=>document.body.classList.contains('ro');
 
 /* ---------- điều hướng ---------- */
-let R='hub',qtTab='viec',tcTab='phi',actTab='all',phiG='',CR={tab:'care',stage:'',pot:'',src:'',tep:'',q:'',funnelSource:'all',funnelEdits:new Map(),draft:{name:'',added:TODAY,phone:'',source:'',initialNeed:'',funnelStatus:''}};
+let R='hub',qtTab='kpi',tcTab='phi',actTab='all',phiG='',CR={tab:'care',stage:'',pot:'',src:'',tep:'',q:'',funnelSource:'all',funnelEdits:new Map(),draft:{name:'',added:TODAY,phone:'',source:'',initialNeed:'',funnelStatus:''}};
 const RT={hub:'Trang chủ',qt:'Quản trị',crm:'Khách hàng',act:'Khách đang active',cong:'Cổng khách',tc:'Tra cứu',io:'Nhập / Xuất dữ liệu',mine:'Sổ của tôi · KPI và lương',ngay:'Kế hoạch tuần'};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(b){e.preventDefault();go(b.dataset.lvgo,{stay:1});scrollTo(0,0)}});
 /* ===== Màn hình sếp xem nhân viên (tách khỏi giao diện quản lý của sếp; dữ liệu đã lọc ở team_docs) ===== */
@@ -2432,7 +2434,7 @@ function renderSep(){const el=$('#sepV');if(!el)return;if(!SEP.ppl)sepPeople();
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sepV [data-sept],#sepV [data-sepk],#sepV [data-sepr],#sepV [data-sepst],#sepV [data-sepf],#sepV [data-sepclearf]');if(!t)return;const d=t.dataset;
   if(t.hasAttribute('data-sepclearf')){SEP.f='';renderSep()}else if(d.sepf){SEP.f=SEP.f===d.sepf?'':d.sepf;SEP.st='';SEP.src='';SEP.dayMode='all';sepGo('kh')}else if(d.sept)sepGo(d.sept);else if(d.sepst){SEP.st=d.sepst;SEP.f='';SEP.src='';SEP.dayMode='all';sepGo('kh')}else{const k=d.sepk||('r'+d.sepr);SEP.op=SEP.op===k?'':k;renderSep()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sepSt'){SEP.st=t.value;renderSep()}else if(t.id==='sepSrc'){SEP.src=t.value;renderSep()}else if(t.id==='sepDayMode'){SEP.dayMode=t.value;SEP.op='';renderSep()}else if(t.id==='sepDayKind'){SEP.dayKind=t.value;SEP.op='';renderSep()}else if(t.id==='sepDay'){SEP.day=t.value||TODAY;SEP.op='';renderSep()}else if(t.id==='sepWho'){const p=(SEP.ppl||[]).find(x=>x.u===t.value);location.href=ctxUrl(t.value,'',p?p.n:'')}});
-function go(r,o){o=o||{};if(linkView()&&ME&&['qt','hub','tc'].includes(r)&&R&&R!==r&&!o.stay){location.href=location.pathname+(r==='qt'?'?v=ql':r==='tc'?'?v=kt':'');return}if(linkView()&&ME){R='sep';setView('_');['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);$('#legacyOn').hidden=true;$('#sepV').hidden=false;if(['kh','crm','act'].includes(r))SEP.t='kh';else if(r==='ngay')SEP.t='bc';renderSep();renderHead();window.scrollTo(0,0);return}
+function go(r,o){o=o||{};/* John 21/12: Kế hoạch & KPI chỉ còn 2 tab: Kế hoạch tuần, Kế hoạch tháng */if(r==='qt'&&(o.qt==='luong'||o.qt==='viec')){if(o.qt==='viec'){r='ngay';o={...o,qt:undefined}}else o={...o,qt:'kpi'}}if(linkView()&&ME&&['qt','hub','tc'].includes(r)&&R&&R!==r&&!o.stay){location.href=location.pathname+(r==='qt'?'?v=ql':r==='tc'?'?v=kt':'');return}if(linkView()&&ME){R='sep';setView('_');['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);$('#legacyOn').hidden=true;$('#sepV').hidden=false;if(['kh','crm','act'].includes(r))SEP.t='kh';else if(r==='ngay')SEP.t='bc';renderSep();renderHead();window.scrollTo(0,0);return}
   if(o.qt==='ca')o.qt='viec';if(o.qt==='pb'&&!snMgr())o.qt='viec';
   if(o.qt)qtTab=o.qt;if(o.tc)tcTab=o.tc;if(r==='mine'){qtTab='kpi';r='qt'}R=r;setView('_');
   ['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);$('#sepV')&&($('#sepV').hidden=true);
@@ -2450,10 +2452,10 @@ function go(r,o){o=o||{};if(linkView()&&ME&&['qt','hub','tc'].includes(r)&&R&&R!
 function renderHead(){const h=$('#v2Head');if(R==='hub'||R==='crm'||R==='act'||R==='io'||R==='sep'){h.hidden=true;return}h.hidden=false;
   const parent=R==='cong'?' <span>/</span><a href="#" data-go="crm">Khách hàng</a>':R==='mine'||R==='ngay'?' <span>/</span><a href="#" data-go="qt">Kế hoạch & KPI</a>':'';
   let right='',fb='';
-  const KSEG=[['ngay','Kế hoạch tuần'],['viec','Việc & KPI'],['kpi','Tiến độ'],['luong','Lương']];if(R==='ngay'){right=`<div class="seg seg4" role="group" aria-label="Kế hoạch & KPI">${KSEG.map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${k==='ngay'}">${n}</button>`).join('')}</div>`}
+  const KSEG=[['ngay','Kế hoạch tuần'],['kpi','Kế hoạch tháng']];if(R==='ngay'){right=`<div class="seg seg4" role="group" aria-label="Kế hoạch & KPI">${KSEG.map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${k==='ngay'}">${n}</button>`).join('')}</div>`}
   if(R==='qt'){right=qtTab==='pb'?'':`<div class="seg seg4" role="group" aria-label="Phạm vi">${(qtTab==='bc'?[['bc','Gửi báo cáo'],['io','Nhập / Xuất']]:KSEG).map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${qtTab===k}">${n}</button>`).join('')}</div>`;fb=qtTab==='kpi'?fbar('qt',lastDs()):''}
   if(R==='tc'){right=`<div class="seg" role="group" aria-label="Tra cứu"><button type="button" data-tc="phi" aria-pressed="${tcTab==='phi'}">Biểu phí</button><button type="button" data-tc="kt" aria-pressed="${tcTab==='kt'}">Kiến thức</button></div>`}
-  const T=R==='qt'?(qtTab==='pb'?({nsp:'Nhân sự phòng',bcp:'Báo cáo phòng',cdp:'Cài đặt phòng'}[snSec()]||'Phòng ban · nhân viên'):({viec:'Kế hoạch ngày · tuần',kpi:'Tiến độ KPI',bc:'Báo cáo công việc',luong:'Lương thực nhận'}[qtTab]||'Cá nhân')):(RT[R]||'');
+  const T=R==='qt'?(qtTab==='pb'?({nsp:'Nhân sự phòng',bcp:'Báo cáo phòng',cdp:'Cài đặt phòng'}[snSec()]||'Phòng ban · nhân viên'):({viec:'Kế hoạch ngày · tuần',kpi:'Kế hoạch tháng',bc:'Báo cáo công việc',luong:'Lương thực nhận'}[qtTab]||'Cá nhân')):(RT[R]||'');
   const crumb=R==='qt'?`<a href="#" data-go="hub">Trang chủ</a><span>/</span><span>${qtTab==='pb'?'Quản lý phòng':qtTab==='bc'?'Báo cáo':'Kế hoạch & KPI'}</span><span>/</span><b style="color:var(--ink)">${esc(T)}</b>`:`<a href="#" data-go="hub">Trang chủ</a>${parent}<span>/</span><b style="color:var(--ink)">${esc(T)}</b>`;
   h.innerHTML=`<div class="wrap"><div class="crumb">${crumb}</div><div class="ttl"><div><h1>${esc(T)}</h1>${fb}</div>${right}</div></div>`}
 const lastDs=()=>{const l=[...ledger].filter(x=>x.kind!=='base').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return l?'Doanh số mới nhất '+vn(l.date):''};
