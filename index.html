@@ -1813,8 +1813,8 @@ function ngDayIdx(){const t=(new Date().getDay()+6)%7;return ngWeek===mondayOf(T
 function ngFlowBtn(D){const i=ngDayIdx(),st=(D.st||{})[i]||{},d=vn(shiftD(ngWeek,i)).slice(0,5);
   if(!st.plan)return `<button class="btn" type="button" data-ngflow="plan">Xong kế hoạch ${ngWeek===mondayOf(TODAY)&&i===(new Date().getDay()+6)%7?'hôm nay':d}</button>`;
   const add=`<button class="btn ghost" type="button" data-ngflow="add" title="Gửi thêm việc mới vào timeline cho trưởng phòng">+ Gửi bổ sung</button>`;
-  if(!st.rep)return `<span class="ngst">✓ Đã chốt kế hoạch ${st.plan.slice(11,16)}</span>${add}<button class="btn" type="button" data-ngflow="rep">Gửi báo cáo ngày</button>`;
-  return `<span class="ngst">✓ Đã gửi báo cáo ngày ${st.rep.slice(11,16)}</span>${add}<button class="btn ghost" type="button" data-ngflow="rep">Sửa và gửi lại</button>`}
+  if(!st.rep)return `<span class="ngst">✓ Đã chốt kế hoạch ${st.plan.slice(11,16)}${st.addAt?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn" type="button" data-ngflow="rep">Gửi báo cáo ngày</button>`;
+  return `<span class="ngst">✓ Đã gửi báo cáo ngày ${st.rep.slice(11,16)}${st.addAt&&st.addAt>st.rep?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn ghost" type="button" data-ngflow="rep">Sửa và gửi lại</button>`}
 function ngTimeline(i){const D=ngData||blankDaily();return D.rows.filter(r=>(r.t||'').trim()).map(r=>{const c=r.c[i]||[];return{g:r.g||'',h:r.h||'',t:r.t,goal:c[0]||'',res:c[1]||'',done:!!c[2]}})}
 async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D.st=D.st||{};const st=D.st[i]=D.st[i]||{};const tl=ngTimeline(i);
   const now=()=>new Date(Date.now()+7*3600e3).toISOString(),key=x=>x.t.trim().toLowerCase();
@@ -1825,7 +1825,7 @@ async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D
       const nw=tl.filter(x=>!st.pk.includes(key(x))&&!st.add[key(x)]);if(!nw.length){toast('Chưa có việc mới. Thêm việc vào bảng rồi bấm Gửi bổ sung');return}const t=now().slice(11,16);nw.forEach(x=>st.add[key(x)]=t)}
     tl.forEach(x=>{const a=(st.add||{})[key(x)];if(a)x.added=a});
     try{let r=null;try{r=await repBuild('plan_day',day)}catch(e){r={k:'plan_day',from:day,to:day}}r={...r,k:'plan_day',from:day,to:day,timeline:tl,planned:tl.map(x=>({title:(x.added?'[Bổ sung '+x.added+'] ':'')+(x.h?x.h+' · ':'')+x.t,goal:x.goal})),completed:tl.map(x=>(x.h?x.h+' · ':'')+x.t+(x.goal?' — mục tiêu: '+x.goal:'')).join('\n'),at:new Date().toISOString()};
-    if(DBH)await DBH.doc('sent/plan_day-'+day).set(JSON.parse(JSON.stringify(r)));if(kind==='plan')st.plan=now();ngSave();renderNgay();toast(kind==='add'?'Đã gửi bổ sung, trưởng phòng đã thấy việc mới':'Đã chốt kế hoạch, trưởng phòng đã thấy timeline '+vn(day).slice(0,5))}catch(e){toast('Chưa gửi được, kiểm tra mạng')}return}
+    if(DBH)await DBH.doc('sent/plan_day-'+day).set(JSON.parse(JSON.stringify(r)));if(kind==='plan'){st.plan=now();delete st.addAt}else st.addAt=now();ngSave();renderNgay();toast(kind==='add'?'Đã gửi bổ sung, trưởng phòng đã thấy việc mới':'Đã chốt kế hoạch, trưởng phòng đã thấy timeline '+vn(day).slice(0,5))}catch(e){toast('Chưa gửi được, kiểm tra mạng')}return}
   const done=tl.filter(x=>x.done||x.res).map(x=>(x.done?'✓ ':'• ')+(x.h?x.h+' · ':'')+x.t+(x.res&&x.res!=='✓'?' — '+x.res:''));
   if(!done.length&&!confirm('Cột Thực hiện hôm nay còn trống. Vẫn gửi báo cáo ngày?'))return;
   if(done.length&&!confirm('Gửi báo cáo ngày '+vn(day).slice(0,5)+' cho trưởng phòng ('+done.length+' việc)?'))return;
