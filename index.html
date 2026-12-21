@@ -112,6 +112,7 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .nscare{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.nscare:first-of-type{border-top:0}.nscare .hint{flex:1;margin:0}
 .btn.sm{padding:4px 10px;font-size:13px;min-height:30px}
 @media(max-width:800px){.nsstats{grid-template-columns:1fr 1fr}}
+.ngtl td{vertical-align:top;white-space:pre-wrap}.ngtl tr.ok td:last-child{color:#1e6f3c;font-weight:800}.ngtl tr.ok{background:#f1faf3}.ngtl th{white-space:nowrap}
 .ql-sec .qhead>div:first-child{display:none}.ql-sec .qhead{justify-content:flex-end;margin-top:-8px}
 .bcpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .bct th,.bct td{white-space:nowrap}.bct tr.tot td{background:var(--bg2)}
@@ -1694,7 +1695,7 @@ function dailyReportExportRows(r){
  return out;
 }
 
-function repHTML(r){if(r.weekBusiness)return wbReportHTML(r);if(hungPlanKind(r.k))return hungPlanHTML(r);
+function repHTML(r){if(Array.isArray(r.timeline)&&(r.k==='plan_day'||r.k==='ngay'))return ngTlHTML(r);if(r.weekBusiness)return wbReportHTML(r);if(hungPlanKind(r.k))return hungPlanHTML(r);
  const T=(h,rows)=>`<div class="scroll"><table class="tbl stack"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
  const K=rows=>`<div class="kv">${rows.map(([label,value])=>`<div><span>${esc(label)}</span><b>${esc(value)}</b></div>`).join('')}</div>`;
  if(compactDaily(r)){
@@ -1814,11 +1815,14 @@ function ngFlowBtn(D){const i=ngDayIdx(),st=(D.st||{})[i]||{},d=vn(shiftD(ngWeek
   const add=`<button class="btn ghost" type="button" data-ngflow="add" title="Gửi thêm việc mới vào timeline cho trưởng phòng">+ Gửi bổ sung</button>`;
   if(!st.rep)return `<span class="ngst">✓ Đã chốt kế hoạch ${st.plan.slice(11,16)}</span>${add}<button class="btn" type="button" data-ngflow="rep">Gửi báo cáo ngày</button>`;
   return `<span class="ngst">✓ Đã gửi báo cáo ngày ${st.rep.slice(11,16)}</span>${add}<button class="btn ghost" type="button" data-ngflow="rep">Sửa và gửi lại</button>`}
-function ngTimeline(i){const D=ngData||blankDaily();return D.rows.filter(r=>(r.t||'').trim()).map(r=>{const c=r.c[i]||[];return{h:r.h||'',t:r.t,goal:c[0]||'',res:c[1]||'',done:!!c[2]}})}
+function ngTimeline(i){const D=ngData||blankDaily();return D.rows.filter(r=>(r.t||'').trim()).map(r=>{const c=r.c[i]||[];return{g:r.g||'',h:r.h||'',t:r.t,goal:c[0]||'',res:c[1]||'',done:!!c[2]}})}
 async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D.st=D.st||{};const st=D.st[i]=D.st[i]||{};const tl=ngTimeline(i);
   const now=()=>new Date(Date.now()+7*3600e3).toISOString(),key=x=>x.t.trim().toLowerCase();
   if(kind==='plan'||kind==='add'){if(!tl.length){toast('Chưa có việc nào trong kế hoạch');return}
-    if(kind==='plan'){st.pk=tl.map(key);st.add={}}else{st.pk=st.pk||[];st.add=st.add||{};const nw=tl.filter(x=>!st.pk.includes(key(x))&&!st.add[key(x)]);if(!nw.length){toast('Chưa có việc mới. Thêm việc vào bảng rồi bấm Gửi bổ sung');return}const t=now().slice(11,16);nw.forEach(x=>st.add[key(x)]=t)}
+    if(kind==='plan'){st.pk=tl.map(key);st.add={}}else{st.add=st.add||{};
+      if(!st.pk||!st.pk.length){/* kế hoạch chốt trước bản mới: lấy danh sách việc gốc */let base=null;try{const{data}=await SBC.from('docs').select('data').eq('user_id',ME).eq('coll','sent').eq('id','plan_day-'+day).maybeSingle();base=data&&data.data&&data.data.timeline}catch(_){}
+        const at=Object.values(st.add);if(base&&base.length&&!base.every(x=>x.added))st.pk=base.filter(x=>!x.added).map(x=>String(x.t||'').trim().toLowerCase());else if(base&&base.length){st.pk=base.map(x=>String(x.t||'').trim().toLowerCase());st.add={}}else{st.pk=at.length&&new Set(at).size===1?Object.keys(st.add):[];if(st.pk.length)st.add={}}}
+      const nw=tl.filter(x=>!st.pk.includes(key(x))&&!st.add[key(x)]);if(!nw.length){toast('Chưa có việc mới. Thêm việc vào bảng rồi bấm Gửi bổ sung');return}const t=now().slice(11,16);nw.forEach(x=>st.add[key(x)]=t)}
     tl.forEach(x=>{const a=(st.add||{})[key(x)];if(a)x.added=a});
     try{let r=null;try{r=await repBuild('plan_day',day)}catch(e){r={k:'plan_day',from:day,to:day}}r={...r,k:'plan_day',from:day,to:day,timeline:tl,planned:tl.map(x=>({title:(x.added?'[Bổ sung '+x.added+'] ':'')+(x.h?x.h+' · ':'')+x.t,goal:x.goal})),completed:tl.map(x=>(x.h?x.h+' · ':'')+x.t+(x.goal?' — mục tiêu: '+x.goal:'')).join('\n'),at:new Date().toISOString()};
     if(DBH)await DBH.doc('sent/plan_day-'+day).set(JSON.parse(JSON.stringify(r)));if(kind==='plan')st.plan=now();ngSave();renderNgay();toast(kind==='add'?'Đã gửi bổ sung, trưởng phòng đã thấy việc mới':'Đã chốt kế hoạch, trưởng phòng đã thấy timeline '+vn(day).slice(0,5))}catch(e){toast('Chưa gửi được, kiểm tra mạng')}return}
@@ -4050,6 +4054,8 @@ function hungCalcMargin(){
  const lots=Number($('#hungKqLot').value),mult=Number($('#hungKqType').value),fx=fxOf(sp[5]);$('#hungKqOut').innerHTML=Number.isInteger(lots)&&lots>0&&fx>0?`<span>Ký quỹ yêu cầu</span><b>${money(sp[4]*fx*mult*lots)} <small>đ</small></b><span>${money(sp[4]*fx*mult)} đ /lot · ${money(sp[7]*fx)} đ / một đơn vị giá</span>`:'<p class="hint">Nhập số lot nguyên dương.</p>';
 }
 function hungPlanKind(k){return ['plan_day','plan_week','plan_month'].includes(k)}
+function ngTlHTML(r){const T=r.timeline,isRep=r.k==='ngay',dn=T.filter(x=>x.done).length;
+ return `<p class="hint">${isRep?'Báo cáo ngày':'Kế hoạch ngày'} ${esc(vn(r.from))}${r.at?' · gửi lúc '+esc(new Date(r.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})):''} · ${dn}/${T.length} việc xong</p><div class="scroll"><table class="tbl ngtl"><thead><tr><th>Nhóm</th><th>Kế hoạch</th><th>Khung giờ</th><th>Mục tiêu</th><th>Thực hiện</th><th>✓</th></tr></thead><tbody>${T.map(x=>`<tr class="${x.done?'ok':''}${x.added?' ngadd':''}"><td>${esc(x.g||'')}</td><td>${esc(x.t)}${x.added?` <span class="nstag">Bổ sung ${esc(x.added)}</span>`:''}</td><td style="white-space:nowrap">${esc(x.h||'')}</td><td>${esc(x.goal||'')}</td><td>${esc(x.res&&x.res!=='✓'?x.res:'')}</td><td>${x.done?'✓':''}</td></tr>`).join('')}</tbody></table></div>${r.highlights?`<h4>Ghi chú, tự đánh giá</h4><p style="white-space:pre-wrap">${esc(r.highlights)}</p>`:''}`}
 function hungPlanHTML(r){
  const rows=r.planned||[],targets=r.planTargets||{};
  return `<p class="hint">${reportPeriodLabel(r.from,r.to)}</p><h4>Việc dự định</h4>${rows.length?'<ul>'+rows.map(x=>`<li>${esc(x.title)}${x.goal?' · Mục tiêu: '+esc(x.goal):''}</li>`).join('')+'</ul>':'<p class="hint">Chưa có công việc.</p>'}<h4>Mục tiêu</h4><div class="kv">${[['ds','Doanh số (đ)'],['new','Khách mới'],['touches','Lượt chăm'],['opened','TK mở'],['active','TK active'],['posted','Video đăng']].filter(([k])=>targets[k]!=null&&targets[k]!=='').map(([k,n])=>`<div><span>${n}</span><b>${money(targets[k])}</b></div>`).join('')}</div>${r.msg?`<p>${esc(r.msg)}</p>`:''}`;
