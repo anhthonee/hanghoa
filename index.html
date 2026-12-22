@@ -1897,11 +1897,12 @@ function ngAutoList(i){const day=shiftD(ngWeek,i);const K=items.filter(c=>c.next
 function ngAutoRows(days,td,ro){const per=days.map(i=>[i,ngAutoList(i)]),rows=[];per.forEach(([i,L])=>L.forEach(x=>rows.push({...x,i})));if(!rows.length)return'';
  return `<tr class="ngbreak"><td></td><td colspan="${2+days.length*2+(ro?0:1)}">Tự thêm: khách đến hẹn chăm và việc sếp giao</td></tr>`+rows.map(x=>`<tr class="ngauto"><td class="ngg"><span class="qlw ${x.k==='sep'?'r':'w'}">${x.k==='sep'?'Sếp giao':'Khách đến hẹn'}</span></td><td class="ngtk">${esc(x.t)}</td><td class="ngh">${esc(x.h||'—')}</td>${days.map(i=>i!==x.i?'<td></td><td></td>':`<td class="${i===td?'today':''}">${esc(x.goal)}</td><td class="ngdo${x.done?' ok':''}${i===td?' today':''}">${x.done?'✓ ':''}${x.k==='kh'?`<button class="lk" type="button" data-hung-customer="${esc(x.id)}" data-hung-owner="self">Mở hồ sơ</button>`:`<button class="lk" type="button" data-ngsep>Cập nhật</button>`}</td>`).join('')}${ro?'':'<td></td>'}</tr>`).join('')}
 /* Luồng ngày (John 21/12/2026): đầu ngày bấm "Xong kế hoạch hôm nay" → trưởng phòng thấy timeline; cuối ngày bấm "Gửi báo cáo ngày" */
-function ngDayIdx(){const t=(new Date().getDay()+6)%7;return ngWeek===mondayOf(TODAY)&&t<6?t:(ngDay==='all'?0:ngDay)}
-function ngFlowBtn(D){const i=ngDayIdx(),st=(D.st||{})[i]||{},d=vn(shiftD(ngWeek,i)).slice(0,5);
-  if(!st.plan)return `<button class="btn" type="button" data-ngflow="plan">Xong kế hoạch ${ngWeek===mondayOf(TODAY)&&i===(new Date().getDay()+6)%7?'hôm nay':d}</button>`;
+function ngDayIdx(){if(ngDay!=='all')return ngDay;const t=(new Date().getDay()+6)%7;return ngWeek===mondayOf(TODAY)&&t<6?t:0}
+function ngFlowBtn(D){const i=ngDayIdx(),st=(D.st||{})[i]||{},day=shiftD(ngWeek,i),d=vn(day).slice(0,5),isT=day===TODAY,fut=day>TODAY,lb=isT?'hôm nay':d;
+  if(!st.plan)return `<button class="btn" type="button" data-ngflow="plan">Xong kế hoạch ${lb}</button>`;
+  if(fut)return `<span class="ngst">✓ Đã chốt kế hoạch ${d} lúc ${st.plan.slice(11,16)}${st.addAt?' · bổ sung '+st.addAt.slice(11,16):''}</span><button class="btn ghost" type="button" data-ngflow="add" title="Gửi thêm việc mới vào kế hoạch ${d}">+ Gửi bổ sung</button><button class="btn" type="button" disabled title="Tới ngày ${d} mới gửi được báo cáo ngày">Gửi báo cáo ${d}</button>`;
   const add=`<button class="btn ghost" type="button" data-ngflow="add" title="Gửi thêm việc mới vào timeline cho trưởng phòng">+ Gửi bổ sung</button>`;
-  if(!st.rep)return `<span class="ngst">✓ Đã chốt kế hoạch ${st.plan.slice(11,16)}${st.addAt?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn" type="button" data-ngflow="rep">Gửi báo cáo ngày</button>`;
+  if(!st.rep)return `<span class="ngst">✓ Đã chốt kế hoạch ${st.plan.slice(11,16)}${st.addAt?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn" type="button" data-ngflow="rep">Gửi báo cáo ${isT?'ngày':d}</button>`;
   return `<span class="ngst">✓ Đã gửi báo cáo ngày ${st.rep.slice(11,16)}${st.addAt&&st.addAt>st.rep?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn ghost" type="button" data-ngflow="rep">Sửa và gửi lại</button>`}
 function ngTimeline(i){const D=ngData||blankDaily();const base=D.rows.filter(r=>(r.t||'').trim()).map(r=>{const c=r.c[i]||[];return{g:r.g||'',h:r.h||'',t:r.t,goal:c[0]||'',res:c[1]||'',done:!!c[2]}});return NEW_FLOW?[...base,...ngAutoList(i).map(x=>({g:x.k==='sep'?'Sếp giao':'Khách đến hẹn',h:x.h,t:x.t,goal:x.goal,res:x.done?'Đã làm':'',done:x.done}))]:base}
 async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D.st=D.st||{};const st=D.st[i]=D.st[i]||{};const tl=ngTimeline(i);
@@ -1913,13 +1914,17 @@ async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D
       const nw=tl.filter(x=>!st.pk.includes(key(x))&&!st.add[key(x)]);if(!nw.length){toast('Chưa có việc mới. Thêm việc vào bảng rồi bấm Gửi bổ sung');return}const t=now().slice(11,16);nw.forEach(x=>st.add[key(x)]=t)}
     tl.forEach(x=>{const a=(st.add||{})[key(x)];if(a)x.added=a});
     try{let r=null;try{r=await repBuild('plan_day',day)}catch(e){r={k:'plan_day',from:day,to:day}}r={...r,k:'plan_day',from:day,to:day,timeline:tl,planned:tl.map(x=>({title:(x.added?'[Bổ sung '+x.added+'] ':'')+(x.h?x.h+' · ':'')+x.t,goal:x.goal})),completed:tl.map(x=>(x.h?x.h+' · ':'')+x.t+(x.goal?' — mục tiêu: '+x.goal:'')).join('\n'),at:new Date().toISOString()};
-    if(DBH)await DBH.doc('sent/plan_day-'+day).set(JSON.parse(JSON.stringify(r)));if(kind==='plan'){st.plan=now();delete st.addAt}else st.addAt=now();ngSave();renderNgay();toast(kind==='add'?'Đã gửi bổ sung, trưởng phòng đã thấy việc mới':'Đã chốt kế hoạch, trưởng phòng đã thấy timeline '+vn(day).slice(0,5))}catch(e){toast('Chưa gửi được, kiểm tra mạng')}return}
+    if(DBH)await DBH.doc('sent/plan_day-'+day).set(JSON.parse(JSON.stringify(r)));if(kind==='plan'){st.plan=now();delete st.addAt}else st.addAt=now();ngSave();renderNgay();toast((kind==='add'?'Đã gửi bổ sung ':'Đã chốt kế hoạch ')+vn(day).slice(0,5)+', trưởng phòng đã thấy')}catch(e){toast('Chưa gửi được, kiểm tra mạng')}return}
+  if(day>TODAY){toast('Tới ngày '+vn(day).slice(0,5)+' mới gửi được báo cáo ngày');return}
   const done=tl.filter(x=>x.done||x.res).map(x=>(x.done?'✓ ':'• ')+(x.h?x.h+' · ':'')+x.t+(x.res&&x.res!=='✓'?' — '+x.res:''));
   if(!done.length&&!confirm('Cột Thực hiện hôm nay còn trống. Vẫn gửi báo cáo ngày?'))return;
   if(done.length&&!confirm('Gửi báo cáo ngày '+vn(day).slice(0,5)+' cho trưởng phòng ('+done.length+' việc)?'))return;
   try{let r=null;try{r=await repBuild('ngay',day)}catch(e){r={k:'ngay',from:day,to:day}}
     r={...r,k:'ngay',from:day,to:day,timeline:tl,completed:done.join('\n'),highlights:(D.note||[])[i]||'',at:new Date().toISOString()};
     if(DBH)await DBH.doc('sent/ngay-'+day).set(JSON.parse(JSON.stringify(r)));st.rep=now();ngSave();renderNgay();try{refreshReportUI()}catch(_){}toast('Đã gửi báo cáo ngày cho trưởng phòng')}catch(e){toast('Chưa gửi được, kiểm tra mạng')}}
+/* Qua ngày mới khi web đang mở: tải lại để mọi nút về ngày mới (22/12) */
+setInterval(()=>{if(ymd(new Date())!==TODAY&&!document.activeElement?.matches('input,textarea,select')&&$('#imp').hidden)location.reload()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==TODAY)setTimeout(()=>location.reload(),1500)});
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-ngsep]');if(q){const x=$('#ngSep');if(x)x.scrollIntoView({behavior:'smooth'});return}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ngflow]');if(!b)return;e.preventDefault();ngFlow(b.dataset.ngflow)});
 
