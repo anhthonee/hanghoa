@@ -122,6 +122,7 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 .qlw{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap;background:#e6f0e9;color:#1e6f3c}.qlw.r{background:#fde8eb;color:#b00e28}.qlw.w{background:#fff1dc;color:#8a5200}.qlw.m{background:#f1f3f2;color:#5f6a63}
 .qlt tbody tr{cursor:pointer}.qlt tbody tr:hover td{background:#f5f9f6}
 @media(max-width:700px){.qlbr{grid-template-columns:120px minmax(0,1fr) 30px}}
+.ngt tr.ngauto td{background:#fffaf0}.ngt tr.ngauto td.ngtk{font-weight:600}
 .ql-sec .qhead>div:first-child{display:none}.ql-sec .qhead{justify-content:flex-end;margin-top:-8px}
 .bcpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .bct th,.bct td{white-space:nowrap}.bct tr.tot td{background:var(--bg2)}
@@ -717,7 +718,7 @@ body.ro .qsel{pointer-events:none}body.ro .qdue{background:none}
 <div id="v2"><span id="legacyOn" hidden></span>
 <section id="v2Head" hidden></section>
 <section id="hub"></section>
-<section id="qtV" hidden><div id="qtCa"></div><div id="qtBc" hidden></div></section>
+<section id="qtV" hidden><div id="qtCa"></div><div id="qtBc" hidden></div><div id="kpiX" hidden></div></section>
 <section id="crmV" hidden></section><section id="sepV" hidden></section>
 <section id="actV" hidden></section>
 <section id="ioV" hidden></section>
@@ -1798,7 +1799,7 @@ async function sendRep(initial={}){
 }
 
 let SENT=null;
-async function sentLoad(){try{const r=await docsOf(OWNER,'',['sent']);SENT=r.map(x=>({...x.data,id:x.id})).sort((a,b)=>String(b.at).localeCompare(String(a.at)))}catch(e){SENT=[]}if(R==='sep')renderSep();else if(R==='qt'&&qtTab==='bc')renderRpt();else renderNgay()}
+async function sentLoad(){try{const r=(await docsOf(OWNER,'',['sent'])).filter(x=>!String(x.id).startsWith('kpix-'));SENT=r.map(x=>({...x.data,id:x.id})).sort((a,b)=>String(b.at).localeCompare(String(a.at)))}catch(e){SENT=[]}if(R==='sep')renderSep();else if(R==='qt'&&qtTab==='bc')renderRpt();else renderNgay()}
 function sentView(el){if(SENT===null){el.innerHTML='<p class="hint">Đang tải báo cáo…</p>';sentLoad();return}
   el.innerHTML=`<div class="qhead"><div><h2 class="h2b">Báo cáo đã gửi</h2><p class="sub">Chỉ những báo cáo ${esc(CTX.ten||'nhân viên')} tự bấm gửi. Kế hoạch ngày, việc và lương không chia sẻ.</p></div></div>
   ${SENT.length?SENT.map((r,i)=>`<details class="mfold"${i?'':' open'}><summary>${RK[r.k]||'Báo cáo'} ${r.k==='ngay'?vn(r.from):vn(r.from)+' – '+vn(r.to)} <span class="hint" style="margin:0 0 0 8px">gửi ${vn(String(r.at).slice(0,10))}</span></summary>${repHTML(r)}</details>`).join(''):'<p class="hint">Chưa có báo cáo nào được gửi.</p>'}`}
@@ -1815,6 +1816,7 @@ function renderNgay(){const el=$('#ngay');if(!el||el.hidden)return;if(linkView()
   D.rows.forEach((r,ri)=>{const s0=st(r.h);if(prevEnd&&prevEnd<='12:00'&&s0>='13:00')rowsH+=`<tr class="ngbreak"><td></td><td colspan="${2+days.length*2+(ro?0:1)}">Nghỉ trưa</td></tr>`;if(en(r.h))prevEnd=en(r.h);
     const g=(r.g||'').trim();const gl=g&&g!==lastG;if(g)lastG=g;const gcls=/LINH/i.test(lastG)?'flex':'fix';
     rowsH+=`<tr class="ng-${gcls}"><td class="ngg">${ta('rows.'+ri+'.g',r.g,'g',gl||ri===0?'Nhóm':'')}</td><td class="ngtk">${ta('rows.'+ri+'.t',r.t,'t','Việc')}</td><td class="ngh">${tm(ri,r.h)}</td>${days.map(i=>{const c=r.c[i]||[],ok=!!c[2];return `<td class="${i===td?'today':''}">${ta('rows.'+ri+'.c.'+i+'.0',c[0]||'','','')}</td><td class="ngdo${ok?' ok':''}${i===td?' today':''}"><label class="ngchk" title="Đánh dấu hoàn thành"><input type="checkbox" data-ngok="${ri}.${i}" ${ok?'checked':''} ${ro?'disabled':''} aria-label="Hoàn thành ${esc(r.t||'')} ${DAYS[i]}"></label>${ta('rows.'+ri+'.c.'+i+'.1',c[1]||'',(c[1]||ok)?'done':'','')}</td>`}).join('')}${ro?'':`<td><button class="mini" type="button" data-ngdel="${ri}" aria-label="Xoá dòng">✕</button></td>`}</tr>`});
+  if(NEW_FLOW&&!isOther())rowsH+=ngAutoRows(days,td,ro);
   const dn=days.map(i=>D.rows.filter(r=>(r.c[i]||[])[2]).length);
   el.innerHTML=`<div class="nghead"><div><p class="ngwk">Tuần ${wn} · tháng ${+ym.slice(5)}/${ym.slice(0,4)}${SET.myName?' · '+esc(SET.myName):''}</p><p class="sub" style="margin:2px 0 0">Tích ô khi xong, ghi số đã làm ở cột Thực hiện.</p></div>
    <div class="nggoal"><b>Mục tiêu tuần</b><label>Số TK mở${inp('goal.tk',G.tk||'','',A.tk?String(Math.ceil(A.tk/4)):'')}</label><label>Số TK active${inp('goal.ac',G.ac||'','',(A.a1||A.a2||A.a3)?String(Math.ceil(((A.a1||0)+(A.a2||0)+(A.a3||0))/4)):'')}</label><label>Doanh số${inp('goal.ds',G.ds||'','','VD 30tr')}</label></div></div>
@@ -1823,7 +1825,30 @@ function renderNgay(){const el=$('#ngay');if(!el||el.hidden)return;if(linkView()
   <div class="tabs ngdays" style="margin:10px 0">${DAYS.map((d,i)=>`<button class="tab${i===td?' tdy':''}" type="button" data-ngd="${i}" aria-pressed="${ngDay===i}">${d} · ${vn(shiftD(ngWeek,i)).slice(0,5)}</button>`).join('')}<button class="tab" type="button" data-ngd="all" aria-pressed="${ngDay==='all'}">Cả tuần</button></div>
   ${ngData?'':'<p class="hint">Tuần này chưa có kế hoạch. Đang hiện mẫu, gõ vào là tự lưu.</p>'}
   <div class="scroll ngwrap"><table class="tbl ngt"><thead><tr><th rowspan="2">Nhóm</th><th rowspan="2">Kế hoạch ngày</th><th rowspan="2">Khung giờ</th>${days.map(i=>`<th colspan="2" class="dh${i===td?' today':''}">${DAYS[i]}${i===td?' · hôm nay':''}<small>${dn[days.indexOf(i)]}/${D.rows.length} xong</small></th>`).join('')}${ro?'':'<th rowspan="2"></th>'}</tr><tr>${days.map(i=>`<th class="${i===td?'today':''}">Mục tiêu</th><th class="${i===td?'today':''}">Thực hiện</th>`).join('')}</tr></thead>
-  <tbody>${rowsH}<tr class="ngnote"><td colspan="3"><b>Ghi chú và tự đánh giá kết quả trong ngày</b></td>${days.map(i=>`<td colspan="2" class="${i===td?'today':''}"><textarea class="f" rows="3" data-ng="note.${i}" placeholder="Nổi bật, khó khăn…"${ro?' readonly':''}>${esc(D.note[i]||'')}</textarea></td>`).join('')}${ro?'':'<td></td>'}</tr></tbody></table></div>`;ngAuto(el)}
+  <tbody>${rowsH}<tr class="ngnote"><td colspan="3"><b>Ghi chú và tự đánh giá kết quả trong ngày</b></td>${days.map(i=>`<td colspan="2" class="${i===td?'today':''}"><textarea class="f" rows="3" data-ng="note.${i}" placeholder="Nổi bật, khó khăn…"${ro?' readonly':''}>${esc(D.note[i]||'')}</textarea></td>`).join('')}${ro?'':'<td></td>'}</tr></tbody></table></div>${NEW_FLOW&&!isOther()&&typeof teamCanUse==='function'&&teamCanUse()?`<section class="card2" id="ngSep" style="margin-top:14px"><h3>Việc sếp giao hôm nay</h3><div id="ngSepBody">${teamEmployeeHTML(TODAY)}</div></section>`:''}`;ngAuto(el)}
+/* KPI: Khóa học, Livestream (khung mới 22/12). Lưu ở sent/kpix-YYYY-MM để trưởng phòng đọc được qua quyền xem báo cáo đã gửi. */
+let KX={m:'',d:null,busy:0};
+async function kxLoad(m){if(!DBH)return;KX.busy=1;try{const r=await docsOf(ME,'',['sent']);const x=r.find(z=>z.id==='kpix-'+m);KX.d=x?x.data:{k:'kpix',from:m+'-01',to:m+'-28',khoc:{},live:[]}}catch(e){KX.d={k:'kpix',from:m+'-01',khoc:{},live:[]}}KX.m=m;KX.busy=0;renderKpiX()}
+function kxSave(){if(!DBH||ro())return Promise.resolve();KX.d.at=new Date().toISOString();return DBH.doc('sent/kpix-'+KX.m).set(JSON.parse(JSON.stringify(KX.d)))}
+const KX_F=[['dk','Khách đăng ký'],['b1','Tham gia buổi 1'],['b2','Tham gia buổi 2'],['tk','Chuyển đổi mở TK'],['ac','Active']],KX_T=[['ph1','Phản hồi buổi 1'],['ph2','Phản hồi buổi 2'],['note','Khách không tham gia / ghi chú']];
+function renderKpiX(){const el=$('#kpiX');if(!el)return;const m=TODAY.slice(0,7);if(KX.m!==m||!KX.d){if(!KX.busy)kxLoad(m);el.innerHTML='<div class="wrap"><p class="hint">Đang tải…</p></div>';return}const W=weeksOf(m),ro_=ro()||isOther();
+ if(qtTab==='khoc'){const wk=KX.wk||Math.max(1,W.findIndex(w=>TODAY<=w.to)+1),v=(KX.d.khoc||{})[wk]||{},S=W.map(w=>(KX.d.khoc||{})[w.n]||{}),sum=k=>S.reduce((a,x)=>a+(+x[k]||0),0);
+  el.innerHTML=`<div class="wrap"><section class="card2"><div class="qlhead" style="margin:0 0 10px"><h3 style="margin:0">Khóa học · tuần ${wk} tháng ${m.slice(5)}</h3><select class="f" id="kxWk" style="width:auto">${W.map(w=>`<option value="${w.n}"${w.n==wk?' selected':''}>Tuần ${w.n} · ${vn(w.from).slice(0,5)}–${vn(w.to).slice(0,5)}</option>`).join('')}</select></div>
+  <form id="kxKh" class="grid">${KX_F.map(([k,n])=>`<label>${n}<input class="f" name="${k}" inputmode="numeric" value="${esc(v[k]??'')}" ${ro_?'readonly':''}></label>`).join('')}<label>Tỷ lệ mở TK / đăng ký<input class="f" value="${v.dk?Math.round((+v.tk||0)/v.dk*100)+'%':'—'}" disabled></label>${KX_T.map(([k,n])=>`<label>${n}<textarea class="f" name="${k}" ${ro_?'readonly':''}>${esc(v[k]||'')}</textarea></label>`).join('')}${ro_?'':'<button class="btn">Lưu tuần này</button>'}</form></section>
+  <section class="card2" style="margin-top:14px"><h3>Lũy kế tháng ${m.slice(5)}</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Tuần</th>${KX_F.map(f=>`<th class="n">${f[1]}</th>`).join('')}</tr></thead><tbody>${W.map((w,i)=>`<tr><td>Tuần ${w.n}</td>${KX_F.map(f=>`<td class="n">${S[i][f[0]]??'—'}</td>`).join('')}</tr>`).join('')}<tr><td><b>Cả tháng</b></td>${KX_F.map(f=>`<td class="n"><b>${sum(f[0])}</b></td>`).join('')}</tr></tbody></table></div><p class="hint">Số này đi vào tab "Báo cáo khóa học" và trang 3 của file PPT.</p></section></div>`}
+ else{const L=(KX.d.live||[]).slice().sort((a,b)=>String(b.time).localeCompare(a.time));
+  el.innerHTML=`<div class="wrap"><section class="card2"><h3>Thêm buổi livestream</h3><form id="kxLv" class="grid"><label>Thời gian<input class="f" type="datetime-local" name="time" required></label><label>Nền tảng<select class="f" name="pf">${['Facebook','TikTok','Zalo','YouTube','Khác'].map(x=>`<option>${x}</option>`).join('')}</select></label><label>Lượng KH tham gia<input class="f" name="kh" inputmode="numeric"></label><label>KH quan tâm sau buổi live<input class="f" name="qt" inputmode="numeric"></label><label>Chủ đề, nội dung chính<input class="f" name="topic"></label><label>Tự đánh giá<textarea class="f" name="eval"></textarea></label>${ro_?'':'<button class="btn">Lưu buổi live</button>'}</form></section>
+  <section class="card2" style="margin-top:14px"><h3>Các buổi trong tháng ${m.slice(5)}</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Thời gian</th><th>Nền tảng</th><th>Chủ đề</th><th class="n">KH tham gia</th><th class="n">KH quan tâm</th><th>Tự đánh giá</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(String(x.time).replace('T',' ').slice(5,16))}</td><td>${esc(x.pf)}</td><td>${esc(x.topic)}</td><td class="n">${esc(x.kh)}</td><td class="n">${esc(x.qt)}</td><td>${esc(x.eval)}</td><td>${ro_?'':`<button class="lk" type="button" data-kxdel="${esc(x.id)}">Xoá</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="hint">Chưa có buổi live nào.</td></tr>'}</tbody></table></div></section></div>`}}
+document.addEventListener('change',e=>{if(e.target.id==='kxWk'){KX.wk=+e.target.value;renderKpiX()}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='kxKh'&&f.id!=='kxLv')return;e.preventDefault();if(ro()||isOther())return;const fd=Object.fromEntries(new FormData(f));
+ if(f.id==='kxKh'){const wk=KX.wk||Math.max(1,weeksOf(KX.m).findIndex(w=>TODAY<=w.to)+1);KX.d.khoc={...(KX.d.khoc||{}),[wk]:fd}}else KX.d.live=[...(KX.d.live||[]),{...fd,id:'lv'+Date.now()}];
+ kxSave().then(()=>{toast('Đã lưu');renderKpiX()}).catch(()=>toast('Chưa lưu được, thử lại'))});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kxdel]');if(!b||!confirm('Xoá buổi live này?'))return;KX.d.live=(KX.d.live||[]).filter(x=>x.id!==b.dataset.kxdel);kxSave().then(renderKpiX)});
+/* Khung mới 22/12: khách đến hẹn chăm và việc sếp giao tự hiện trong bảng (không lưu vào kế hoạch, lấy trực tiếp từ sổ khách / việc được giao) */
+function ngAutoList(i){const day=shiftD(ngWeek,i);const K=items.filter(c=>c.next===day&&stageOf(c).bucket!=='pause').sort(appointmentSort).map(c=>({k:'kh',id:c.id,h:appointmentTime(c.nextTime)||'',t:'Chăm '+(c.name||'khách')+' · '+stageOf(c).name,goal:c.nextAct||'',done:(c.log||[]).some(e=>e.date===day)}));
+ const T=(typeof TEAM_TASK==='object'&&TEAM_TASK.rows||[]).filter(t=>t.staff_id===ME&&!t.cancelled&&String(t.due_date||'').slice(0,10)===day).map(t=>({k:'sep',id:t.id,h:String(t.due_time||'').slice(0,5),t:t.title,goal:t.details||'',done:t.status==='done'}));return[...K,...T]}
+function ngAutoRows(days,td,ro){const per=days.map(i=>[i,ngAutoList(i)]),rows=[];per.forEach(([i,L])=>L.forEach(x=>rows.push({...x,i})));if(!rows.length)return'';
+ return `<tr class="ngbreak"><td></td><td colspan="${2+days.length*2+(ro?0:1)}">Tự thêm: khách đến hẹn chăm và việc sếp giao</td></tr>`+rows.map(x=>`<tr class="ngauto"><td class="ngg"><span class="qlw ${x.k==='sep'?'r':'w'}">${x.k==='sep'?'Sếp giao':'Khách đến hẹn'}</span></td><td class="ngtk">${esc(x.t)}</td><td class="ngh">${esc(x.h||'—')}</td>${days.map(i=>i!==x.i?'<td></td><td></td>':`<td class="${i===td?'today':''}">${esc(x.goal)}</td><td class="ngdo${x.done?' ok':''}${i===td?' today':''}">${x.done?'✓ ':''}${x.k==='kh'?`<button class="lk" type="button" data-hung-customer="${esc(x.id)}" data-hung-owner="self">Mở hồ sơ</button>`:`<button class="lk" type="button" data-ngsep>Cập nhật</button>`}</td>`).join('')}${ro?'':'<td></td>'}</tr>`).join('')}
 /* Luồng ngày (John 21/12/2026): đầu ngày bấm "Xong kế hoạch hôm nay" → trưởng phòng thấy timeline; cuối ngày bấm "Gửi báo cáo ngày" */
 function ngDayIdx(){const t=(new Date().getDay()+6)%7;return ngWeek===mondayOf(TODAY)&&t<6?t:(ngDay==='all'?0:ngDay)}
 function ngFlowBtn(D){const i=ngDayIdx(),st=(D.st||{})[i]||{},d=vn(shiftD(ngWeek,i)).slice(0,5);
@@ -1831,7 +1856,7 @@ function ngFlowBtn(D){const i=ngDayIdx(),st=(D.st||{})[i]||{},d=vn(shiftD(ngWeek
   const add=`<button class="btn ghost" type="button" data-ngflow="add" title="Gửi thêm việc mới vào timeline cho trưởng phòng">+ Gửi bổ sung</button>`;
   if(!st.rep)return `<span class="ngst">✓ Đã chốt kế hoạch ${st.plan.slice(11,16)}${st.addAt?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn" type="button" data-ngflow="rep">Gửi báo cáo ngày</button>`;
   return `<span class="ngst">✓ Đã gửi báo cáo ngày ${st.rep.slice(11,16)}${st.addAt&&st.addAt>st.rep?' · bổ sung '+st.addAt.slice(11,16):''}</span>${add}<button class="btn ghost" type="button" data-ngflow="rep">Sửa và gửi lại</button>`}
-function ngTimeline(i){const D=ngData||blankDaily();return D.rows.filter(r=>(r.t||'').trim()).map(r=>{const c=r.c[i]||[];return{g:r.g||'',h:r.h||'',t:r.t,goal:c[0]||'',res:c[1]||'',done:!!c[2]}})}
+function ngTimeline(i){const D=ngData||blankDaily();const base=D.rows.filter(r=>(r.t||'').trim()).map(r=>{const c=r.c[i]||[];return{g:r.g||'',h:r.h||'',t:r.t,goal:c[0]||'',res:c[1]||'',done:!!c[2]}});return NEW_FLOW?[...base,...ngAutoList(i).map(x=>({g:x.k==='sep'?'Sếp giao':'Khách đến hẹn',h:x.h,t:x.t,goal:x.goal,res:x.done?'Đã làm':'',done:x.done}))]:base}
 async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D.st=D.st||{};const st=D.st[i]=D.st[i]||{};const tl=ngTimeline(i);
   const now=()=>new Date(Date.now()+7*3600e3).toISOString(),key=x=>x.t.trim().toLowerCase();
   if(kind==='plan'||kind==='add'){if(!tl.length){toast('Chưa có việc nào trong kế hoạch');return}
@@ -1848,6 +1873,7 @@ async function ngFlow(kind){const i=ngDayIdx(),day=shiftD(ngWeek,i),D=ngEdit();D
   try{let r=null;try{r=await repBuild('ngay',day)}catch(e){r={k:'ngay',from:day,to:day}}
     r={...r,k:'ngay',from:day,to:day,timeline:tl,completed:done.join('\n'),highlights:(D.note||[])[i]||'',at:new Date().toISOString()};
     if(DBH)await DBH.doc('sent/ngay-'+day).set(JSON.parse(JSON.stringify(r)));st.rep=now();ngSave();renderNgay();try{refreshReportUI()}catch(_){}toast('Đã gửi báo cáo ngày cho trưởng phòng')}catch(e){toast('Chưa gửi được, kiểm tra mạng')}}
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-ngsep]');if(q){const x=$('#ngSep');if(x)x.scrollIntoView({behavior:'smooth'});return}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ngflow]');if(!b)return;e.preventDefault();ngFlow(b.dataset.ngflow)});
 
 function ngAuto(root){(root||document).querySelectorAll('textarea.ngta').forEach(t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'})}
@@ -2484,7 +2510,7 @@ function go(r,o){o=o||{};/* John 21/12: Kế hoạch & KPI chỉ còn 2 tab: K�
   $('#legacyOn').hidden=!legacy;
   $('#addBtn').hidden=true;
   if(r==='hub'){$('#hub').hidden=false;renderHub()}
-  if(r==='qt'){$('#qtV').hidden=false;$('#qtCa').hidden=qtTab!=='viec';$('#qtBc').hidden=qtTab!=='bc';if(qtTab==='viec'){renderQt();tdLoad();if(!LK.loaded)lkLoad()}if(qtTab==='bc'){renderRptTab();if(!LK.loaded)lkLoad()}if(qtTab==='luong'){$('#luongV').hidden=false;payLoad();renderLuong()}}
+  if(r==='qt'){$('#qtV').hidden=false;$('#kpiX').hidden=!['khoc','live'].includes(qtTab);if(!$('#kpiX').hidden)renderKpiX();$('#qtCa').hidden=qtTab!=='viec';$('#qtBc').hidden=qtTab!=='bc';if(qtTab==='viec'){renderQt();tdLoad();if(!LK.loaded)lkLoad()}if(qtTab==='bc'){renderRptTab();if(!LK.loaded)lkLoad()}if(qtTab==='luong'){$('#luongV').hidden=false;payLoad();renderLuong()}}
   if(r==='crm'){$('#crmV').hidden=false;renderCrm()}
   if(r==='act'){$('#actV').hidden=false;renderAct()}
   if(r==='io'){$('#ioV').hidden=false;renderIo()}
@@ -2494,11 +2520,11 @@ function go(r,o){o=o||{};/* John 21/12: Kế hoạch & KPI chỉ còn 2 tab: K�
 function renderHead(){const h=$('#v2Head');if(R==='hub'||R==='crm'||R==='act'||R==='io'||R==='sep'){h.hidden=true;return}h.hidden=false;
   const parent=R==='cong'?' <span>/</span><a href="#" data-go="crm">Khách hàng</a>':R==='mine'||R==='ngay'?' <span>/</span><a href="#" data-go="qt">Kế hoạch & KPI</a>':'';
   let right='',fb='';
-  const KSEG=[['kpi','Kế hoạch tháng'],['bc','Gửi báo cáo']];if(R==='ngay'&&!NEW_FLOW){right=`<div class="seg seg4" role="group" aria-label="Kế hoạch & KPI">${KSEG.map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${k==='ngay'}">${n}</button>`).join('')}</div>`}
+  const KSEG=[['kpi','Kế hoạch tháng'],['khoc','Khóa học'],['live','Livestream'],['bc','Gửi báo cáo']];if(R==='ngay'&&!NEW_FLOW){right=`<div class="seg seg4" role="group" aria-label="Kế hoạch & KPI">${KSEG.map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${k==='ngay'}">${n}</button>`).join('')}</div>`}
   if(R==='qt'){right=qtTab==='pb'?'':`<div class="seg seg4" role="group" aria-label="Phạm vi">${(qtTab==='bc'&&!NEW_FLOW?[['bc','Gửi báo cáo'],['io','Nhập / Xuất']]:KSEG).map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${qtTab===k}">${n}</button>`).join('')}</div>`;fb=qtTab==='kpi'?fbar('qt',lastDs()):''}
   if(R==='tc'){right=`<div class="seg" role="group" aria-label="Tra cứu"><button type="button" data-tc="phi" aria-pressed="${tcTab==='phi'}">Biểu phí</button><button type="button" data-tc="kt" aria-pressed="${tcTab==='kt'}">Kiến thức</button></div>`}
-  const T=R==='qt'?(qtTab==='pb'?({nsp:'Nhân sự phòng',bcp:NEW_FLOW?'Báo cáo':'Báo cáo phòng',cdp:'Cài đặt phòng'}[snSec()]||'Phòng ban · nhân viên'):({viec:'Kế hoạch ngày · tuần',kpi:NEW_FLOW?'Quản lý KPI':'Kế hoạch tháng',bc:'Báo cáo công việc',luong:'Lương thực nhận'}[qtTab]||'Cá nhân')):(RT[R]||'');
-  const crumb=R==='qt'?`<a href="#" data-go="hub">Trang chủ</a><span>/</span><span>${qtTab==='pb'?'Quản lý phòng':qtTab==='bc'?'Báo cáo':'Kế hoạch & KPI'}</span><span>/</span><b style="color:var(--ink)">${esc(T)}</b>`:`<a href="#" data-go="hub">Trang chủ</a>${parent}<span>/</span><b style="color:var(--ink)">${esc(T)}</b>`;
+  const T=R==='qt'?(qtTab==='pb'?({nsp:'Nhân sự phòng',bcp:NEW_FLOW?'Báo cáo':'Báo cáo phòng',cdp:'Cài đặt phòng'}[snSec()]||'Phòng ban · nhân viên'):({viec:'Kế hoạch ngày · tuần',khoc:'Quản lý KPI · Khóa học',live:'Quản lý KPI · Livestream',kpi:NEW_FLOW?'Quản lý KPI':'Kế hoạch tháng',bc:'Báo cáo công việc',luong:'Lương thực nhận'}[qtTab]||'Cá nhân')):(RT[R]||'');
+  const crumb=R==='qt'?`<a href="#" data-go="hub">Trang chủ</a><span>/</span><span>${qtTab==='pb'?'Quản lý phòng':qtTab==='bc'?'Báo cáo':(NEW_FLOW?'Quản lý KPI':'Kế hoạch & KPI')}</span><span>/</span><b style="color:var(--ink)">${esc(T)}</b>`:`<a href="#" data-go="hub">Trang chủ</a>${parent}<span>/</span><b style="color:var(--ink)">${esc(T)}</b>`;
   h.innerHTML=`<div class="wrap"><div class="crumb">${crumb}</div><div class="ttl"><div><h1>${esc(T)}</h1>${fb}</div>${right}</div></div>`}
 const lastDs=()=>{const l=[...ledger].filter(x=>x.kind!=='base').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return l?'Doanh số mới nhất '+vn(l.date):''};
 function renderBnav(){snRender();return;const m={hub:'hub',qt:'qt',mine:'qt',ngay:'qt',crm:'crm',act:'crm',cong:'crm',tc:'tc',io:'hub'}[R];document.querySelectorAll('#bnav [data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===m))}
@@ -2558,7 +2584,7 @@ const teamStatus=t=>t.cancelled?'Đã thu hồi':t.status==='done'?'Hoàn thành
 const teamStaff=()=>[...new Map((LK.rows||[]).filter(l=>l.manager_id===ME&&l.status==='active'&&['sep','nv'].includes(l.kind)).map(l=>[l.staff_id,l])).values()];
 const teamPerson=t=>{const l=(LK.rows||[]).find(x=>x.manager_id===t.manager_id&&x.staff_id===t.staff_id);return t.manager_id===ME?l?.staff_email||'Nhân viên':l?.manager_email||'Quản lý'};
 const teamIncoming=(d,closed=false)=>TEAM_TASK.rows.filter(t=>t.staff_id===ME&&(closed?teamClosed(t)&&teamCloseDay(t)===d:teamOpen(t)&&(t.due_date===d||(d===TODAY&&t.due_date<d))));
-function teamRefresh(){const b=$('#teamManagerSlot');if(b)b.innerHTML=teamManagerHTML();if(R==='qt'&&qtTab==='viec'&&!TDG&&!document.activeElement?.matches('input,textarea,select'))rerTodo();if($('#bell')&&!$('#bell').hidden)openBell();bellCount()}
+function teamRefresh(){const b=$('#teamManagerSlot');if(b)b.innerHTML=teamManagerHTML();const ns=$('#ngSepBody');if(ns)ns.innerHTML=teamEmployeeHTML(TODAY);if(R==='ngay'&&NEW_FLOW&&!document.activeElement?.matches('input,textarea,select'))renderNgay();if(R==='qt'&&qtTab==='viec'&&!TDG&&!document.activeElement?.matches('input,textarea,select'))rerTodo();if($('#bell')&&!$('#bell').hidden)openBell();bellCount()}
 async function teamLoad(){
  if(!teamCanUse()||TEAM_TASK.loading)return;
  if(TEAM_TASK.owner!==ME){TEAM_TASK.rows=[];TEAM_TASK.owner=ME;TEAM_TASK.ready=false;TEAM_TASK.error=''}
