@@ -114,6 +114,14 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 @media(max-width:800px){.nsstats{grid-template-columns:1fr 1fr}}
 .ngtl td{vertical-align:top;white-space:pre-wrap}.ngtl tr.ok td:last-child{color:#1e6f3c;font-weight:800}.ngtl tr.ok{background:#f1faf3}.ngtl th{white-space:nowrap}
 .mtp{margin-bottom:12px}.mtp h3{margin:0 0 8px;font-size:15px}
+.qlg{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:var(--bg2,#f5f9f6)}.qlg h3{margin:0 0 8px;font-size:15px}.qlg dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 10px;margin:0 0 10px;font-size:14px}.qlg dt{color:var(--mut);font-size:13px}.qlg dd{margin:0}
+#detail .groups{display:none}
+.qlhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.qlhead h1{margin:0;font-size:26px}
+.qltabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}.qltabs button{flex:none;border:1px solid var(--line);background:var(--bg,#fff);border-radius:99px;padding:7px 14px;min-height:40px;color:var(--mut);font:inherit}.qltabs button[aria-pressed=true]{background:#111;color:#fff;border-color:#111;font-weight:700}
+.qlbr{display:grid;grid-template-columns:170px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:13px;margin:7px 0}.qlbr i{display:block;height:8px;border-radius:99px;background:#e6f0e9;overflow:hidden}.qlbr i b{display:block;height:100%;background:#1e6f3c}
+.qlw{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap;background:#e6f0e9;color:#1e6f3c}.qlw.r{background:#fde8eb;color:#b00e28}.qlw.w{background:#fff1dc;color:#8a5200}.qlw.m{background:#f1f3f2;color:#5f6a63}
+.qlt tbody tr{cursor:pointer}.qlt tbody tr:hover td{background:#f5f9f6}
+@media(max-width:700px){.qlbr{grid-template-columns:120px minmax(0,1fr) 30px}}
 .ql-sec .qhead>div:first-child{display:none}.ql-sec .qhead{justify-content:flex-end;margin-top:-8px}
 .bcpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .bct th,.bct td{white-space:nowrap}.bct tr.tot td{background:var(--bg2)}
@@ -345,7 +353,11 @@ body:has(#v2 #legacyOn:not([hidden])) #v2>section#v2Head{padding-bottom:0}
 @media(max-width:899px){.hung-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hung-fab{bottom:80px}}
 @media(max-width:600px){.hung-split{grid-template-columns:1fr}.hung-list{font-size:12px}.hung-list th,.hung-list td{padding:8px 4px}.hung-list td:nth-child(2){font-weight:600}.hung-plan-row{grid-template-columns:minmax(0,1fr) minmax(80px,34%)}.hung-approval .urow{flex-wrap:wrap}.hung-export .row{display:grid;grid-template-columns:1fr 1fr}.hung-export .row button{grid-column:1/-1}}
 
-#snav{display:none}
+#snav{display:none}#snBtn{display:none}#snScrim{display:none}
+@media(max-width:899px){body.snav-on:not(.client) #bnav{display:none!important}body.snav-on:not(.client){padding-bottom:0!important}
+ body.snav-on:not(.client) #snBtn{display:grid;place-items:center;width:44px;height:44px;border:1px solid #dde6df;border-radius:10px;background:#fff;flex:none;margin-right:6px}
+ body.sn-open #snav{display:flex!important;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:86vw;background:#fff;border-right:1px solid #dde6df;padding:16px 10px 20px;overflow:auto;z-index:1001;box-shadow:4px 0 24px #0003}
+ body.sn-open #snScrim{display:block;position:fixed;inset:0;background:#0006;z-index:1000}}
 @media(min-width:900px){body.snav-on:not(.client){padding-left:236px}body.snav-on:not(.client) #snav{display:flex}#snav{flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;padding-top:16px!important;width:236px;background:#fff;border-right:1px solid #dde6df;padding:14px 10px 20px;overflow:auto;z-index:60}}
 #snav .snb{display:flex;align-items:center;gap:10px;padding:4px 10px 10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;line-height:1.2}
 #snav .snb img{border-radius:8px}
@@ -710,6 +722,7 @@ body.ro .qsel{pointer-events:none}body.ro .qdue{background:none}
 <section id="actV" hidden></section>
 <section id="ioV" hidden></section>
 <section id="luongV" hidden></section>
+<section id="nqV" hidden></section>
 </div>
 <div id="bell" hidden><div class="bk"></div><div class="bp" role="dialog" aria-label="Nhắc việc"></div></div>
 <div id="toast" hidden role="status"></div>
@@ -1024,7 +1037,7 @@ function renderDetail(){
     <label>Nguồn TKGD (tính lương)<select class="f" data-f="rate">${RATES.map(([v,l])=>`<option value="${v}"${String(Math.round(rateOf(c)*100))===v?' selected':''}>${l}</option>`).join('')}</select></label>
 ${SVCS.length||c.svc?`<label>Gói dịch vụ<select class="f" data-f="svc">${opts(c.svc&&!SVCS.includes(c.svc)?[...SVCS,c.svc]:SVCS,c.svc)}</select></label>
     <label>Ngày đăng ký gói<input class="f" type="date" data-f="svcFrom" value="${esc(c.svcFrom)}"></label>`:''}
-    <label>Mức tiềm năng<select class="f" data-crm-detail="pot">${potOptions(potOf(c).id)}</select></label>
+    <label>${NEW_FLOW?'Đánh giá (1–3)':'Mức tiềm năng'}<select class="f" data-crm-detail="pot">${potOptions(potOf(c).id)}</select></label>
     <label>Vốn dự kiến<select class="f" data-f="capital">${opts(CAP,c.capital)}</select></label>
     <label>Tài khoản<select class="f" data-f="account">${opts(ACC,c.account)}</select></label>
     <label>Mặt hàng quan tâm<input class="f" data-f="products" value="${esc(c.products)}" placeholder="Cà phê, bạc, ngô…"></label>
@@ -1034,6 +1047,7 @@ ${SVCS.length||c.svc?`<label>Gói dịch vụ<select class="f" data-f="svc">${op
     <label>Ngày nhập<input class="f" type="date" data-f="added" value="${esc(c.added)}"></label>
     <label>Ngày hẹn liên hệ<input class="f" type="date" data-f="next" value="${esc(c.next)}"></label><label>Giờ hẹn<input class="f" type="time" data-f="nextTime" value="${esc(appointmentTime(c.nextTime))}"></label>${reminderField(c.nextReminder,true,!!(c.next&&appointmentTime(c.nextTime)))}
   </div>
+  ${NEW_FLOW?qlGuideHTML(c):''}
   <label>Loại active<select class="f" data-f="activeType">${opts(['Mới CQG','Nano','Active lại'],c.activeType)}</select></label>
   ${milestoneHTML(c)}
   <label>Nhu cầu ban đầu<textarea class="f" data-f="initialNeed" placeholder="Khách quan tâm sản phẩm gì, nhu cầu hiện tại…">${esc(c.initialNeed)}</textarea></label>
@@ -2327,8 +2341,21 @@ const crmTags=()=>{
  const t=SET.crmTags||{};
  return {stage:(Array.isArray(t.stage)&&t.stage.length?t.stage:CRM_STAGE_DEFAULT).map(x=>({...x,name:String(x.name).replace(/^((?:\d+[ .-]*)?)Mở tài khoản$/i,(_,p)=>(p?p.trim().replace(/\.?$/,'.')+' ':'')+'Đã mở tài khoản')})),source:Array.isArray(t.source)?t.source:src.map((name,i)=>({id:'src'+i,name,aliases:[]})),pot:Array.isArray(t.pot)&&t.pot.length?t.pot:CRM_POT_DEFAULT,funnel:Array.isArray(t.funnel)?t.funnel:CRM_FUNNEL_STATUS_DEFAULT}
 };
-const stageList=()=>crmTags().stage;
-const potList=()=>crmTags().pot;
+/* Khung mới 22/12 (bản thử phòng John): 8 giai đoạn theo file QLTD CSKH, đánh giá 1–3. Chỉ hiển thị; không ghi hàng loạt lên khách. */
+const NEW_FLOW=true;
+const QL_STAGES=[{id:'k1',name:'1. Kết nối',bucket:'care'},{id:'k2',name:'2. Phá băng',bucket:'care'},{id:'k3',name:'3. Làm nóng',bucket:'care'},{id:'k4',name:'4. Chốt (mở tài khoản)',bucket:'care'},{id:'k5c',name:'5. Active CQG',bucket:'active'},{id:'k5n',name:'5. Active Nano',bucket:'active'},{id:'k6',name:'6. Chưa Active – Duy trì',bucket:'care'},{id:'k7',name:'7. Đã Active – Rút',bucket:'pause'}];
+const QL_GUIDE={k1:['Khách biết mình là ai, đồng ý nói chuyện tiếp','Gọi hoặc nhắn trong 15 phút sau khi có data. Giới thiệu ngắn, xin kết bạn Zalo, xếp tệp KH.','“Em là … bên …, thấy anh/chị có quan tâm tới đầu tư nên gọi hỏi thăm 2 phút, anh/chị tiện nghe không ạ?”','Khách đã kết bạn Zalo và có trả lời tin nhắn'],
+ k2:['Khách thoải mái chia sẻ, hết dè chừng','Nói chuyện đời thường, chuyện thị trường, hỏi về công việc. Gửi 1 nội dung hữu ích. Chưa nhắc sản phẩm.','“Hôm nay bạc tăng mạnh, em gửi anh/chị bản tin ngắn tham khảo nha.”','Khách tự kể về chuyện đầu tư, tiền nhàn rỗi, hoặc chủ động hỏi lại'],
+ k3:['Khách thấy rõ vấn đề của mình và thấy sản phẩm giải quyết được','Dùng bộ câu hỏi theo tệp KH. Mời học Buổi 1–2, cho xem tín hiệu BOT, trả lời thắc mắc.','“Anh/chị thấy phần nào trong buổi học hợp với mình nhất?”','Khách có đủ 4 trên 5 dấu hiệu sẵn sàng chốt'],
+ k4:['Khách mở tài khoản và nộp ký quỹ','Làm hồ sơ mở TK ngay trong cuộc gọi. Hẹn ngày nộp tiền, chuẩn bị lệnh đầu.','“Mình làm hồ sơ luôn 10 phút nhé, anh/chị chuẩn bị giúp em Căn cước.”','Nộp tiền thì sang Active CQG hoặc Active Nano. Quá 7 ngày chưa nộp thì sang Chưa Active'],
+ k5c:['Giữ khách, tăng NAV, xin giới thiệu','Gọi 1 lần mỗi tuần trong tháng đầu, gửi lãi lỗ tuần, xin giới thiệu sau lệnh có lãi.','“Lệnh đầu anh/chị thấy thế nào, có chỗ nào chưa rõ không?”','Duy trì lâu dài'],
+ k5n:['Giữ khách, tăng NAV, xin giới thiệu','Gọi 1 lần mỗi tuần trong tháng đầu, gửi lãi lỗ tuần, xin giới thiệu sau lệnh có lãi.','“Lệnh đầu anh/chị thấy thế nào, có chỗ nào chưa rõ không?”','Duy trì lâu dài'],
+ k6:['Giữ liên lạc, chờ lúc làm nóng lại','Làm theo bảng Duy trì. Không ép chốt.','“Tuần này cà phê biến động mạnh, em gửi anh/chị nhận định để mình theo dõi cùng nha.”','Khách hỏi lại về sản phẩm hoặc thị trường thì quay lại Làm nóng'],
+ k7:['Kéo khách quay lại','Ghi lý do rút, mức độ kết nối, khả năng active lại. Gửi kết quả BOT hằng tuần.','“Tuần này nhóm BOT có kết quả khá tốt, em gửi anh/chị xem thử nhé.”','Khách nộp tiền lại thì về Active (tính Active lại)']};
+const QL_POT=[{id:'hot',name:'1 · Tiềm năng',color:'red'},{id:'warm',name:'2 · Ít tiềm năng',color:'yellow'},{id:'cold',name:'3 · Theo dõi',color:'gray'}];
+const qlMapOld=c=>{const id=String(c.crmStage??oldStage(c));if(QL_STAGES.some(x=>x.id===id))return id;if(id==='7'||isCqg(c)||isNano(c))return isNano(c)&&!isCqg(c)?'k5n':'k5c';if(id==='8')return (c.crmStageHistory||[]).some(e=>e.toBucket==='active')||c.activeType?'k7':'k6';if(id==='5')return'k4';if(id==='3'||id==='4')return'k3';if(id==='2')return'k2';return'k1'};
+const stageList=()=>NEW_FLOW?QL_STAGES:crmTags().stage;
+const potList=()=>NEW_FLOW?QL_POT:crmTags().pot;
 const sourceList=()=>crmTags().source;
 const funnelStatusList=()=>crmTags().funnel;
 function funnelStatusOf(c){const L=funnelStatusList(),id=String(c.crmFunnelStatus||''),name=String(c.funnelStatusName||'');return L.find(x=>x.id===id)||L.find(x=>name&&normN(x.name)===normN(name))||(name?{id:id||name,name}:null)}
@@ -2343,17 +2370,19 @@ const oldStage=c=>{
  return c.group==='nong'?'4':c.group==='cham'?'3':(c.log||[]).length?'2':'1'
 };
 const stageOf=c=>{
- const id=String(c.crmStage??oldStage(c)),L=stageList();
+ const id=NEW_FLOW?qlMapOld(c):String(c.crmStage??oldStage(c)),L=stageList();
  return L.find(x=>x.id===id)||L.find(x=>x.bucket===(CRM_STAGE_DEFAULT.find(x=>x.id===id)?.bucket||'care'))||L[0]
 };
 function isOpenedStage(st){return !!st&&st.bucket==='care'&&/mo (tai khoan|tk)\b/.test(normN(st.name))}
 function accountDates(c){const H=(c.crmStageHistory||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));const first=f=>H.find(e=>e.date&&f(e))?.date||'';return {opened:first(e=>/mo (tai khoan|tk)\b/.test(normN(e.toName))),cqg:isCqg(c)&&!isNano(c)?first(e=>e.toBucket==='active'):'',nano:isNano(c)&&!isCqg(c)?first(e=>e.toBucket==='active'):'',...(c.accountMilestones||{})}}
 function accountKindDate(c,key){return accountDates(c)[key]||''}
 function accountMetrics(C,from,to){const out={opened:0,openedCqg:0,openedNano:0,openedOther:0,cqgFirst:0,nanoFirst:0};for(const c of C){const a=accountDates(c);if(reportIn(a.opened,from,to)){out.opened++;if(c.openedType==='CQG')out.openedCqg++;else if(c.openedType==='Nano')out.openedNano++;else if(c.openedType==='Khác')out.openedOther++}if(reportIn(a.cqg,from,to))out.cqgFirst++;if(reportIn(a.nano,from,to))out.nanoFirst++}return out}
+function qlGuideHTML(c){const st=stageOf(c),g=QL_GUIDE[st.id];return `<div class="qlg"><h3>Chăm sóc theo giai đoạn: ${esc(st.name)}</h3>${g?`<dl><dt>Mục tiêu</dt><dd>${esc(g[0])}</dd><dt>Cần làm</dt><dd>${esc(g[1])}</dd><dt>Câu nói mẫu</dt><dd><i>${esc(g[2])}</i></dd><dt>Sang bước sau khi</dt><dd>${esc(g[3])}</dd></dl>`:''}<div class="grid"><label>Hành động tiếp theo<input class="f" data-f="nextAct" value="${esc(c.nextAct||'')}" placeholder="Việc cần làm ở lần liên hệ tới"></label><label>Nhu cầu / sản phẩm<input class="f" data-f="products" value="${esc(c.products||'')}" placeholder="Cà phê, bạc, nano…"></label>${st.id==='k7'?`<label>Lý do rút<input class="f" data-f="whyOut" value="${esc(c.whyOut||'')}"></label><label>Mức độ kết nối với MG<select class="f" data-f="bond">${opts(['Cao','Trung bình','Thấp'],c.bond)}</select></label><label>Khả năng active lại<select class="f" data-f="reAct">${opts(['Cao','Trung bình','Thấp','Không'],c.reAct)}</select></label>`:''}</div></div>`}
 function milestoneHTML(c){const a=accountDates(c);return '<h3>Mốc tài khoản · dùng cho báo cáo</h3><div class="grid"><label>Loại tài khoản mở mới<select class="f" data-f="openedType">'+opts(['CQG','Nano','Khác'],c.openedType)+'</select></label>'+[['opened','Ngày đã mở TK'],['cqg','Ngày CQG Active lần đầu'],['nano','Ngày Nano giao dịch lần đầu']].map(([k,n])=>'<label>'+n+'<input class="f" type="date" max="'+TODAY+'" data-milestone="'+k+'" value="'+esc(a[k]||'')+'"></label>').join('')+'</div><p class="hint">Chỉ cập nhật ngày có thực; để trống nếu chưa xác nhận.</p>'}
 const stepOf=c=>{const st=stageOf(c);return /^\d+$/.test(st.id)?+st.id:st.bucket==='active'?7:st.bucket==='pause'?8:st.bucket==='funnel'?0:3};
 const stageLabel=c=>stageOf(c).name;
 const stagePatch=(c,id)=>{const st=stageList().find(x=>x.id===String(id));if(!st)return{};const ch={crmStage:st.id,step:/^\d+$/.test(st.id)?+st.id:st.bucket==='active'?7:st.bucket==='pause'?8:st.bucket==='funnel'?0:3};
+ if(NEW_FLOW){/* web chính vẫn đọc group/step: giữ tương thích */ch.group=st.id==='k5c'?'cqg':st.id==='k5n'?'nano':st.id==='k7'?'dung':st.id==='k4'?'nong':st.id==='k1'||st.id==='k6'?'nguoi':'cham';ch.crmAutoGroup=st.bucket==='active';return ch}
  if(!hasAcct(c)&&((!isCqg(c)&&!isNano(c))||c.crmAutoGroup)){ch.group=st.bucket==='active'?(/nano/i.test(c.account||'')?'nano':'cqg'):st.bucket==='pause'?'dung':'cham';ch.crmAutoGroup=st.bucket==='active'}
  return ch};
 const oldPot=c=>{const v=String(c.pot4||'');if(['nong','rt'].includes(v)||c.group==='nong'||/tiềm năng nhất/i.test(c.potential||''))return'hot';if(['nguoi','thap','kotn','ngung','cx','ng','tm','kh'].includes(v)||c.group==='nguoi'||c.group==='dung'||/Ít tiềm năng/i.test(c.potential||''))return'cold';return v||c.potential||(c.log||[]).length?'warm':'cold'};
@@ -2402,7 +2431,7 @@ const ro=()=>document.body.classList.contains('ro');
 
 /* ---------- điều hướng ---------- */
 let R='hub',qtTab='kpi',tcTab='phi',actTab='all',phiG='',CR={tab:'care',stage:'',pot:'',src:'',tep:'',q:'',funnelSource:'all',funnelEdits:new Map(),draft:{name:'',added:TODAY,phone:'',source:'',initialNeed:'',funnelStatus:''}};
-const RT={hub:'Trang chủ',qt:'Quản trị',crm:'Khách hàng',act:'Khách đang active',cong:'Cổng khách',tc:'Tra cứu',io:'Nhập / Xuất dữ liệu',mine:'Sổ của tôi · KPI và lương',ngay:'Kế hoạch tuần'};
+const RT={nq:'Nội quy & Chính sách',hub:'Trang chủ',qt:'Quản trị',crm:'Khách hàng',act:'Khách đang active',cong:'Cổng khách',tc:'Tra cứu',io:'Nhập / Xuất dữ liệu',mine:'Sổ của tôi · KPI và lương',ngay:NEW_FLOW?'Quản lý Công việc':'Kế hoạch tuần'};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(b){e.preventDefault();go(b.dataset.lvgo,{stay:1});scrollTo(0,0)}});
 /* ===== Màn hình sếp xem nhân viên (tách khỏi giao diện quản lý của sếp; dữ liệu đã lọc ở team_docs) ===== */
 let SEP={t:'tq',op:'',st:'',src:'',f:'',ppl:null,dayMode:'all',dayKind:'contact',day:TODAY};
@@ -2449,7 +2478,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='sepSt'){SEP.s
 function go(r,o){o=o||{};/* John 21/12: Kế hoạch & KPI chỉ còn 2 tab: Kế hoạch tuần, Kế hoạch tháng */if(r==='qt'&&(o.qt==='luong'||o.qt==='viec')){if(o.qt==='viec'){r='ngay';o={...o,qt:undefined}}else o={...o,qt:'kpi'}}if(linkView()&&ME&&['qt','hub','tc'].includes(r)&&R&&R!==r&&!o.stay){location.href=location.pathname+(r==='qt'?'?v=ql':r==='tc'?'?v=kt':'');return}if(linkView()&&ME){R='sep';setView('_');['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);$('#legacyOn').hidden=true;$('#sepV').hidden=false;if(['kh','crm','act'].includes(r))SEP.t='kh';else if(r==='ngay')SEP.t='bc';renderSep();renderHead();window.scrollTo(0,0);return}
   if(o.qt==='ca')o.qt='viec';if(o.qt==='pb'&&!snMgr())o.qt='viec';
   if(o.qt)qtTab=o.qt;if(o.tc)tcTab=o.tc;if(r==='mine'){qtTab='kpi';r='qt'}R=r;setView('_');
-  ['hub','qtV','crmV','actV','ioV','luongV'].forEach(id=>$('#'+id).hidden=true);$('#sepV')&&($('#sepV').hidden=true);
+  ['hub','qtV','crmV','actV','ioV','luongV','nqV'].forEach(id=>$('#'+id).hidden=true);$('#sepV')&&($('#sepV').hidden=true);
   const legacy={qt:qtTab==='pb'?'ql':qtTab==='kpi'?'mine':'',tc:tcTab,ngay:'ngay',cong:'cong'}[r];
   if(legacy)setView(legacy);
   $('#legacyOn').hidden=!legacy;
@@ -2459,15 +2488,16 @@ function go(r,o){o=o||{};/* John 21/12: Kế hoạch & KPI chỉ còn 2 tab: K�
   if(r==='crm'){$('#crmV').hidden=false;renderCrm()}
   if(r==='act'){$('#actV').hidden=false;renderAct()}
   if(r==='io'){$('#ioV').hidden=false;renderIo()}
+  if(r==='nq'){$('#nqV').hidden=false;renderNq()}
   renderHead();renderBnav();window.scrollTo(0,0);if(teamCanUse())teamLoad();
   try{if(!location.hash||location.hash.startsWith('#/'))history.replaceState(null,'',location.pathname+location.search.replace(/([?&])v=[^&]*/,'$1').replace(/[?&]$/,'')+(r==='hub'?'':'#/'+r))}catch(e){}}
 function renderHead(){const h=$('#v2Head');if(R==='hub'||R==='crm'||R==='act'||R==='io'||R==='sep'){h.hidden=true;return}h.hidden=false;
   const parent=R==='cong'?' <span>/</span><a href="#" data-go="crm">Khách hàng</a>':R==='mine'||R==='ngay'?' <span>/</span><a href="#" data-go="qt">Kế hoạch & KPI</a>':'';
   let right='',fb='';
-  const KSEG=[['ngay','Kế hoạch tuần'],['kpi','Kế hoạch tháng']];if(R==='ngay'){right=`<div class="seg seg4" role="group" aria-label="Kế hoạch & KPI">${KSEG.map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${k==='ngay'}">${n}</button>`).join('')}</div>`}
-  if(R==='qt'){right=qtTab==='pb'?'':`<div class="seg seg4" role="group" aria-label="Phạm vi">${(qtTab==='bc'?[['bc','Gửi báo cáo'],['io','Nhập / Xuất']]:KSEG).map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${qtTab===k}">${n}</button>`).join('')}</div>`;fb=qtTab==='kpi'?fbar('qt',lastDs()):''}
+  const KSEG=[['kpi','Kế hoạch tháng'],['bc','Gửi báo cáo']];if(R==='ngay'&&!NEW_FLOW){right=`<div class="seg seg4" role="group" aria-label="Kế hoạch & KPI">${KSEG.map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${k==='ngay'}">${n}</button>`).join('')}</div>`}
+  if(R==='qt'){right=qtTab==='pb'?'':`<div class="seg seg4" role="group" aria-label="Phạm vi">${(qtTab==='bc'&&!NEW_FLOW?[['bc','Gửi báo cáo'],['io','Nhập / Xuất']]:KSEG).map(([k,n])=>`<button type="button" data-qt="${k}" aria-pressed="${qtTab===k}">${n}</button>`).join('')}</div>`;fb=qtTab==='kpi'?fbar('qt',lastDs()):''}
   if(R==='tc'){right=`<div class="seg" role="group" aria-label="Tra cứu"><button type="button" data-tc="phi" aria-pressed="${tcTab==='phi'}">Biểu phí</button><button type="button" data-tc="kt" aria-pressed="${tcTab==='kt'}">Kiến thức</button></div>`}
-  const T=R==='qt'?(qtTab==='pb'?({nsp:'Nhân sự phòng',bcp:'Báo cáo phòng',cdp:'Cài đặt phòng'}[snSec()]||'Phòng ban · nhân viên'):({viec:'Kế hoạch ngày · tuần',kpi:'Kế hoạch tháng',bc:'Báo cáo công việc',luong:'Lương thực nhận'}[qtTab]||'Cá nhân')):(RT[R]||'');
+  const T=R==='qt'?(qtTab==='pb'?({nsp:'Nhân sự phòng',bcp:NEW_FLOW?'Báo cáo':'Báo cáo phòng',cdp:'Cài đặt phòng'}[snSec()]||'Phòng ban · nhân viên'):({viec:'Kế hoạch ngày · tuần',kpi:NEW_FLOW?'Quản lý KPI':'Kế hoạch tháng',bc:'Báo cáo công việc',luong:'Lương thực nhận'}[qtTab]||'Cá nhân')):(RT[R]||'');
   const crumb=R==='qt'?`<a href="#" data-go="hub">Trang chủ</a><span>/</span><span>${qtTab==='pb'?'Quản lý phòng':qtTab==='bc'?'Báo cáo':'Kế hoạch & KPI'}</span><span>/</span><b style="color:var(--ink)">${esc(T)}</b>`:`<a href="#" data-go="hub">Trang chủ</a>${parent}<span>/</span><b style="color:var(--ink)">${esc(T)}</b>`;
   h.innerHTML=`<div class="wrap"><div class="crumb">${crumb}</div><div class="ttl"><div><h1>${esc(T)}</h1>${fb}</div>${right}</div></div>`}
 const lastDs=()=>{const l=[...ledger].filter(x=>x.kind!=='base').sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return l?'Doanh số mới nhất '+vn(l.date):''};
@@ -2933,14 +2963,28 @@ function funnelTable(L){
  <div class="crm-funnel-sources" role="tablist" aria-label="Danh sách theo nguồn">${T.map(x=>`<button type="button" data-fsource="${esc(x.key)}" aria-pressed="${CR.funnelSource===x.key}"><span>${esc(x.name)}</span><b>${x.count}</b></button>`).join('')}</div>
  <div class="scroll" data-fscroll="list"><table class="tbl crm-ft crm-ft-list">${headers}<tbody>${F.map(funnelRow).join('')||'<tr><td colspan="9" class="crm-funnel-empty">Chưa có khách từ nguồn này.</td></tr>'}</tbody></table></div></section>`;
 }
-function renderCrm(){if(R!=='crm')return;const el=$('#crmV'),B=crmBase(),L=crmFilter(B);
+let CRT='tq';
+function qlWarn(c){const st=stageOf(c);if(st.bucket==='active')return['Đã chuyển đổi',''];if(!c.next)return['Chưa lên lịch','m'];if(c.next<TODAY)return['Quá hạn','r'];if(c.next===TODAY)return['Đến hạn','w'];return['Đúng lịch','g']}
+function qlCrmTabs(){return `<div class="qltabs" role="group" aria-label="Khách hàng">${[['tq','Tổng quan'],['dc','Đang chăm'],['cd','Đã chuyển đổi'],['rut','Đã Active – Rút'],['so','Sổ khách đầy đủ']].map(([k,n])=>`<button type="button" data-crt="${k}" aria-pressed="${CRT===k}">${n}</button>`).join('')}</div>`}
+function qlCrmView(){const el=$('#crmV'),B=items,dd=d=>d?vn(d).slice(0,5):'—',days=d=>d?Math.round((new Date(d)-new Date(TODAY))/864e5):'';
+ const top=`<div class="qlhead"><div><h1>Quản lý Khách hàng</h1><p class="hint">Theo file QLTD CSKH: 8 giai đoạn, đánh giá 1–3, cảnh báo hẹn chăm.</p></div>${ro()||isOther()?'':'<button class="btn" type="button" data-hung-add-open>+ Thêm khách</button>'}</div>`+qlCrmTabs();
+ if(CRT==='tq'){const n=B.length||1,bar=(lb,v)=>`<div class="qlbr"><span>${esc(lb)}</span><i><b style="width:${v/n*100}%"></b></i><span class="n">${v}</span></div>`;
+  el.innerHTML=`<div class="wrap">${top}<div class="hung-stat-grid">${[['Tổng khách',B.length,''],['Cần chăm hôm nay',B.filter(c=>c.next===TODAY&&stageOf(c).bucket!=='active').length,''],['Quá hạn chăm',B.filter(c=>c.next&&c.next<TODAY&&stageOf(c).bucket!=='active'&&stageOf(c).bucket!=='pause').length,'neg'],['Đã chuyển đổi',B.filter(c=>stageOf(c).bucket==='active').length,'pos']].map(([a,b,c])=>`<div class="card2"><small>${a}</small><b class="${c}">${b}</b></div>`).join('')}</div>
+  <div class="hung-split"><section class="card2"><h3>Theo giai đoạn chăm</h3>${QL_STAGES.map(st=>bar(st.name,B.filter(c=>stageOf(c).id===st.id).length)).join('')}</section><section class="card2"><h3>Theo đánh giá</h3>${QL_POT.map(p=>bar(p.name,B.filter(c=>potOf(c).id===p.id).length)).join('')}<p class="hint" style="margin-top:10px">Nhịp gọi gợi ý: Tiềm năng 1–3 ngày · Ít tiềm năng 5–7 ngày · Theo dõi 14–30 ngày.</p><p class="hint">Chưa lên lịch: <b>${B.filter(c=>!c.next&&stageOf(c).bucket==='care').length}</b> · Đã Active rồi rút: <b>${B.filter(c=>stageOf(c).id==='k7').length}</b></p></section></div></div>`;return}
+ const L=CRT==='dc'?B.filter(c=>stageOf(c).bucket==='care'):CRT==='cd'?B.filter(c=>stageOf(c).bucket==='active'):B.filter(c=>stageOf(c).id==='k7');
+ L.sort(appointmentSort);
+ const head=CRT==='rut'?['Tên khách','Nguồn','Lý do rút','Mức kết nối','Khả năng active lại','Hành động tiếp theo']:['Tên khách','Nguồn','Đánh giá','Tệp KH','Giai đoạn','Liên hệ gần nhất','Hẹn kế tiếp','Còn (ngày)','Cảnh báo','Hành động tiếp theo'];
+ const row=c=>{const w=qlWarn(c);return CRT==='rut'?`<tr tabindex="0" data-hung-customer="${esc(c.id)}" data-hung-owner="self"><td><b>${esc(c.name||'(chưa có tên)')}</b></td><td>${esc(sourceOf(c)||'—')}</td><td>${esc(c.whyOut||'—')}</td><td>${esc(c.bond||'—')}</td><td>${esc(c.reAct||'—')}</td><td>${esc(c.nextAct||'—')}</td></tr>`:`<tr tabindex="0" data-hung-customer="${esc(c.id)}" data-hung-owner="self"><td><b>${esc(c.name||'(chưa có tên)')}</b></td><td>${esc(sourceOf(c)||'—')}</td><td>${esc(potOf(c).name)}</td><td>${esc(c.tep||'—')}</td><td>${esc(stageOf(c).name)}</td><td>${dd(lastContact(c))}</td><td>${dd(c.next)}</td><td class="n">${days(c.next)}</td><td><span class="qlw ${w[1]}">${w[0]}</span></td><td>${esc(c.nextAct||'—')}</td></tr>`};
+ el.innerHTML=`<div class="wrap">${top}<div class="card2"><div class="scroll"><table class="tbl stack qlt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map(row).join('')||`<tr><td colspan="${head.length}" class="hint">Chưa có khách.</td></tr>`}</tbody></table></div><p class="hint" style="margin:8px 0 0">${L.length} khách · bấm vào tên để mở hồ sơ, đổi giai đoạn và xem gợi ý chăm sóc.</p></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crt]');if(!b)return;CRT=b.dataset.crt;renderCrm()});
+function renderCrm(){if(R!=='crm')return;if(NEW_FLOW&&CRT!=='so'){qlCrmView();return}const el=$('#crmV'),B=crmBase(),L=crmFilter(B);
  const T=[['funnel','0. Phễu'],['care','Cần chăm hôm nay'],['mid','Đang chăm'],['active','Đang giao dịch'],['pause','Tạm ngưng'],['all','Tất cả']];
  const focus=document.activeElement,keep=focus&&el.contains(focus)&&['crmQ','funnelName','funnelPhone','funnelSource','funnelNeed','funnelStatus','funnelAdded'].includes(focus.id)?{id:focus.id,pos:focus.selectionStart}:null;
  const keepEdit=focus&&el.contains(focus)&&focus.dataset.fedit?{id:focus.closest('[data-cid]')?.dataset.cid,key:focus.dataset.fedit,pos:focus.selectionStart}:null;
  const keptScroll=Object.fromEntries([...el.querySelectorAll('[data-fscroll]')].map(x=>[x.dataset.fscroll,x.scrollLeft]));
  const F=L.filter(c=>stageOf(c).bucket==='funnel'),cards=L.filter(c=>stageOf(c).bucket!=='funnel');
  const hasF=CR.tab==='funnel'||F.length>0||(CR.tab==='all'&&stageList().some(x=>x.id===CR.stage&&x.bucket==='funnel'));
- el.innerHTML=`<div class="wrap"><div class="crumb"><a href="#" data-go="hub">Trang chủ</a><span>/</span><b style="color:var(--ink)">Quản lý khách hàng</b></div>
+ el.innerHTML=`<div class="wrap">${NEW_FLOW?qlCrmTabs():""}<div class="crumb"><a href="#" data-go="hub">Trang chủ</a><span>/</span><b style="color:var(--ink)">Quản lý khách hàng</b></div>
  <div class="ttl"><div><h1>Sổ khách hàng</h1><div class="fbar"><small>${items.length} khách trong sổ</small><button class="fbtn" type="button" data-io="crm-out">${IC.dn}Xuất file</button></div></div><div class="crm-actions">${ro()?'':'<button type="button" class="btn ghost" data-crm-settings>⚙ Cài đặt cá nhân</button><button type="button" class="btn" data-crm-add>+ Thêm khách</button>'}</div></div>
  <div class="hung-switch" role="group" aria-label="Dạng xem"><button class="btn ghost" type="button" data-hung-view="book" aria-pressed="${CR.hungView!=='list'}">Sổ</button><button class="btn ghost" type="button" data-hung-view="list" aria-pressed="${CR.hungView==='list'}">Danh sách</button></div>
  <div class="utabs" role="tablist">${T.map(([k,n])=>`<button type="button" data-ct="${k}" aria-pressed="${CR.tab===k}">${n}<em>${B.filter(c=>crmTabMatch(c,k)).length}</em></button>`).join('')}</div>
@@ -4016,16 +4060,45 @@ go('hub');
 var SNS='';
 function snQl(k){return({nsp:['ns','hungdaily','hungkh','task'],bcp:['tuan','lk','bctd','bcnav','bckenh','bclead','bckh','bclive','bcnam'],cdp:['hungapprove','kh']})[k]}
 function snSec(){return R==='qt'&&qtTab==='pb'?SNS:''}
-function snIc(k){const SNI={hub:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',crm:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',ke:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',bcao:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',tc:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"/>',nsp:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/>',bcp:'<path d="M4 4h16v16H4zM4 10h16M10 4v16"/>',cdp:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>'};return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SNI[k]}</svg>`}
+/* ===== Nội quy & Chính sách (bản thử 22/12). Nội dung không nằm trong repo: trưởng phòng tải file Excel lên, lưu vào dữ liệu của trưởng phòng. ===== */
+let NQ={tab:'nq',d:null,ask:0};
+function nqLoad(){if(NQ.ask||!DBH)return;NQ.ask=1;try{DBH.doc('rules/main').onSnapshot(x=>{NQ.d=x.exists&&x.data()?x.data():{};if(R==='nq')renderNq()})}catch(e){NQ.d={}}}
+function nqSave(){if(!DBH||ro())return Promise.resolve();return DBH.doc('rules/main').set(JSON.parse(JSON.stringify(NQ.d)))}
+function nqParse(rows){let h=-1;for(let i=0;i<Math.min(rows.length,12);i++){if(rows[i].some(v=>/^\s*mã/i.test(String(v)))){h=i;break}}if(h<0)return null;const head=rows[h].map(v=>String(v||'').trim());const keep=head.map((v,i)=>v?i:-1).filter(i=>i>=0);
+ return{head:keep.map(i=>head[i]),rows:rows.slice(h+1).filter(r=>String(r[keep[0]]||'').trim()).map(r=>keep.map(i=>String(r[i]??'').trim()))}}
+async function nqImport(){const f=await pickFile('.xlsx,.xls');if(!f)return;try{const wb=await readBook(f),X=window.XLSX,get=re=>{const n=wb.SheetNames.find(k=>re.test(normN(k)));return n?nqParse(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''})):null};
+ const nq=get(/^noi quy$/)||get(/noi quy/),th=get(/quy che thuong/);if(!nq&&!th){toast('Không thấy sheet "Nội quy" hoặc "Quy chế thưởng" trong file');return}
+ NQ.d={...(NQ.d||{}),nq:nq||NQ.d?.nq||null,th:th||NQ.d?.th||null,file:f.name,at:new Date().toISOString()};await nqSave();renderNq();toast('Đã cập nhật nội quy từ '+f.name)}catch(e){toast('Không đọc được file: '+(e.message||e))}}
+function nqTable(t,lv){if(!t)return'<p class="hint">Chưa có nội dung.</p>';return `<div class="scroll"><table class="tbl stack"><thead><tr>${t.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((v,i)=>`<td>${lv&&/mức độ/i.test(t.head[i])?`<span class="qlw ${v==='Nặng'?'r':v==='Vừa'?'w':''}">${esc(v)}</span>`:esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function nqPts(code,n){const t=NQ.d?.nq;if(!t)return 0;const r=t.rows.find(x=>x[0]===code);if(!r)return 0;const cols=t.head.map((h,i)=>/lần 1|lan 1/i.test(normN(h))?i:-1).filter(i=>i>=0);const i1=t.head.findIndex(h=>/lần 1/i.test(h)),i2=t.head.findIndex(h=>/^lần 2/i.test(h)),i3=t.head.findIndex(h=>/lần 3/i.test(h));const pick=n<=1?i1:n===2?i2:i3;return +(r[pick]||0)||0}
+function nqMonth(){const m=TODAY.slice(0,7),V=(NQ.d?.vp||[]).filter(v=>String(v.date).startsWith(m));const S=staffAll().filter(s=>s.kind!=='self'||true);return S.map(s=>{const mine=V.filter(v=>v.sid===s.id).sort((a,b)=>String(a.date).localeCompare(b.date));const cnt={};let pts=0;mine.forEach(v=>{cnt[v.code]=(cnt[v.code]||0)+1;pts+=nqPts(v.code,cnt[v.code])});return{s,n:mine.length,pts,score:Math.max(0,100-pts),th:(NQ.d?.tw||[]).filter(t=>t.sid===s.id&&String(t.date).startsWith(m))}})}
+function renderNq(){const el=$('#nqV');if(!el)return;const mgr=snMgr();if(mgr)nqLoad();const tabs=[['nq','Nội quy'],['th','Quy chế thưởng'],['toi','Điểm của tôi']];if(mgr)tabs.push(['so','Sổ vi phạm & thưởng']);if(!tabs.some(t=>t[0]===NQ.tab))NQ.tab='nq';
+ const top=`<div class="qlhead"><div><p class="hint">Nội quy phòng, quy chế thưởng và điểm kỷ luật từng tháng (100 điểm, không thu tiền).</p></div>${mgr&&!ro()?'<button class="btn ghost" type="button" data-nq-imp>Tải file nội quy (Excel)</button>':''}</div><div class="qltabs" role="group">${tabs.map(([k,n])=>`<button type="button" data-nqt="${k}" aria-pressed="${NQ.tab===k}">${n}</button>`).join('')}</div>`;
+ if(!mgr){el.innerHTML=`<div class="wrap">${top}<div class="card2"><p>Nội quy và điểm của bạn do trưởng phòng cập nhật.</p><p class="hint">Bản thử: phần xem cho nhân viên cần thêm một quyền đọc trên máy chủ, đang chờ duyệt. Trưởng phòng xem đầy đủ.</p></div></div>`;return}
+ const D=NQ.d||{};let b='';
+ if(NQ.d===null)b='<p class="hint">Đang tải…</p>';
+ else if(NQ.tab==='nq')b=`<div class="card2">${D.nq?nqTable(D.nq,true):'<p>Chưa có nội quy. Bấm "Tải file nội quy (Excel)" và chọn file Nội quy & Quy chế thưởng (tải từ Google Sheets: Tệp › Tải xuống › Excel).</p>'}${D.file?`<p class="hint" style="margin:8px 0 0">Nguồn: ${esc(D.file)} · cập nhật ${esc(vn(String(D.at).slice(0,10)))}</p>`:''}</div>`;
+ else if(NQ.tab==='th')b=`<div class="card2">${D.th?nqTable(D.th):'<p>Chưa có quy chế thưởng. Tải file nội quy để cập nhật.</p>'}</div>`;
+ else if(NQ.tab==='toi'){const me=nqMonth().find(x=>x.s.kind==='self')||{n:0,score:100,th:[]};b=`<div class="hung-stat-grid">${[['Điểm kỷ luật tháng này',me.score,me.score<100?'neg':'pos'],['Số vi phạm',me.n,''],['Ghi nhận thưởng',me.th.length,'pos']].map(([a,v,c])=>`<div class="card2"><small>${a}</small><b class="${c}">${v}</b></div>`).join('')}</div>`}
+ else{const M=nqMonth(),codes=(D.nq?.rows||[]).map(r=>[r[0],r[2]||r[1]||'']),tcodes=(D.th?.rows||[]).map(r=>[r[0],r[1]||'']);
+  b=`<div class="hung-split"><section class="card2"><h3>Ghi vi phạm</h3><form data-nq-vp class="grid"><label>Nhân sự<select class="f" name="sid">${M.map(x=>`<option value="${esc(x.s.id)}">${esc(x.s.name)}</option>`).join('')}</select></label><label>Mã vi phạm<select class="f" name="code">${codes.map(([c,n])=>`<option value="${esc(c)}">${esc(c)} · ${esc(String(n).slice(0,40))}</option>`).join('')}</select></label><label>Ngày<input class="f" type="date" name="date" value="${TODAY}"></label><label>Ghi chú, bằng chứng<input class="f" name="note"></label><button class="btn" ${codes.length?'':'disabled'}>Ghi nhận</button></form><p class="hint">Lần thứ mấy trong tháng và điểm trừ tự tính theo nội quy. Nhân sự có 24 giờ để giải trình.</p>
+   <h3 style="margin-top:14px">Ghi nhận thưởng</h3><form data-nq-tw class="grid"><label>Nhân sự<select class="f" name="sid">${M.map(x=>`<option value="${esc(x.s.id)}">${esc(x.s.name)}</option>`).join('')}</select></label><label>Mã thưởng<select class="f" name="code">${tcodes.map(([c,n])=>`<option value="${esc(c)}">${esc(c)} · ${esc(String(n).slice(0,40))}</option>`).join('')}</select></label><label>Số lượng<input class="f" name="qty" inputmode="numeric" value="1"></label><label>Ghi chú<input class="f" name="note"></label><button class="btn" ${tcodes.length?'':'disabled'}>Ghi nhận</button></form></section>
+   <section class="card2"><h3>Tổng hợp tháng ${TODAY.slice(5,7)}</h3><table class="tbl stack"><thead><tr><th>Nhân sự</th><th class="n">Vi phạm</th><th class="n">Điểm</th><th class="n">Ghi nhận thưởng</th></tr></thead><tbody>${M.map(x=>`<tr><td>${esc(x.s.name)}</td><td class="n">${x.n}</td><td class="n ${x.score<100?'neg':''}">${x.score}</td><td class="n">${x.th.reduce((a,t)=>a+(+t.qty||1),0)}</td></tr>`).join('')}</tbody></table>
+   <h3 style="margin-top:14px">Sổ tháng này</h3>${[...(D.vp||[]).map(v=>({...v,k:'vp'})),...(D.tw||[]).map(v=>({...v,k:'tw'}))].filter(v=>String(v.date).startsWith(TODAY.slice(0,7))).sort((a,b)=>String(b.date).localeCompare(a.date)).map(v=>`<p style="margin:4px 0">${esc(vn(v.date).slice(0,5))} · <b>${esc((M.find(x=>x.s.id===v.sid)||{s:{name:'?'}}).s.name)}</b> · <span class="qlw ${v.k==='vp'?'r':''}">${esc(v.code)}</span> ${esc(v.note||'')} <button class="lk" type="button" data-nq-del="${v.k}:${esc(v.id)}">Xoá</button></p>`).join('')||'<p class="hint">Chưa có ghi nhận.</p>'}</section></div>`}
+ el.innerHTML=`<div class="wrap">${top}${b}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-nqt],[data-nq-imp],[data-nq-del]');if(!t)return;if(t.dataset.nqt){NQ.tab=t.dataset.nqt;renderNq();return}if(t.hasAttribute('data-nq-imp')){nqImport();return}if(t.dataset.nqDel){const[k,id]=t.dataset.nqDel.split(':');if(!confirm('Xoá ghi nhận này?'))return;NQ.d[k]=(NQ.d[k]||[]).filter(v=>v.id!==id);nqSave().then(renderNq).catch(()=>toast('Chưa lưu được'))}});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.matches||!f.matches('[data-nq-vp],[data-nq-tw]'))return;e.preventDefault();if(ro())return;const fd=Object.fromEntries(new FormData(f));const k=f.matches('[data-nq-vp]')?'vp':'tw';NQ.d=NQ.d||{};NQ.d[k]=[...(NQ.d[k]||[]),{...fd,id:'n'+Date.now(),at:new Date().toISOString()}];nqSave().then(()=>{toast('Đã ghi nhận');renderNq()}).catch(()=>toast('Chưa lưu được, thử lại'))});
+function snIc(k){const SNI={hub:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',crm:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',ke:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',bcao:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',tc:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6"/>',nsp:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/>',bcp:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',kpi:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',ke:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/>',nq:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',cdp:'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>'};return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SNI[k]}</svg>`}
 function snMgr(){return isMgr()&&!isOther()}
-function snItems(){const a=[['hub','Hôm nay','Của tôi'],['ke','Kế hoạch & KPI','Của tôi'],['crm','Khách hàng','Của tôi'],['bcao','Báo cáo','Của tôi'],['tc','Tra cứu','Của tôi']];
-  return snMgr()?a.concat([['nsp','Nhân sự phòng','Quản lý phòng'],['bcp','Báo cáo phòng','Quản lý phòng'],['cdp','Cài đặt phòng','Quản lý phòng']]):a}
-function snCur(){if(R==='hub')return'hub';if(['crm','act','cong'].includes(R))return'crm';if(R==='tc')return'tc';if(R==='io')return'bcao';if(R==='ngay')return'ke';
-  if(R==='qt'){if(qtTab==='bc')return'bcao';if(qtTab==='pb')return SNS||(['tuan','lk'].includes(qlTab)?'bcp':qlTab==='kh'?'cdp':'nsp');return'ke'}return''}
-function snGo(k){SNS='';if(k==='hub')go('hub');else if(k==='crm')go('crm');else if(k==='ke')go('ngay');else if(k==='bcao')go('qt',{qt:'bc'});else if(k==='tc')go('tc');
+function snItems(){const a=[['hub','Hôm nay','Của tôi'],['crm','Quản lý Khách hàng','Của tôi'],['ke','Quản lý Công việc','Của tôi'],['kpi','Quản lý KPI','Của tôi'],['nq','Nội quy & Chính sách','Của tôi'],['tc','Tra cứu','Của tôi']];
+  return snMgr()?a.concat([['nsp','Nhân sự phòng','Quản lý phòng'],['bcp','Báo cáo','Quản lý phòng'],['cdp','Cài đặt phòng','Quản lý phòng']]):a}
+function snCur(){if(R==='hub')return'hub';if(['crm','act','cong'].includes(R))return'crm';if(R==='tc')return'tc';if(R==='io')return'kpi';if(R==='ngay')return'ke';if(R==='nq')return'nq';
+  if(R==='qt'){if(qtTab==='bc')return'kpi';if(qtTab==='pb')return SNS||(['tuan','lk'].includes(qlTab)?'bcp':qlTab==='kh'?'cdp':'nsp');return'kpi'}return''}
+function snGo(k){SNS='';document.body.classList.remove('sn-open');if(k==='kpi'){go('qt',{qt:'kpi'});return}if(k==='nq'){go('nq');return}if(k==='hub')go('hub');else if(k==='crm')go('crm');else if(k==='ke')go('ngay');else if(k==='bcao')go('qt',{qt:'bc'});else if(k==='tc')go('tc');
   else if(snQl(k)&&snMgr()){SNS=k;if(!snQl(k).includes(qlTab))qlTab=snQl(k)[0];go('qt',{qt:'pb'})}}
 function snRender(){let A=$('#snav');if(!A){A=document.createElement('aside');A.id='snav';A.setAttribute('aria-label','Menu');document.body.appendChild(A)}
   document.body.classList.add('snav-on');const cur=snCur(),L=snItems();let g='';
+  const hd=document.querySelector('body>header .v2top')||document.querySelector('body>header');if(hd&&!$('#snBtn')){const b=document.createElement('button');b.id='snBtn';b.type='button';b.setAttribute('aria-label','Mở menu');b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';b.onclick=()=>document.body.classList.add('sn-open');hd.insertBefore(b,hd.firstChild);const sc=document.createElement('div');sc.id='snScrim';sc.onclick=()=>document.body.classList.remove('sn-open');document.body.appendChild(sc)}
   A.innerHTML=L.map(([k,n,gr])=>{const h=gr!==g?`<div class="g">${gr}</div>`:'';g=gr;return h+`<button type="button" data-sn="${k}" aria-current="${cur===k}">${snIc(k)}${n}</button>`}).join('');
   const B=$('#bnav');if(B){const bl=snMgr()?[['hub','Hôm nay'],['ke','Kế hoạch'],['crm','Khách'],['bcao','Báo cáo'],['nsp','Phòng']]:[['hub','Hôm nay'],['ke','Kế hoạch'],['crm','Khách'],['bcao','Báo cáo'],['tc','Tra cứu']];
    B.innerHTML=bl.map(([k,n])=>`<button type="button" data-sn="${k}" aria-pressed="${cur===k||(k==='nsp'&&['bcp','cdp'].includes(cur))}">${snIc(k)}${n}</button>`).join('')}}
