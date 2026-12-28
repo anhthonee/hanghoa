@@ -1738,7 +1738,8 @@ function docDel(uid,p,coll,id){return SBC.from('docs').delete().eq('user_id',uid
 async function loadCtx(uid,p){const rows=await docsOf(uid,p,['customers','ledger','settings']);const o={items:[],ledger:[],set:{...DEF}};rows.forEach(r=>{if(r.coll==='customers')o.items.push({...r.data,id:r.id});else if(r.coll==='ledger')o.ledger.push({...r.data,id:r.id});else if(r.coll==='settings'&&r.id==='main')o.set={...DEF,...r.data}});return o}
 function statOf(o,from,to){const ev=dsEventsOf(o.ledger,o.items).filter(e=>e.date>=from&&e.date<=to);let nop=0,rut=0,nav=0;
   o.items.forEach(c=>{(c.cash||[]).forEach(x=>{if(x.date>=from&&x.date<=to){if(x.kind==='nap')nop+=+x.amt||0;else if(x.kind==='rut')rut+=+x.amt||0}});const n=(c.navs||[]).filter(x=>x.date<=to).sort((a,b)=>a.date.localeCompare(b.date)).pop();if(n)nav+=+n.nav||0});
-  return{ds:fullRangeRevenue(o.ledger,o.items,from,to),nop,rut,nav,cqg:o.items.filter(isCqgA).length,nano:o.items.filter(isNanoA).length,kh:o.items.length}}
+  let navSrc='';if(NEW_CRM&&o.items===items&&typeof NAVF!=='undefined'){const f=NAVF.L.filter(x=>x.date>=from&&x.date<=to).pop();if(f){nav=+f.total||0;navSrc=f.date}}
+  return{ds:fullRangeRevenue(o.ledger,o.items,from,to),nop,rut,nav,navSrc,cqg:o.items.filter(isCqgA).length,nano:o.items.filter(isNanoA).length,kh:o.items.length}}
 
 /* ===== Hộp nhập file dùng chung ===== */
 function modal(title,html,actions){const M=$('#imp');M.hidden=false;$('#impBox').innerHTML=`<h2 style="margin:0 0 6px">${esc(title)}</h2><div id="impBody">${html}</div><div class="impAct" id="impAct"></div>`;
@@ -3134,7 +3135,7 @@ function wbMonthRemaining(w,actual){
 function wbRemainingHTML(v){return v?'<p class="hint">Còn lại KPI tháng: '+[['opened','TK mở'],['active','TK active'],['ds','Doanh số (đ)']].filter(([k])=>v[k]!=null).map(([k,n])=>n+' '+money(v[k])).join(' · ')+'</p>':''}
 function wbActual(w){
  const st=statOf({items,ledger},w.from,w.to),a=accountMetrics(items,w.from,w.to),company=wbCompany(w.from,w.to);
- return {opened:a.opened,cqg:a.cqgFirst,nano:a.nanoFirst,again:wbAgain(items,w.from,w.to),ds:Math.round(st.ds),nop:st.nop,rut:st.rut,nav:st.nav,companyCum:company?Number(company.target):null,companyDate:company?.date||''}
+ return {opened:a.opened,cqg:a.cqgFirst,nano:a.nanoFirst,again:wbAgain(items,w.from,w.to),ds:Math.round(st.ds),nop:st.nop,rut:st.rut,nav:st.nav,navSrc:st.navSrc||'',companyCum:company?Number(company.target):null,companyDate:company?.date||''}
 }
 async function wbGet(ids,coll){if(!ME||!SBC||isOther()||ro())return{};const {data,error}=await SBC.from('docs').select('id,data').eq('user_id',ME).eq('coll',coll).in('id',ids);if(error)throw error;return Object.fromEntries((data||[]).map(x=>[x.id,x.data]))}
 function wbLegacyTargets(t){const m=t?.main||{},p=t?.planTargets||{};return {opened:wbNumber(m.opened??p.opened),ds:wbNumber(m.ds??p.ds),appointments:wbNumber(m.appointments)}}
@@ -3158,7 +3159,7 @@ function wbTable(b,edit=false){
  const input=(group,k,n,v)=>edit?`<input class="f wb-num" type="number" min="0" step="1" inputmode="numeric" data-wb-group="${group}" data-wb-key="${k}" aria-label="${esc(n)}" value="${v??''}" placeholder="—">`:v==null?'—':money(v);
  const metric=([k,n])=>`<tr><td>${n}</td><td>${input('plan',k,'Kế hoạch '+n,b.plan[k])}</td><td>${input('actual',k,'Thực hiện '+n,b.actual[k])}</td><td data-wb-percent="${k}">${wbPct(b.plan[k],b.actual[k])}</td></tr>`;
  return `<div class="wb-table"><table><thead><tr><th>Chỉ tiêu</th><th>Kế hoạch</th><th>Thực hiện</th><th>Đạt</th></tr></thead><tbody>${WB_KEYS.slice(0,4).map(metric).join('')}<tr class="wb-total"><td>Tổng TK active</td><td data-wb-total="plan">${WB_KEYS.slice(1,4).some(([k])=>b.plan[k]!=null)?money(wbActive(b.plan)):'—'}</td><td data-wb-total="actual">${money(wbActive(b.actual))}</td><td data-wb-percent="active">${wbPct(wbActive(b.plan),wbActive(b.actual))}</td></tr>${metric(WB_KEYS[4])}</tbody></table></div>
- <div class="wb-fin">${[...WB_FIN,['companyCum','DS lũy kế công ty (nhập)']].map(([k,n])=>`<label>${n}${input('actual',k,n,b.actual[k])}</label>`).join('')}</div>`;
+ <div class="wb-fin">${[...WB_FIN,['companyCum','DS lũy kế công ty (nhập)']].map(([k,n])=>`<label>${n}${input('actual',k,n,b.actual[k])}</label>`).join('')}</div>${b.auto?.navSrc&&b.overrides?.nav==null?`<p class="hint">NAV cuối tuần lấy từ file NAV nhập ngày ${esc(vn(b.auto.navSrc))} (lần nhập cuối trong tuần). NAV ghi riêng ở từng khách không cộng thêm để tránh tính hai lần.</p>`:''}`;
 }
 function wbReportHTML(r){
  const v=r.weekBusiness,b={plan:v.plan||{},actual:v.actual||{},nextPlan:v.next||{}};
@@ -3344,7 +3345,7 @@ function dupDetail(el,c){const box=el.closest('label');let w=box.parentElement.q
  clearTimeout(tm);if((c.phone||'')!==el.dataset.old){c.phone=el.dataset.old;save(c)}return true}
 const trashLeft=c=>TRASH_DAYS-Math.floor((Date.now()-Date.parse(c.trashAt||0))/864e5);
 const trashList=()=>TRASH.L.filter(c=>trashLeft(c)>0&&!items.some(x=>x.id===c.id)).sort((a,b)=>String(b.trashAt).localeCompare(String(a.trashAt)));
-const NAVF={col:null,L:[]};
+var NAVF={col:null,L:[]};
 function navfInit(db){if(!NEW_CRM)return;NAVF.col=db.collection('nav_file');NAVF.col.onSnapshot(s=>{NAVF.L=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(R==='act')renderAct()},()=>{})}
 function navfPrev(date){return [...NAVF.L].filter(x=>x.date<date).pop()}
 function navfCard(){if(!NEW_CRM||isOther())return'';const L=NAVF.L,last=L[L.length-1];if(!last)return `<section class="card2" style="margin:0 0 14px"><h3 style="margin:0 0 4px">Tổng giá trị ròng ký quỹ theo file</h3><p class="hint" style="margin:0">Chưa có lần nhập nào. Bấm Nhập file › NAV, nạp, rút › File Excel để đưa file NAV lên.</p></section>`;
